@@ -1,4 +1,4 @@
-/* NET FORGE v0.72.1 — Tactical Cyber HUD Controller
+/* NET FORGE v0.73.0 — Tactical Cyber HUD Controller
    (Slim Icon Dock + Instant Hover Tooltip + Live Traffic Sparkline + Tactical/Classic Theme Switcher) */
 (function () {
   'use strict';
@@ -9,27 +9,53 @@
   const THEME_KEY = 'netforge.themeMode.v1';
   const API = () => window.NetForgeUniversalInventory || null;
 
-  // 1. Theme Switcher (Tactical Dark OLED <-> Classic Blue for classroom projectors)
+  // 1. 3-Way Theme Switcher (Tactical Dark OLED -> Classic Blue -> Blocky Arcade 2.5D)
+  const THEME_ORDER = ['tactical', 'classic', 'blocky'];
+
+  function syncBlockyAvatar(isBlocky) {
+    document.querySelectorAll('img.iga-portrait, #nf4034Coach img').forEach(img => {
+      if (isBlocky) {
+        if (!img.dataset.origSrc) img.dataset.origSrc = img.getAttribute('src') || './icons/iga-talk.svg';
+        img.src = './icons/iga-blocky.svg';
+      } else if (img.dataset.origSrc) {
+        img.src = img.dataset.origSrc;
+      }
+    });
+  }
+
   function applyTheme(mode) {
-    const isClassic = mode === 'classic';
-    document.body.classList.toggle('nf65-theme-classic', isClassic);
-    try { localStorage.setItem(THEME_KEY, isClassic ? 'classic' : 'tactical'); } catch (_) {}
+    const m = THEME_ORDER.includes(mode) ? mode : 'tactical';
+    document.body.classList.toggle('nf65-theme-classic', m === 'classic');
+    document.body.classList.toggle('nf65-theme-blocky', m === 'blocky');
+    try { localStorage.setItem(THEME_KEY, m); } catch (_) {}
+    syncBlockyAvatar(m === 'blocky');
+
+    const nextIdx = (THEME_ORDER.indexOf(m) + 1) % THEME_ORDER.length;
+    const nextMode = THEME_ORDER[nextIdx];
+    const btnLabels = { tactical: '🌌 Dark', classic: '☀️ Klasik', blocky: '🧱 Blocky' };
+    const fullNames = {
+      tactical: 'Tactical Dark OLED (#0B0F19)',
+      classic: 'Classic Blue (Proyektor Terang)',
+      blocky: 'Blocky / Arcade 2.5D (Ceria)'
+    };
 
     const btn = document.getElementById('nf65ThemeBtn');
     if (btn) {
-      btn.textContent = isClassic ? '🌌 Dark' : '☀️ Klasik';
-      btn.title = isClassic
-        ? 'Beralih ke tema Tactical Dark OLED (#0B0F19)'
-        : 'Beralih ke tema Classic Blue (lebih terang untuk proyektor kelas)';
+      btn.textContent = btnLabels[m];
+      btn.title = `Tema aktif: ${fullNames[m]} — Klik untuk ganti ke ${fullNames[nextMode]}`;
     }
     const sBtn = document.getElementById('nf65SettingsThemeBtn');
     const sTxt = document.getElementById('nf65SettingsThemeTxt');
-    if (sBtn) sBtn.textContent = isClassic ? '🌌 Pakai Tactical Dark' : '☀️ Pakai Classic Blue';
-    if (sTxt) sTxt.textContent = isClassic ? 'Tema aktif: Classic Blue (Proyektor Terang)' : 'Tema aktif: Tactical Dark OLED (#0B0F19)';
+    if (sBtn) sBtn.textContent = `Ganti ke ${btnLabels[nextMode]}`;
+    if (sTxt) sTxt.textContent = `Tema aktif: ${fullNames[m]}`;
   }
 
   function toggleTheme() {
-    applyTheme(document.body.classList.contains('nf65-theme-classic') ? 'tactical' : 'classic');
+    const cur = document.body.classList.contains('nf65-theme-blocky')
+      ? 'blocky'
+      : (document.body.classList.contains('nf65-theme-classic') ? 'classic' : 'tactical');
+    const next = THEME_ORDER[(THEME_ORDER.indexOf(cur) + 1) % THEME_ORDER.length];
+    applyTheme(next);
   }
 
   function initTheme() {
@@ -204,7 +230,7 @@
   }
 
 
-  // 4. v0.72.1 — Node Micro-HUD IP Chips + Pop-in Micro-Interaction + Hop-by-Hop ICMP Packet Pulse
+  // 4. v0.73.0 — Node Micro-HUD IP Chips + Pop-in Micro-Interaction + Hop-by-Hop ICMP Packet Pulse
   const seenNodeIds = new Set();
 
   function syncNodeMicroHud() {
@@ -268,7 +294,7 @@
       const html = `<span class="nf66-dot"></span><span>${label}</span>`;
       if (pill.innerHTML !== html) pill.innerHTML = html;
 
-      // v0.72.1: VLAN / Trunk micro-badge on canvas device card
+      // v0.73.0: VLAN / Trunk micro-badge on canvas device card
       const vlanVal = String((n.vlan && String(n.vlan).trim()) || cfg.vlan || '').trim();
       const ifaceVal = String((n.iface && String(n.iface).trim()) || cfg.iface || '').trim().toLowerCase();
       let vpill = el.querySelector('.nf67-vlan-pill');
@@ -365,7 +391,7 @@
   }
 
 
-  // 5. v0.72.1 — Mode X-Ray Jaringan (Subnet & VLAN Color Aura Overlay)
+  // 5. v0.73.0 — Mode X-Ray Jaringan (Subnet & VLAN Color Aura Overlay)
   let xrayActive = false;
   let xrayMode = 'subnet'; // 'subnet' | 'vlan'
   const XRAY_PALETTE = [
@@ -524,7 +550,7 @@
   });
 
 
-  // 6. v0.72.1 — Group #nf400Modebar inspection tools (#nf3ModeBar, #nf4LabelToggle, #nf5DiagBtn)
+  // 6. v0.73.0 — Group #nf400Modebar inspection tools (#nf3ModeBar, #nf4LabelToggle, #nf5DiagBtn)
   //    into one sleek `🔬 Alat Lab ▾` popover so the top canvas bar stays airy on 1366px laptops!
   function ensureLabMenu() {
     const modebar = document.getElementById('nf400Modebar');
@@ -579,7 +605,7 @@
   }
 
   window.NetForgeTacticalHUD = {
-    version: '0.72.1',
+    version: '0.73.0',
     setSlimDock: applyDockState,
     toggleDock: () => applyDockState(!document.body.classList.contains('nf65-dock-slim')),
     setTheme: applyTheme,

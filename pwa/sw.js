@@ -1,5 +1,5 @@
-/* NET FORGE v0.72.1 — Offline-Safe Modular Cache & Network-First Auto-Update */
-const RELEASE = '0.72.1';
+/* NET FORGE v0.73.0 — Offline-Safe Modular Cache & Network-First Auto-Update */
+const RELEASE = '0.73.0';
 const CACHE = 'netforge-pwa-v' + RELEASE;
 const ASSETS = [
   './index.html',
@@ -20,6 +20,7 @@ const ASSETS = [
   './css/cable-telemetry-led.css',
   './css/smart-fault-diagnostics.css',
   './css/campaign-levels.css',
+  './css/theme-blocky-arcade.css',
   './js/core-engine.js',
   './js/alive-fun.js',
   './js/ui-shell.js',
@@ -40,7 +41,8 @@ const ASSETS = [
   './icons/iga-panic.svg',
   './icons/iga-think.svg',
   './icons/iga-fail.svg',
-  './icons/badge-verified.svg'
+  './icons/badge-verified.svg',
+  './icons/iga-blocky.svg'
 ];
 
 self.addEventListener('install', event => {
