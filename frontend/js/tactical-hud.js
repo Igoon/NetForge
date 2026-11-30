@@ -1,4 +1,4 @@
-/* NET FORGE v0.75.3 — Tactical Cyber HUD Controller
+/* NET FORGE v0.75.4 — Tactical Cyber HUD Controller
    (Slim Icon Dock + Instant Hover Tooltip + Live Traffic Sparkline + Tactical/Classic Theme Switcher) */
 (function () {
   'use strict';
@@ -24,10 +24,30 @@
     nf60OpenBtn: 'Ujian',
     nf44ShopBtn: 'Toko',
     nf45BadgeBtn: 'Lencana',
+    nf45AutoChaosBtn: 'Auto',
     nf75WasteBtn: 'Hapus',
     nf75HelpBtn: 'Panduan',
     nf65ThemeBtn: 'Tema'
   };
+
+
+  function tagTopNavIcons() {
+    document.querySelectorAll('header.topbar .topnav a, header.topbar .topnav button').forEach(el => {
+      const txt = (el.textContent || el.getAttribute('aria-label') || '').toLowerCase();
+      const href = (el.getAttribute('href') || '').toLowerCase();
+      const id = (el.id || '').toLowerCase();
+      if (!el.title && el.textContent.trim()) el.title = el.textContent.trim();
+      let kind = 'other';
+      if (id.includes('settings') || txt.includes('pengaturan') || txt.includes('profil')) kind = 'settings';
+      else if (href.includes('mission') || txt.includes('misi')) kind = 'misi';
+      else if (href.includes('pve') || txt.includes('lab')) kind = 'lab';
+      else if (href.includes('log') || txt.includes('laporan')) kind = 'laporan';
+      else if (href.includes('progress') || txt.includes('pencapaian') || txt.includes('lencana')) kind = 'pencapaian';
+      else if (id.includes('rate') || txt.includes('rating')) kind = 'rating';
+      else if (id.includes('feedback') || txt.includes('feedback')) kind = 'feedback';
+      el.dataset.nfNav = kind;
+    });
+  }
 
   function syncBlockyFooterLabels(isBlocky) {
     Object.keys(BLOCKY_FOOTER_LABELS).forEach(id => {
@@ -64,6 +84,7 @@
     try { localStorage.setItem(THEME_KEY, m); } catch (_) {}
     syncBlockyAvatar(m === 'blocky');
     syncBlockyFooterLabels(m === 'blocky');
+    tagTopNavIcons();
 
     const nextIdx = (THEME_ORDER.indexOf(m) + 1) % THEME_ORDER.length;
     const nextMode = THEME_ORDER[nextIdx];
@@ -266,7 +287,7 @@
   }
 
 
-  // 4. v0.75.3 — Node Micro-HUD IP Chips + Pop-in Micro-Interaction + Hop-by-Hop ICMP Packet Pulse
+  // 4. v0.75.4 — Node Micro-HUD IP Chips + Pop-in Micro-Interaction + Hop-by-Hop ICMP Packet Pulse
   const seenNodeIds = new Set();
 
   function syncNodeMicroHud() {
@@ -330,7 +351,7 @@
       const html = `<span class="nf66-dot"></span><span>${label}</span>`;
       if (pill.innerHTML !== html) pill.innerHTML = html;
 
-      // v0.75.3: VLAN / Trunk micro-badge on canvas device card
+      // v0.75.4: VLAN / Trunk micro-badge on canvas device card
       const vlanVal = String((n.vlan && String(n.vlan).trim()) || cfg.vlan || '').trim();
       const ifaceVal = String((n.iface && String(n.iface).trim()) || cfg.iface || '').trim().toLowerCase();
       let vpill = el.querySelector('.nf67-vlan-pill');
@@ -428,7 +449,7 @@
   }
 
 
-  // 5. v0.75.3 — Mode X-Ray Jaringan (Subnet & VLAN Color Aura Overlay)
+  // 5. v0.75.4 — Mode X-Ray Jaringan (Subnet & VLAN Color Aura Overlay)
   let xrayActive = false;
   let xrayMode = 'subnet'; // 'subnet' | 'vlan'
   const XRAY_PALETTE = [
@@ -587,7 +608,7 @@
   });
 
 
-  // 6. v0.75.3 — Group #nf400Modebar inspection tools (#nf3ModeBar, #nf4LabelToggle, #nf5DiagBtn)
+  // 6. v0.75.4 — Group #nf400Modebar inspection tools (#nf3ModeBar, #nf4LabelToggle, #nf5DiagBtn)
   //    into one sleek `🔬 Alat Lab ▾` popover so the top canvas bar stays airy on 1366px laptops!
   function ensureLabMenu() {
     const modebar = document.getElementById('nf400Modebar');
@@ -668,7 +689,7 @@
   })();
 
   // =========================================================================
-  // v0.75.3 — Toast, Modal Cara Main (How to Play), Mode Hapus Cepat & Alt+G
+  // v0.75.4 — Toast, Modal Cara Main (How to Play), Mode Hapus Cepat & Alt+G
   // =========================================================================
   let toastTimer = null;
   let wasteMode = false;
@@ -781,7 +802,7 @@
     }
   });
 
-  setTimeout(() => { ensureHowToModal(); mountUxButtons();   document.querySelectorAll('header.topbar .topnav a, header.topbar .topnav button').forEach(el => {
+  setTimeout(() => { ensureHowToModal(); mountUxButtons(); tagTopNavIcons();   document.querySelectorAll('header.topbar .topnav a, header.topbar .topnav button').forEach(el => {
     if (!el.title) el.title = (el.textContent || '').trim();
   }); }, 900);
   setInterval(mountUxButtons, 2500);

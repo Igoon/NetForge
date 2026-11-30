@@ -1,6 +1,6 @@
 {
-  "version": "0.75.3",
+  "version": "0.75.4",
   "releaseDate": "2026-11-30",
-  "title": "Blocky Arcade 2.5D: Balanced Color Palette v0.75.3",
-  "notes": "v0.75.3: Palet warna tema Blocky / Arcade 2.5D diseimbangkan (kontras lebih nyaman, aksen per tipe perangkat konsisten) plus ikon perangkat dirapikan; sakelar 3 tema tetap (Tactical Dark / Classic Blue / Blocky Arcade)."
+  "title": "Blocky Arcade 2.5D: Device Callout Labels v0.75.4",
+  "notes": "v0.75.4: Label callout perangkat pada tema Blocky / Arcade 2.5D (kartu label isometrik yang menempel di ikon, tidak menutupi node) plus ikon router/NVR/firewall dirapikan; sakelar 3 tema tetap."
 }

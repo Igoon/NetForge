@@ -1,13 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 100">
-  <ellipse cx="60" cy="84" rx="40" ry="12" fill="rgba(15,23,42,0.32)"/>
+  <ellipse cx="60" cy="84" rx="40" ry="12" fill="rgba(15,23,42,0.36)"/>
   <path d="M40 38 L36 10" stroke="#0f172a" stroke-width="8" stroke-linecap="round"/>
-  <path d="M40 38 L36 10" stroke="#475569" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M40 38 L36 10" stroke="#64748b" stroke-width="3.2" stroke-linecap="round"/>
   <path d="M84 36 L88 8" stroke="#0f172a" stroke-width="8" stroke-linecap="round"/>
-  <path d="M84 36 L88 8" stroke="#475569" stroke-width="3.5" stroke-linecap="round"/>
-  <polygon points="60,26 104,48 60,70 16,48" fill="#ef4444" stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round"/>
-  <polygon points="16,48 60,70 60,84 16,62" fill="#dc2626" stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round"/>
-  <polygon points="104,48 60,70 60,84 104,62" fill="#991b1b" stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round"/>
-  <polygon points="60,33 90,48 60,63 30,48" fill="#f87171" opacity="0.35"/>
+  <path d="M84 36 L88 8" stroke="#64748b" stroke-width="3.2" stroke-linecap="round"/>
+  <polygon points="60,26 104,48 60,70 16,48" fill="#dc2626" stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round"/>
+  <polygon points="16,48 60,70 60,84 16,62" fill="#b91c1c" stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round"/>
+  <polygon points="104,48 60,70 60,84 104,62" fill="#7f1d1d" stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round"/>
+  <!-- Top Wi-Fi emblem -->
+  <path d="M48 47 Q60 39 72 47 M53 52 Q60 47 67 52" fill="none" stroke="#fecaca" stroke-width="2.6" stroke-linecap="round"/>
   <circle cx="30" cy="60" r="3" fill="#4ade80" stroke="#0f172a" stroke-width="1.2"/>
   <circle cx="39" cy="64.5" r="3" fill="#4ade80" stroke="#0f172a" stroke-width="1.2"/>
   <circle cx="48" cy="69" r="3" fill="#fbbf24" stroke="#0f172a" stroke-width="1.2"/>

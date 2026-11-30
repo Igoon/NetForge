@@ -1,13 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 100">
-  <ellipse cx="60" cy="86" rx="36" ry="11" fill="rgba(15,23,42,0.34)"/>
-  <polygon points="22,36 78,14 96,22 40,44" fill="#f97316" stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round"/>
-  <polygon points="22,36 40,44 40,86 22,78" fill="#c2410c" stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round"/>
-  <polygon points="40,44 96,22 96,64 40,86" fill="#ea580c" stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round"/>
-  <line x1="40" y1="58" x2="96" y2="36" stroke="#7c2d12" stroke-width="2.5"/>
-  <line x1="40" y1="72" x2="96" y2="50" stroke="#7c2d12" stroke-width="2.5"/>
-  <line x1="58" y1="37" x2="58" y2="51" stroke="#7c2d12" stroke-width="2.5"/>
-  <line x1="78" y1="29" x2="78" y2="43" stroke="#7c2d12" stroke-width="2.5"/>
-  <line x1="68" y1="47" x2="68" y2="61" stroke="#7c2d12" stroke-width="2.5"/>
-  <line x1="54" y1="67" x2="54" y2="81" stroke="#7c2d12" stroke-width="2.5"/>
-  <line x1="80" y1="56" x2="80" y2="70" stroke="#7c2d12" stroke-width="2.5"/>
+  <ellipse cx="60" cy="86" rx="36" ry="11" fill="rgba(15,23,42,0.36)"/>
+  <polygon points="22,36 78,14 96,22 40,44" fill="#ea580c" stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round"/>
+  <polygon points="22,36 40,44 40,86 22,78" fill="#9a3412" stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round"/>
+  <polygon points="40,44 96,22 96,64 40,86" fill="#c2410c" stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round"/>
+  <line x1="40" y1="58" x2="96" y2="36" stroke="#431407" stroke-width="2.8"/>
+  <line x1="40" y1="72" x2="96" y2="50" stroke="#431407" stroke-width="2.8"/>
+  <line x1="58" y1="37" x2="58" y2="51" stroke="#431407" stroke-width="2.8"/>
+  <line x1="78" y1="29" x2="78" y2="43" stroke="#431407" stroke-width="2.8"/>
+  <line x1="68" y1="47" x2="68" y2="61" stroke="#431407" stroke-width="2.8"/>
+  <line x1="54" y1="67" x2="54" y2="81" stroke="#431407" stroke-width="2.8"/>
+  <line x1="80" y1="56" x2="80" y2="70" stroke="#431407" stroke-width="2.8"/>
+  <line x1="22" y1="50" x2="40" y2="58" stroke="#431407" stroke-width="2.6"/>
+  <line x1="22" y1="64" x2="40" y2="72" stroke="#431407" stroke-width="2.6"/>
 </svg>
