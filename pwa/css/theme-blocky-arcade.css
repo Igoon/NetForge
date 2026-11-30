@@ -1,5 +1,5 @@
 /* ============================================================================
-   NET FORGE v0.75.1 — Tema ke-3: Blocky / Arcade 2.5D Isometric Overhaul
+   NET FORGE v0.75.2 — Tema ke-3: Blocky / Arcade 2.5D Isometric Overhaul
    Free-standing Isometric 2.5D SVG Devices · 30° Diamond Grid · Glowing Cables
    IGA Half-Body + Speech Bubble · Floating Arcade Dock · 100% Full UI Coverage
    Scoped strictly to body.nf65-theme-blocky · Zero impact on Dark / Classic
@@ -809,7 +809,7 @@ body.nf65-theme-blocky textarea:focus {
 }
 
 /* ============================================================================
-   v0.75.1 — Icon-First Arcade Polish (Header Star/Coin, Clean Inventory,
+   v0.75.2 — Icon-First Arcade Polish (Header Star/Coin, Clean Inventory,
    IGA Speech-Bubble Stack, Neon-Green Objective Checkboxes, Arcade Dock Tiles)
    ============================================================================ */
 
@@ -1023,7 +1023,7 @@ body.nf65-theme-blocky #nf43DrawerBar #nf65ThemeBtn {
 }
 
 /* ============================================================================
-   v0.75.1 — Universal UX Utilities (How to Play Modal, Toast, Quick Delete)
+   v0.75.2 — Universal UX Utilities (How to Play Modal, Toast, Quick Delete)
    + 4th Selectable Theme: ☁️ Sky Kids (body.nf65-theme-sky)
    ============================================================================ */
 
@@ -1124,7 +1124,7 @@ body.nf75-waste-mode #nf400Canvas .nf400-node:hover {
 }
 
 /* ============================================================================
-   v0.75.1 — Big Blocky IGA Hero + Colorful Arcade Icon-Tile Footer Dock
+   v0.75.2 — Big Blocky IGA Hero + Colorful Arcade Icon-Tile Footer Dock
    ============================================================================ */
 
 /* Big Expressive Blocky IGA in Right Panel (Closely matching concept art) */
@@ -1289,4 +1289,173 @@ body.nf65-theme-blocky #nf43DrawerBar #nf65ThemeBtn {
 }
 body.nf65-theme-blocky #nf43DrawerBar #nf65ThemeBtn::before {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cpolygon points='18,4 31,11 18,18 5,11' fill='%23fde047' stroke='%230f172a' stroke-width='2.2' stroke-linejoin='round'/%3E%3Cpolygon points='5,11 18,18 18,32 5,25' fill='%23fb923c' stroke='%230f172a' stroke-width='2.2' stroke-linejoin='round'/%3E%3Cpolygon points='31,11 18,18 18,32 31,25' fill='%23ea580c' stroke='%230f172a' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+/* ============================================================================
+   v0.75.2 — Unclipped Full-Size Blocky IGA Avatar + 100% Blocky Icon Tiles
+   for ALL Header (.topnav) & ALL Footer (#nf43DrawerBar) Buttons
+   ============================================================================ */
+
+/* A. Unclip #igaAvatar inside #nf4034Portrait so Blocky IGA renders BIG (156x156) */
+body.nf65-theme-blocky #nf4034Portrait #igaAvatar,
+body.nf65-theme-blocky #nf4034Coach .avatar {
+  width: 156px !important;
+  height: 156px !important;
+  min-width: 156px !important;
+  min-height: 156px !important;
+  border-radius: 50% !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+  margin: 0 auto !important;
+  padding: 0 !important;
+  animation: none !important;
+}
+body.nf65-theme-blocky #nf4034Portrait #igaAvatar::after,
+body.nf65-theme-blocky #nf4034Coach .avatar::after {
+  display: none !important;
+}
+body.nf65-theme-blocky #nf4034Portrait #igaAvatar img,
+body.nf65-theme-blocky #nf4034Portrait img {
+  width: 156px !important;
+  height: 156px !important;
+  max-width: none !important;
+  max-height: none !important;
+  object-fit: contain !important;
+  display: block !important;
+}
+/* Clean inner #igaTalk inside the crisp white #nf4034Talk speech bubble */
+body.nf65-theme-blocky #nf4034Talk #igaTalk,
+body.nf65-theme-blocky #nf4034Talk .iga-bubble {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  color: #0f172a !important;
+  font-weight: 800 !important;
+  font-size: 12.5px !important;
+  line-height: 1.35 !important;
+}
+/* Hide verbose technical step/mood clutter inside #nf4034Coach in Blocky mode */
+body.nf65-theme-blocky #nf4034Coach .nf4034-step {
+  background: rgba(15, 23, 42, 0.35) !important;
+  border: 2px solid #0f172a !important;
+  border-radius: 12px !important;
+  padding: 6px 8px !important;
+}
+
+/* B. Complete the Remaining 3 Footer Tabs as Colorful SVG Arcade Tiles */
+body.nf65-theme-blocky #nf43DrawerBar #nf1TabTerminal::before,
+body.nf65-theme-blocky #nf43DrawerBar #nf1TabLog::before,
+body.nf65-theme-blocky #nf43DrawerBar #nf1TabChaos::before {
+  content: "";
+  display: block;
+  width: 26px;
+  height: 26px;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+  filter: drop-shadow(0 2px 0 rgba(15, 23, 42, 0.45));
+}
+body.nf65-theme-blocky #nf43DrawerBar #nf1TabTerminal {
+  background: linear-gradient(180deg, #0ea5e9 0%, #0369a1 100%) !important;
+  color: #ffffff !important;
+}
+body.nf65-theme-blocky #nf43DrawerBar #nf1TabTerminal::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect x='3' y='5' width='30' height='26' rx='5' fill='%23082f49' stroke='%237dd3fc' stroke-width='2.4'/%3E%3Cpath d='M9 14 L15 18 L9 22 M18 22 H26' fill='none' stroke='%2338bdf8' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+body.nf65-theme-blocky #nf43DrawerBar #nf1TabLog {
+  background: linear-gradient(180deg, #6366f1 0%, #4338ca 100%) !important;
+  color: #ffffff !important;
+}
+body.nf65-theme-blocky #nf43DrawerBar #nf1TabLog::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect x='4' y='5' width='28' height='26' rx='5' fill='%231e1b4b' stroke='%23c7d2fe' stroke-width='2.4'/%3E%3Cpolyline points='8,23 14,17 19,21 28,11' fill='none' stroke='%234ade80' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+body.nf65-theme-blocky #nf43DrawerBar #nf1TabChaos {
+  background: linear-gradient(180deg, #ec4899 0%, #be185d 100%) !important;
+  color: #ffffff !important;
+}
+body.nf65-theme-blocky #nf43DrawerBar #nf1TabChaos::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cpolygon points='20,3 8,20 17,20 15,33 28,15 19,15' fill='%23fde047' stroke='%230f172a' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+/* C. Transform ALL Header (.topnav) Links/Buttons into Clean Chunky 3D Square Blocky Icons */
+body.nf65-theme-blocky header.topbar .topnav {
+  gap: 7px !important;
+}
+body.nf65-theme-blocky header.topbar .topnav a,
+body.nf65-theme-blocky header.topbar .topnav button {
+  position: relative;
+  width: 38px !important;
+  height: 38px !important;
+  min-width: 38px !important;
+  padding: 0 !important;
+  font-size: 0 !important;
+  color: transparent !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 12px !important;
+  border: 2.5px solid #0f172a !important;
+  box-shadow: 0 3.5px 0 #0f172a, inset 0 2px 0 rgba(255, 255, 255, 0.3) !important;
+}
+body.nf65-theme-blocky header.topbar .topnav a::before,
+body.nf65-theme-blocky header.topbar .topnav button::before {
+  content: "";
+  width: 22px;
+  height: 22px;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+}
+/* Settings (Blue Gear) */
+body.nf65-theme-blocky header.topbar .topnav #nf64SettingsNav {
+  background: linear-gradient(180deg, #60a5fa, #2563eb) !important;
+}
+body.nf65-theme-blocky header.topbar .topnav #nf64SettingsNav::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='5' fill='%230f172a' stroke='%23ffffff' stroke-width='3'/%3E%3Cpath d='M16 3 V7 M16 25 V29 M3 16 H7 M25 16 H29 M6.8 6.8 L9.6 9.6 M22.4 22.4 L25.2 25.2 M25.2 6.8 L22.4 9.6 M9.6 22.4 L6.8 25.2' stroke='%23ffffff' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+/* Misi (Emerald Flag) */
+body.nf65-theme-blocky header.topbar .topnav a[href="#missionTitle"] {
+  background: linear-gradient(180deg, #34d399, #059669) !important;
+}
+body.nf65-theme-blocky header.topbar .topnav a[href="#missionTitle"]::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M8 5 V27 M8 6 L25 11 L8 17 Z' fill='%23fde047' stroke='%230f172a' stroke-width='2.4' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+/* Lab (Cyan Flask) */
+body.nf65-theme-blocky header.topbar .topnav a[href="#pveConfigPanel"] {
+  background: linear-gradient(180deg, #38bdf8, #0284c7) !important;
+}
+body.nf65-theme-blocky header.topbar .topnav a[href="#pveConfigPanel"]::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M12 5 H20 M14 5 V12 L7 25 Q6 27 9 27 H23 Q26 27 25 25 L18 12 V5' fill='%23ffffff' stroke='%230f172a' stroke-width='2.3' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+/* Laporan (Indigo Chart) */
+body.nf65-theme-blocky header.topbar .topnav a[href="#log"] {
+  background: linear-gradient(180deg, #818cf8, #4f46e5) !important;
+}
+body.nf65-theme-blocky header.topbar .topnav a[href="#log"]::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='5' y='17' width='5' height='10' rx='1.5' fill='%23fde047' stroke='%230f172a' stroke-width='1.8'/%3E%3Crect x='13.5' y='11' width='5' height='16' rx='1.5' fill='%234ade80' stroke='%230f172a' stroke-width='1.8'/%3E%3Crect x='22' y='6' width='5' height='21' rx='1.5' fill='%2338bdf8' stroke='%230f172a' stroke-width='1.8'/%3E%3C/svg%3E");
+}
+/* Pencapaian (Gold Trophy) */
+body.nf65-theme-blocky header.topbar .topnav a[href="#progressText"] {
+  background: linear-gradient(180deg, #fbbf24, #d97706) !important;
+}
+body.nf65-theme-blocky header.topbar .topnav a[href="#progressText"]::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M9 6 H23 V14 Q23 20 16 20 Q9 20 9 14 Z M16 20 V26 M11 26 H21' fill='%23fef08a' stroke='%230f172a' stroke-width='2.3' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+/* Rating (Amber Star) */
+body.nf65-theme-blocky header.topbar .topnav #nf48RateNav {
+  background: linear-gradient(180deg, #fb923c, #ea580c) !important;
+}
+body.nf65-theme-blocky header.topbar .topnav #nf48RateNav::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpolygon points='16,3 20,11 29,12.5 22.5,19 24,28 16,23.5 8,28 9.5,19 3,12.5 12,11' fill='%23fde047' stroke='%230f172a' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+/* Feedback (Coral Chat Bubble) */
+body.nf65-theme-blocky header.topbar .topnav #nf50FeedbackNav {
+  background: linear-gradient(180deg, #fb7185, #e11d48) !important;
+}
+body.nf65-theme-blocky header.topbar .topnav #nf50FeedbackNav::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M5 7 H27 V21 H14 L8 26 V21 H5 Z' fill='%23ffffff' stroke='%230f172a' stroke-width='2.3' stroke-linejoin='round'/%3E%3C/svg%3E");
 }

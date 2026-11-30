@@ -1,4 +1,4 @@
-/* NET FORGE v0.75.1 — Tactical Cyber HUD Controller
+/* NET FORGE v0.75.2 — Tactical Cyber HUD Controller
    (Slim Icon Dock + Instant Hover Tooltip + Live Traffic Sparkline + Tactical/Classic Theme Switcher) */
 (function () {
   'use strict';
@@ -234,7 +234,7 @@
   }
 
 
-  // 4. v0.75.1 — Node Micro-HUD IP Chips + Pop-in Micro-Interaction + Hop-by-Hop ICMP Packet Pulse
+  // 4. v0.75.2 — Node Micro-HUD IP Chips + Pop-in Micro-Interaction + Hop-by-Hop ICMP Packet Pulse
   const seenNodeIds = new Set();
 
   function syncNodeMicroHud() {
@@ -298,7 +298,7 @@
       const html = `<span class="nf66-dot"></span><span>${label}</span>`;
       if (pill.innerHTML !== html) pill.innerHTML = html;
 
-      // v0.75.1: VLAN / Trunk micro-badge on canvas device card
+      // v0.75.2: VLAN / Trunk micro-badge on canvas device card
       const vlanVal = String((n.vlan && String(n.vlan).trim()) || cfg.vlan || '').trim();
       const ifaceVal = String((n.iface && String(n.iface).trim()) || cfg.iface || '').trim().toLowerCase();
       let vpill = el.querySelector('.nf67-vlan-pill');
@@ -396,7 +396,7 @@
   }
 
 
-  // 5. v0.75.1 — Mode X-Ray Jaringan (Subnet & VLAN Color Aura Overlay)
+  // 5. v0.75.2 — Mode X-Ray Jaringan (Subnet & VLAN Color Aura Overlay)
   let xrayActive = false;
   let xrayMode = 'subnet'; // 'subnet' | 'vlan'
   const XRAY_PALETTE = [
@@ -555,7 +555,7 @@
   });
 
 
-  // 6. v0.75.1 — Group #nf400Modebar inspection tools (#nf3ModeBar, #nf4LabelToggle, #nf5DiagBtn)
+  // 6. v0.75.2 — Group #nf400Modebar inspection tools (#nf3ModeBar, #nf4LabelToggle, #nf5DiagBtn)
   //    into one sleek `🔬 Alat Lab ▾` popover so the top canvas bar stays airy on 1366px laptops!
   function ensureLabMenu() {
     const modebar = document.getElementById('nf400Modebar');
@@ -636,7 +636,7 @@
   })();
 
   // =========================================================================
-  // v0.75.1 — Toast, Modal Cara Main (How to Play), Mode Hapus Cepat & Alt+G
+  // v0.75.2 — Toast, Modal Cara Main (How to Play), Mode Hapus Cepat & Alt+G
   // =========================================================================
   let toastTimer = null;
   let wasteMode = false;
@@ -749,7 +749,9 @@
     }
   });
 
-  setTimeout(() => { ensureHowToModal(); mountUxButtons(); }, 900);
+  setTimeout(() => { ensureHowToModal(); mountUxButtons();   document.querySelectorAll('header.topbar .topnav a, header.topbar .topnav button').forEach(el => {
+    if (!el.title) el.title = (el.textContent || '').trim();
+  }); }, 900);
   setInterval(mountUxButtons, 2500);
 
 })();
