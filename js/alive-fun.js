@@ -291,6 +291,7 @@
       } catch (_) {}
       igaReact('Haha berhasil! Si Oyen langsung turun demi ikan tuna. Suhu perangkat aman kembali (+25 XP)!', 'celebrate', true);
     };
+    wrap.addEventListener('pointerdown', rescue);
     wrap.addEventListener('click', rescue);
     wrap.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') rescue(e); });
     target.appendChild(wrap);

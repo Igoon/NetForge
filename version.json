@@ -1,6 +1,6 @@
 {
-  "version": "0.76.9",
+  "version": "0.77.0",
   "releaseDate": "2026-11-30",
-  "title": "Audit v6 Fixes: Core, Iga & Gameplay v0.76.9",
+  "title": "Unified XP Across Gameplay & Fixes v0.77.0",
   "notes": "Blocky Arcade 2.5D, Boot-loop guard, Chaos live feed logging (#nf400Panel), Si Oyen persistent +25 XP, Quick Delete pointerdown fix, Router port z-index fix."
 }

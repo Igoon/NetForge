@@ -205,3 +205,5 @@ body.nf43-shell-active #nf43DrawerBody #nf400Panel {
   max-height: 220px !important;
   overflow-y: auto !important;
 }
+/* v0.77.0 wrap iga preview */
+#nf1IgaPreview { white-space: normal !important; display: -webkit-box !important; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.25 !important; max-width: 260px !important; }
