@@ -1,6 +1,6 @@
 {
-  "version": "0.76.0",
+  "version": "0.76.1",
   "releaseDate": "2026-11-30",
-  "title": "Campaign Levels Synced with Iga v0.76.0",
-  "notes": "v0.76.0: Jalur Misi Bertingkat Level 1-6 kini tersinkron dengan Iga - dialog, petunjuk, dan progres misi mengikuti level aktif, termasuk status unlock perangkat; tema Blocky Arcade tetap."
+  "title": "Blocky Unlock Fix & Campaign Sync v0.76.1",
+  "notes": "v0.76.1: Perbaikan status unlock perangkat pada tema Blocky / Arcade (kartu level dan inventori konsisten setelah level dibuka) serta penyelarasan gaya dengan jalur misi Iga."
 }

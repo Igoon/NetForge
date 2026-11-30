@@ -134,3 +134,4 @@ body.nf65-dock-slim #nf71InvNotice { display: none !important; }
   font-weight: 700;
   color: #FDE68A;
 }
+#nf400Inventory #nf400List button.nf400-device.nf71-locked { display: none !important; }
