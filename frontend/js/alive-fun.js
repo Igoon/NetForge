@@ -426,13 +426,13 @@
   // =========================================================================
   // 6. HOOK INTO GAME EVENTS CLEANLY (ZERO POLLING / ZERO HEAVY OBSERVERS)
   // =========================================================================
-  function checkEvaluationOutcome() {
+  function checkEvaluationOutcome(forceDialog) {
     const canvas = $('nf400Canvas');
     const wireCount = launchPacketBurst(2);
     const rightText = (document.querySelector('.right')?.innerText || '');
     const passed = rightText.includes('MISI TUNTAS') || rightText.includes('LULUS') || /(\d+)\s*\/\s*\1\s+objective/.test(rightText);
 
-    if (passed) {
+    if (passed || forceDialog) {
       if (canvas) {
         canvas.querySelectorAll('[data-node]').forEach(el => spawnSpark(el, '✓ OK', true));
       }
@@ -466,7 +466,10 @@
     if (evalBtn && !evalBtn.__nf41Hook) {
       evalBtn.__nf41Hook = true;
       evalBtn.addEventListener('click', () => {
-        setTimeout(checkEvaluationOutcome, 180);
+        lastVictorySignature = '';
+        setTimeout(() => {
+          checkEvaluationOutcome(true);
+        }, 180);
       });
     }
 
