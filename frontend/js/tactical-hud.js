@@ -1,4 +1,4 @@
-/* NET FORGE v0.76.3 — Tactical Cyber HUD Controller
+/* NET FORGE v0.76.5 — Tactical Cyber HUD Controller
    (Slim Icon Dock + Instant Hover Tooltip + Live Traffic Sparkline + Tactical/Classic Theme Switcher) */
 (function () {
   'use strict';
@@ -287,7 +287,7 @@
   }
 
 
-  // 4. v0.76.3 — Node Micro-HUD IP Chips + Pop-in Micro-Interaction + Hop-by-Hop ICMP Packet Pulse
+  // 4. v0.76.5 — Node Micro-HUD IP Chips + Pop-in Micro-Interaction + Hop-by-Hop ICMP Packet Pulse
   const seenNodeIds = new Set();
 
   function syncNodeMicroHud() {
@@ -351,7 +351,7 @@
       const html = `<span class="nf66-dot"></span><span>${label}</span>`;
       if (pill.innerHTML !== html) pill.innerHTML = html;
 
-      // v0.76.3: VLAN / Trunk micro-badge on canvas device card
+      // v0.76.5: VLAN / Trunk micro-badge on canvas device card
       const vlanVal = String((n.vlan && String(n.vlan).trim()) || cfg.vlan || '').trim();
       const ifaceVal = String((n.iface && String(n.iface).trim()) || cfg.iface || '').trim().toLowerCase();
       let vpill = el.querySelector('.nf67-vlan-pill');
@@ -449,7 +449,7 @@
   }
 
 
-  // 5. v0.76.3 — Mode X-Ray Jaringan (Subnet & VLAN Color Aura Overlay)
+  // 5. v0.76.5 — Mode X-Ray Jaringan (Subnet & VLAN Color Aura Overlay)
   let xrayActive = false;
   let xrayMode = 'subnet'; // 'subnet' | 'vlan'
   const XRAY_PALETTE = [
@@ -608,7 +608,7 @@
   });
 
 
-  // 6. v0.76.3 — Group #nf400Modebar inspection tools (#nf3ModeBar, #nf4LabelToggle, #nf5DiagBtn)
+  // 6. v0.76.5 — Group #nf400Modebar inspection tools (#nf3ModeBar, #nf4LabelToggle, #nf5DiagBtn)
   //    into one sleek `🔬 Alat Lab ▾` popover so the top canvas bar stays airy on 1366px laptops!
   function ensureLabMenu() {
     const modebar = document.getElementById('nf400Modebar');
@@ -689,7 +689,7 @@
   })();
 
   // =========================================================================
-  // v0.76.3 — Toast, Modal Cara Main (How to Play), Mode Hapus Cepat & Alt+G
+  // v0.76.5 — Toast, Modal Cara Main (How to Play), Mode Hapus Cepat & Alt+G
   // =========================================================================
   let toastTimer = null;
   let wasteMode = false;
@@ -721,9 +721,9 @@
         <ol>
           <li>Pilih perangkat dari panel <b>Inventory</b> di kiri untuk menaruhnya ke kanvas.</li>
           <li>Aktifkan mode <b>Kabel</b>, lalu klik dua perangkat untuk menyambungkannya.</li>
-          <li>Klik ikon <b>⚙</b> pada perangkat untuk mengatur <b>IP, Gateway, dan VLAN</b>.</li>
-          <li>Gunakan <b>🩻 X-Ray</b> untuk melihat IP &amp; subnet seluruh perangkat sekaligus, atau <b>🗑️ Hapus</b> untuk menghapus cepat.</li>
-          <li>Tekan <b>Alt + G</b> kapan saja untuk berganti tema tampilan (Dark, Klasik, Blocky 2.5D).</li>
+          <li>Klik ikon <b>⚙</b> pada perangkat untuk mengatur <b>IP, Gateway, dan VLAN</b>. Saat Router (DHCP) tersambung, IP unik akan otomatis dibagikan.</li>
+          <li>Badge <b>⚠ N</b> menandakan peringatan kabel/link belum terhubung, sedangkan <b>! N</b> menandakan error (seperti konflik IP) — klik badge untuk membuka <b>Diagnostik</b>.</li>
+          <li>Gunakan <b>🩻 X-Ray</b> untuk melihat IP &amp; subnet sekaligus, <b>🗑️ Hapus</b> (klik perangkat) untuk hapus cepat, atau <b>Alt + G</b> untuk ganti tema.</li>
         </ol>
         <div class="nf75-howto-foot">
           <button type="button" id="nf75HowToClose">Siap, Mulai!</button>
@@ -770,26 +770,31 @@
     }
   }
 
-  document.addEventListener('click', (e) => {
+  function handleWasteTrigger(e) {
     if (!wasteMode) return;
-    const nodeEl = e.target.closest('#nf400Canvas .nf400-node');
+    const nodeEl = e.target.closest('#nf400Canvas .nf400-node, #board .node');
     if (!nodeEl) return;
     const id = nodeEl.dataset.node || nodeEl.dataset.id;
     const api = API();
     if (!id || !api || typeof api.exportGraph !== 'function' || typeof api.importGraph !== 'function') return;
     e.preventDefault();
-    e.stopPropagation();
-    const g = api.exportGraph();
-    if (g && Array.isArray(g.nodes)) {
-      const before = g.nodes.length;
-      g.nodes = g.nodes.filter(n => n.id !== id);
-      g.edges = (g.edges || []).filter(ed => ed.a !== id && ed.b !== id);
-      if (g.nodes.length < before) {
-        api.importGraph(g);
-        showToast('Perangkat ' + id + ' dihapus 🗑️');
+    e.stopImmediatePropagation();
+    if (e.type === 'pointerdown') {
+      const g = api.exportGraph();
+      if (g && Array.isArray(g.nodes)) {
+        const target = g.nodes.find(n => String(n.id) === String(id));
+        const before = g.nodes.length;
+        g.nodes = g.nodes.filter(n => String(n.id) !== String(id));
+        g.edges = (g.edges || []).filter(ed => String(ed.a) !== String(id) && String(ed.b) !== String(id));
+        if (g.nodes.length < before) {
+          api.importGraph(g);
+          showToast('Perangkat ' + (target?.name || id) + ' dihapus 🗑️');
+        }
       }
     }
-  }, true);
+  }
+  document.addEventListener('pointerdown', handleWasteTrigger, true);
+  document.addEventListener('click', handleWasteTrigger, true);
 
   document.addEventListener('keydown', (e) => {
     if (e.altKey && (e.key === 'g' || e.key === 'G')) {

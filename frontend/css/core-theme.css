@@ -942,7 +942,7 @@ body.nf4016-modal-open{overflow:hidden}
 /* Fixed: a single transform coordinate system for nodes, link SVG and packet layers. */
 #nf400Canvas #nf4024Viewport{position:absolute;inset:0;width:100%;height:100%;transform-origin:50% 50%;will-change:transform;z-index:1}
 /* v0.40.92: garis kabel (hit-area) DI ATAS kartu perangkat — sebelumnya layer node menutupi hit-line, sehingga tombol kabel pasangan yang kartunya berdekatan (mis. Laptop->Router) tidak bisa diklik ('covered'); garis terlihat tetap di bawah (pointer-events:none) agar klik kartu tidak terganggu. */
-#nf400Canvas #nf400Nodes{position:absolute;inset:0;width:100%;height:100%;transform:none!important;transform-origin:50% 50%;pointer-events:none;z-index:1}#nf400Canvas .nf400-node{pointer-events:auto}
+#nf400Canvas #nf400Nodes{position:absolute;inset:0;width:100%;height:100%;transform:none!important;transform-origin:50% 50%;pointer-events:none;z-index:4}#nf400Canvas .nf400-node{pointer-events:auto}
 #nf400Canvas #nf400Wires{position:absolute;inset:0;width:100%;height:100%;transform:none!important;transform-origin:50% 50%;z-index:2}
 #nf400Canvas #nf4018Packets,#nf400Canvas #nf4021PulseLayer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 @media (prefers-reduced-motion:reduce){#nf400Canvas #nf4024Viewport{will-change:auto}}

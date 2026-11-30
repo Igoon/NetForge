@@ -280,9 +280,13 @@
       spawnSpark(target, '❤️ Meong! +25 XP', true);
       // Add +25 XP visually if XP counter exists
       try {
-        const xpEl = document.querySelector('#xp, [id*="xp" i]');
-        if (xpEl && /\d+/.test(xpEl.textContent)) {
-          xpEl.textContent = xpEl.textContent.replace(/\d+/, m => String(Number(m) + 25));
+        if (typeof window.NetForgeAddXP === 'function') {
+          window.NetForgeAddXP(25);
+        } else {
+          const xpEl = document.querySelector('#xp, [id*="xp" i]');
+          if (xpEl && /\d+/.test(xpEl.textContent)) {
+            xpEl.textContent = xpEl.textContent.replace(/\d+/, m => String(Number(m) + 25));
+          }
         }
       } catch (_) {}
       igaReact('Haha berhasil! Si Oyen langsung turun demi ikan tuna. Suhu perangkat aman kembali (+25 XP)!', 'celebrate', true);
