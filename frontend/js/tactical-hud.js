@@ -1,4 +1,4 @@
-/* NET FORGE v0.73.0 — Tactical Cyber HUD Controller
+/* NET FORGE v0.73.1 — Tactical Cyber HUD Controller
    (Slim Icon Dock + Instant Hover Tooltip + Live Traffic Sparkline + Tactical/Classic Theme Switcher) */
 (function () {
   'use strict';
@@ -13,10 +13,13 @@
   const THEME_ORDER = ['tactical', 'classic', 'blocky'];
 
   function syncBlockyAvatar(isBlocky) {
-    document.querySelectorAll('img.iga-portrait, #nf4034Coach img').forEach(img => {
+    const sel = 'img.iga-portrait, #nf4034Coach img, #nf1IgaWidget img, #nf322Overlay img[src*="iga-"], #nf41VictoryModal img[src*="iga-"]';
+    document.querySelectorAll(sel).forEach(img => {
+      const cur = img.getAttribute('src') || '';
+      if (cur.includes('badge-verified')) return;
       if (isBlocky) {
-        if (!img.dataset.origSrc) img.dataset.origSrc = img.getAttribute('src') || './icons/iga-talk.svg';
-        img.src = './icons/iga-blocky.svg';
+        if (!img.dataset.origSrc && !cur.includes('iga-blocky')) img.dataset.origSrc = cur || './icons/iga-talk.svg';
+        if (!cur.includes('iga-blocky')) img.src = './icons/iga-blocky.svg';
       } else if (img.dataset.origSrc) {
         img.src = img.dataset.origSrc;
       }
@@ -230,7 +233,7 @@
   }
 
 
-  // 4. v0.73.0 — Node Micro-HUD IP Chips + Pop-in Micro-Interaction + Hop-by-Hop ICMP Packet Pulse
+  // 4. v0.73.1 — Node Micro-HUD IP Chips + Pop-in Micro-Interaction + Hop-by-Hop ICMP Packet Pulse
   const seenNodeIds = new Set();
 
   function syncNodeMicroHud() {
@@ -294,7 +297,7 @@
       const html = `<span class="nf66-dot"></span><span>${label}</span>`;
       if (pill.innerHTML !== html) pill.innerHTML = html;
 
-      // v0.73.0: VLAN / Trunk micro-badge on canvas device card
+      // v0.73.1: VLAN / Trunk micro-badge on canvas device card
       const vlanVal = String((n.vlan && String(n.vlan).trim()) || cfg.vlan || '').trim();
       const ifaceVal = String((n.iface && String(n.iface).trim()) || cfg.iface || '').trim().toLowerCase();
       let vpill = el.querySelector('.nf67-vlan-pill');
@@ -386,12 +389,13 @@
     });
     hudObs.observe(container, { childList: true, subtree: true });
     syncNodeMicroHud();
-    setInterval(() => { syncNodeMicroHud(); if (xrayActive) refreshXrayOverlay(); ensureLabMenu(); }, 1200);
+    setInterval(() => {
+      if (document.body.classList.contains('nf65-theme-blocky')) syncBlockyAvatar(true); syncNodeMicroHud(); if (xrayActive) refreshXrayOverlay(); ensureLabMenu(); }, 1200);
     return true;
   }
 
 
-  // 5. v0.73.0 — Mode X-Ray Jaringan (Subnet & VLAN Color Aura Overlay)
+  // 5. v0.73.1 — Mode X-Ray Jaringan (Subnet & VLAN Color Aura Overlay)
   let xrayActive = false;
   let xrayMode = 'subnet'; // 'subnet' | 'vlan'
   const XRAY_PALETTE = [
@@ -550,7 +554,7 @@
   });
 
 
-  // 6. v0.73.0 — Group #nf400Modebar inspection tools (#nf3ModeBar, #nf4LabelToggle, #nf5DiagBtn)
+  // 6. v0.73.1 — Group #nf400Modebar inspection tools (#nf3ModeBar, #nf4LabelToggle, #nf5DiagBtn)
   //    into one sleek `🔬 Alat Lab ▾` popover so the top canvas bar stays airy on 1366px laptops!
   function ensureLabMenu() {
     const modebar = document.getElementById('nf400Modebar');
