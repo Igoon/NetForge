@@ -1,14 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 100">
-  <ellipse cx="60" cy="88" rx="36" ry="10" fill="rgba(15,23,42,0.32)"/>
-  <!-- Isometric Dark Slate Server Tower -->
-  <polygon points="60,10 96,26 60,42 24,26" fill="#94a3b8" stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round"/>
+  <ellipse cx="60" cy="88" rx="36" ry="10" fill="rgba(15,23,42,0.34)"/>
+  <polygon points="60,10 96,26 60,42 24,26" fill="#64748b" stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round"/>
   <polygon points="24,26 60,42 60,88 24,72" fill="#334155" stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round"/>
   <polygon points="96,26 60,42 60,88 96,72" fill="#1e293b" stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round"/>
-  <!-- Drive Bays on Front-Left Face -->
   <polygon points="29,34 55,45 55,53 29,42" fill="#0f172a"/>
   <polygon points="29,48 55,59 55,67 29,56" fill="#0f172a"/>
   <polygon points="29,62 55,73 55,81 29,70" fill="#0f172a"/>
-  <!-- LEDs -->
   <circle cx="34" cy="40" r="2.4" fill="#4ade80"/>
   <circle cx="41" cy="43" r="2.4" fill="#38bdf8"/>
   <circle cx="34" cy="54" r="2.4" fill="#4ade80"/>

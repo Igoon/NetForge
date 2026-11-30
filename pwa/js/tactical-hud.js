@@ -1,4 +1,4 @@
-/* NET FORGE v0.75.2 — Tactical Cyber HUD Controller
+/* NET FORGE v0.75.3 — Tactical Cyber HUD Controller
    (Slim Icon Dock + Instant Hover Tooltip + Live Traffic Sparkline + Tactical/Classic Theme Switcher) */
 (function () {
   'use strict';
@@ -11,6 +11,37 @@
 
   // 1. 3-Way Theme Switcher (Tactical Dark OLED -> Classic Blue -> Blocky Arcade 2.5D)
   const THEME_ORDER = ['tactical', 'classic', 'blocky'];
+
+
+  const BLOCKY_FOOTER_LABELS = {
+    nf1TabTerminal: 'Terminal',
+    nf1TabLog: 'Log',
+    nf1TabChaos: 'Insiden',
+    nf64CliBtn: 'CLI',
+    nf64IpCalcBtn: 'IP',
+    nf68XrayBtn: 'X-Ray',
+    nf63LofiBtn: 'Lo-Fi',
+    nf60OpenBtn: 'Ujian',
+    nf44ShopBtn: 'Toko',
+    nf45BadgeBtn: 'Lencana',
+    nf75WasteBtn: 'Hapus',
+    nf75HelpBtn: 'Panduan',
+    nf65ThemeBtn: 'Tema'
+  };
+
+  function syncBlockyFooterLabels(isBlocky) {
+    Object.keys(BLOCKY_FOOTER_LABELS).forEach(id => {
+      const btn = document.getElementById(id);
+      if (!btn) return;
+      if (isBlocky) {
+        if (!btn.dataset.origLabel) btn.dataset.origLabel = btn.textContent;
+        if (btn.textContent !== BLOCKY_FOOTER_LABELS[id]) btn.textContent = BLOCKY_FOOTER_LABELS[id];
+      } else if (btn.dataset.origLabel) {
+        btn.textContent = btn.dataset.origLabel;
+        delete btn.dataset.origLabel;
+      }
+    });
+  }
 
   function syncBlockyAvatar(isBlocky) {
     const sel = 'img.iga-portrait, #nf4034Coach img, #nf1IgaWidget img, #nf322Overlay img[src*="iga-"], #nf41VictoryModal img[src*="iga-"]';
@@ -32,6 +63,7 @@
     document.body.classList.toggle('nf65-theme-blocky', m === 'blocky');
     try { localStorage.setItem(THEME_KEY, m); } catch (_) {}
     syncBlockyAvatar(m === 'blocky');
+    syncBlockyFooterLabels(m === 'blocky');
 
     const nextIdx = (THEME_ORDER.indexOf(m) + 1) % THEME_ORDER.length;
     const nextMode = THEME_ORDER[nextIdx];
@@ -234,7 +266,7 @@
   }
 
 
-  // 4. v0.75.2 — Node Micro-HUD IP Chips + Pop-in Micro-Interaction + Hop-by-Hop ICMP Packet Pulse
+  // 4. v0.75.3 — Node Micro-HUD IP Chips + Pop-in Micro-Interaction + Hop-by-Hop ICMP Packet Pulse
   const seenNodeIds = new Set();
 
   function syncNodeMicroHud() {
@@ -298,7 +330,7 @@
       const html = `<span class="nf66-dot"></span><span>${label}</span>`;
       if (pill.innerHTML !== html) pill.innerHTML = html;
 
-      // v0.75.2: VLAN / Trunk micro-badge on canvas device card
+      // v0.75.3: VLAN / Trunk micro-badge on canvas device card
       const vlanVal = String((n.vlan && String(n.vlan).trim()) || cfg.vlan || '').trim();
       const ifaceVal = String((n.iface && String(n.iface).trim()) || cfg.iface || '').trim().toLowerCase();
       let vpill = el.querySelector('.nf67-vlan-pill');
@@ -391,12 +423,12 @@
     hudObs.observe(container, { childList: true, subtree: true });
     syncNodeMicroHud();
     setInterval(() => {
-      if (document.body.classList.contains('nf65-theme-blocky')) syncBlockyAvatar(true); syncNodeMicroHud(); if (xrayActive) refreshXrayOverlay(); ensureLabMenu(); }, 1200);
+      if (document.body.classList.contains('nf65-theme-blocky')) { syncBlockyAvatar(true); syncBlockyFooterLabels(true); } syncNodeMicroHud(); if (xrayActive) refreshXrayOverlay(); ensureLabMenu(); }, 1200);
     return true;
   }
 
 
-  // 5. v0.75.2 — Mode X-Ray Jaringan (Subnet & VLAN Color Aura Overlay)
+  // 5. v0.75.3 — Mode X-Ray Jaringan (Subnet & VLAN Color Aura Overlay)
   let xrayActive = false;
   let xrayMode = 'subnet'; // 'subnet' | 'vlan'
   const XRAY_PALETTE = [
@@ -555,7 +587,7 @@
   });
 
 
-  // 6. v0.75.2 — Group #nf400Modebar inspection tools (#nf3ModeBar, #nf4LabelToggle, #nf5DiagBtn)
+  // 6. v0.75.3 — Group #nf400Modebar inspection tools (#nf3ModeBar, #nf4LabelToggle, #nf5DiagBtn)
   //    into one sleek `🔬 Alat Lab ▾` popover so the top canvas bar stays airy on 1366px laptops!
   function ensureLabMenu() {
     const modebar = document.getElementById('nf400Modebar');
@@ -636,7 +668,7 @@
   })();
 
   // =========================================================================
-  // v0.75.2 — Toast, Modal Cara Main (How to Play), Mode Hapus Cepat & Alt+G
+  // v0.75.3 — Toast, Modal Cara Main (How to Play), Mode Hapus Cepat & Alt+G
   // =========================================================================
   let toastTimer = null;
   let wasteMode = false;

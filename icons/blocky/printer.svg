@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 100">
-  <ellipse cx="60" cy="85" rx="40" ry="11" fill="rgba(15,23,42,0.28)"/>
-  <polygon points="44,14 78,24 70,42 36,32" fill="#ffffff" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/>
-  <polygon points="56,30 100,48 62,68 18,50" fill="#e2e8f0" stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round"/>
-  <polygon points="18,50 62,68 62,84 18,66" fill="#94a3b8" stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round"/>
-  <polygon points="100,48 62,68 62,84 100,64" fill="#64748b" stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round"/>
+  <ellipse cx="60" cy="85" rx="40" ry="11" fill="rgba(15,23,42,0.32)"/>
+  <polygon points="44,14 78,24 70,42 36,32" fill="#cbd5e1" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/>
+  <polygon points="56,30 100,48 62,68 18,50" fill="#ec4899" stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round"/>
+  <polygon points="18,50 62,68 62,84 18,66" fill="#db2777" stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round"/>
+  <polygon points="100,48 62,68 62,84 100,64" fill="#9d174d" stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round"/>
   <circle cx="78" cy="64" r="3" fill="#4ade80" stroke="#0f172a" stroke-width="1"/>
 </svg>

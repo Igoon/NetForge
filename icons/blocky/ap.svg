@@ -1,11 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 100">
-  <ellipse cx="60" cy="82" rx="40" ry="13" fill="rgba(15,23,42,0.28)"/>
-  <!-- Isometric Disc AP -->
-  <ellipse cx="60" cy="64" rx="42" ry="18" fill="#0284c7" stroke="#0f172a" stroke-width="3.5"/>
-  <ellipse cx="60" cy="56" rx="42" ry="18" fill="#f8fafc" stroke="#0f172a" stroke-width="3.5"/>
-  <ellipse cx="60" cy="56" rx="22" ry="9" fill="none" stroke="#38bdf8" stroke-width="3.5"/>
-  <circle cx="60" cy="56" r="4.5" fill="#22c55e" stroke="#0f172a" stroke-width="1.5"/>
-  <!-- Wi-Fi Waves above -->
-  <path d="M44 30 Q60 16 76 30" fill="none" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
-  <path d="M51 38 Q60 30 69 38" fill="none" stroke="#67e8f9" stroke-width="4" stroke-linecap="round"/>
+  <ellipse cx="60" cy="82" rx="40" ry="13" fill="rgba(15,23,42,0.32)"/>
+  <ellipse cx="60" cy="64" rx="42" ry="18" fill="#0369a1" stroke="#0f172a" stroke-width="3.5"/>
+  <ellipse cx="60" cy="56" rx="42" ry="18" fill="#0ea5e9" stroke="#0f172a" stroke-width="3.5"/>
+  <ellipse cx="60" cy="56" rx="22" ry="9" fill="none" stroke="#bae6fd" stroke-width="3"/>
+  <circle cx="60" cy="56" r="4.5" fill="#4ade80" stroke="#0f172a" stroke-width="1.5"/>
+  <path d="M44 30 Q60 16 76 30" fill="none" stroke="#0284c7" stroke-width="4" stroke-linecap="round"/>
+  <path d="M51 38 Q60 30 69 38" fill="none" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
 </svg>
