@@ -1,6 +1,6 @@
 {
-  "version": "0.76.5",
+  "version": "0.76.6",
   "releaseDate": "2026-11-30",
-  "title": "Audit v2 Fixes: Chaos Feed, Iga XP & Canvas Input v0.76.5",
+  "title": "Audit v3 Fixes: Canvas, Feed & Exam Guards v0.76.6",
   "notes": "Blocky Arcade 2.5D, Boot-loop guard, Chaos live feed logging (#nf400Panel), Si Oyen persistent +25 XP, Quick Delete pointerdown fix, Router port z-index fix."
 }

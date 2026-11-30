@@ -396,9 +396,9 @@
     const starEls = modal.querySelectorAll('.nf41-star');
     starEls.forEach((el, i) => el.classList.toggle('lit', i < stars));
 
-    $('nf41VTitle').textContent = stars === 3 ? 'Sempurna! Teknisi Legendaris!' : (stars === 2 ? 'Keren! Jaringan Stabil!' : 'Misi Lulus!');
+    $('nf41VTitle').textContent = !star1 ? 'Evaluasi Misi — Belum Lulus' : (stars === 3 ? 'Sempurna! Teknisi Legendaris!' : (stars === 2 ? 'Keren! Jaringan Stabil!' : 'Misi Lulus!'));
     $('nf41VCriteria').innerHTML = [
-      `<li><span>${star1 ? '✅' : '⬜'}</span><span>Semua objective misi terpenuhi (${report.passed}/${report.total} · Skor ${report.score}%)</span></li>`,
+      `<li><span>${star1 ? '✅' : '⬜'}</span><span>${star1 ? 'Semua objective misi terpenuhi' : 'Objective misi belum tuntas'} (${report.passed}/${report.total} · Skor ${report.score}%)</span></li>`,
       `<li><span>${star2 ? '✅' : '⬜'}</span><span>Hemat budget proyek (sisa $${budgetVal} ≥ $${thresholds.minBudget})</span></li>`,
       `<li><span>${star3 ? '✅' : '⬜'}</span><span>Topologi efisien & bebas gangguan (${nodes.length} ≤ ${thresholds.maxNodes} perangkat)</span></li>`
     ].join('');

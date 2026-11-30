@@ -1,4 +1,4 @@
-NET FORGE v0.76.5 - Audit v2 Fixes (9.6/10)
+NET FORGE v0.76.6 - Audit v3 Fixes (9.6/10)
 Created by I GO ON (Igoon)
 
 The intro now appears by default on startup even if earlier versions had saved the skip preference. The skip checkbox will continue to work for future launches after the player explicitly opts in. The replay button still forces playback.

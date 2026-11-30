@@ -1,4 +1,4 @@
-/* NET FORGE v0.76.5 — Tactical Cyber HUD Controller
+/* NET FORGE v0.76.6 — Tactical Cyber HUD Controller
    (Slim Icon Dock + Instant Hover Tooltip + Live Traffic Sparkline + Tactical/Classic Theme Switcher) */
 (function () {
   'use strict';
@@ -287,7 +287,7 @@
   }
 
 
-  // 4. v0.76.5 — Node Micro-HUD IP Chips + Pop-in Micro-Interaction + Hop-by-Hop ICMP Packet Pulse
+  // 4. v0.76.6 — Node Micro-HUD IP Chips + Pop-in Micro-Interaction + Hop-by-Hop ICMP Packet Pulse
   const seenNodeIds = new Set();
 
   function syncNodeMicroHud() {
@@ -351,7 +351,7 @@
       const html = `<span class="nf66-dot"></span><span>${label}</span>`;
       if (pill.innerHTML !== html) pill.innerHTML = html;
 
-      // v0.76.5: VLAN / Trunk micro-badge on canvas device card
+      // v0.76.6: VLAN / Trunk micro-badge on canvas device card
       const vlanVal = String((n.vlan && String(n.vlan).trim()) || cfg.vlan || '').trim();
       const ifaceVal = String((n.iface && String(n.iface).trim()) || cfg.iface || '').trim().toLowerCase();
       let vpill = el.querySelector('.nf67-vlan-pill');
@@ -449,7 +449,7 @@
   }
 
 
-  // 5. v0.76.5 — Mode X-Ray Jaringan (Subnet & VLAN Color Aura Overlay)
+  // 5. v0.76.6 — Mode X-Ray Jaringan (Subnet & VLAN Color Aura Overlay)
   let xrayActive = false;
   let xrayMode = 'subnet'; // 'subnet' | 'vlan'
   const XRAY_PALETTE = [
@@ -608,7 +608,7 @@
   });
 
 
-  // 6. v0.76.5 — Group #nf400Modebar inspection tools (#nf3ModeBar, #nf4LabelToggle, #nf5DiagBtn)
+  // 6. v0.76.6 — Group #nf400Modebar inspection tools (#nf3ModeBar, #nf4LabelToggle, #nf5DiagBtn)
   //    into one sleek `🔬 Alat Lab ▾` popover so the top canvas bar stays airy on 1366px laptops!
   function ensureLabMenu() {
     const modebar = document.getElementById('nf400Modebar');
@@ -689,7 +689,7 @@
   })();
 
   // =========================================================================
-  // v0.76.5 — Toast, Modal Cara Main (How to Play), Mode Hapus Cepat & Alt+G
+  // v0.76.6 — Toast, Modal Cara Main (How to Play), Mode Hapus Cepat & Alt+G
   // =========================================================================
   let toastTimer = null;
   let wasteMode = false;
@@ -702,10 +702,15 @@
       el.setAttribute('role', 'status');
       document.body.appendChild(el);
     }
+    el.hidden = false;
     el.textContent = msg;
     el.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    toastTimer = setTimeout(() => {
+      el.classList.remove('show');
+      el.hidden = true;
+      el.textContent = '';
+    }, 2200);
   }
 
   function ensureHowToModal() {
@@ -781,16 +786,28 @@
     e.stopImmediatePropagation();
     if (e.type === 'pointerdown') {
       const g = api.exportGraph();
-      if (g && Array.isArray(g.nodes)) {
-        const target = g.nodes.find(n => String(n.id) === String(id));
+      const target = g?.nodes?.find(n => String(n.id) === String(id));
+      let deleted = false;
+      try {
+        if (typeof api.selectNode === 'function' && api.selectNode(id)) {
+          const delBtn = document.getElementById('nf400Delete') || document.getElementById('nf4019Delete');
+          if (delBtn && !delBtn.disabled) {
+            delBtn.click();
+            deleted = true;
+          }
+        }
+      } catch (_) {}
+      if (!deleted && g && Array.isArray(g.nodes)) {
         const before = g.nodes.length;
         g.nodes = g.nodes.filter(n => String(n.id) !== String(id));
         g.edges = (g.edges || []).filter(ed => String(ed.a) !== String(id) && String(ed.b) !== String(id));
         if (g.nodes.length < before) {
           api.importGraph(g);
-          showToast('Perangkat ' + (target?.name || id) + ' dihapus 🗑️');
+          deleted = true;
         }
       }
+      setWasteMode(false);
+      if (deleted) showToast('Perangkat ' + (target?.name || id) + ' dihapus 🗑️');
     }
   }
   document.addEventListener('pointerdown', handleWasteTrigger, true);
