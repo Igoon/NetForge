@@ -207,3 +207,8 @@ body.nf43-shell-active #nf43DrawerBody #nf400Panel {
 }
 /* v0.77.0 wrap iga preview */
 #nf1IgaPreview { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; display: block !important; line-height: 1.28 !important; max-width: 320px !important; }
+
+/* Keep the name and status dot intact while allowing the message to wrap. */
+#nf1IgaToggle .nf774-iga-name {flex:0 0 auto;white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important;}
+#nf1IgaToggle .nf1-iga-dot {flex:0 0 8px;}
+#nf1IgaToggle #nf1IgaPreview {flex:1 1 auto;min-width:0;}

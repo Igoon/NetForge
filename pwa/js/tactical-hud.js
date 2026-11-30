@@ -67,7 +67,7 @@
     const sel = 'img.iga-portrait, #nf4034Coach img, #nf1IgaWidget img, #nf322Overlay img[src*="iga-"], #nf41VictoryModal img[src*="iga-"]';
     document.querySelectorAll(sel).forEach(img => {
       const cur = img.getAttribute('src') || '';
-      if (cur.includes('badge-verified')) return;
+      if (cur.includes('badge-verified') || cur.includes('badge-qa-')) return;
       if (isBlocky) {
         if (!img.dataset.origSrc && !cur.includes('iga-blocky')) img.dataset.origSrc = cur || './icons/iga-talk.svg';
         if (!cur.includes('iga-blocky')) img.src = './icons/iga-blocky.svg';
@@ -767,6 +767,8 @@
       hBtn.textContent = '❓ Panduan';
       hBtn.title = 'Buka panduan singkat Cara Bermain';
       hBtn.addEventListener('click', () => {
+        window.NetForgeCancelTool?.cancel?.();
+        window.NetForgePortConnect?.exit?.();
         ensureHowToModal();
         const m = document.getElementById('nf75HowToModal');
         if (m) m.hidden = false;

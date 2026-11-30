@@ -1,6 +1,6 @@
 {
-  "version": "0.77.3",
+  "version": "0.77.4",
   "releaseDate": "2026-12-01",
-  "title": "DHCP & QA Regression Fix \u2014 candidate",
-  "notes": "Remove phantom offline DHCP leases; preserve active unique leases; guard Chaos narration; gate stars on completion; add IGA workspace switches; disclose cable repair cost and close inspector before deletion. Browser acceptance pending."
+  "title": "Port mode, cable budget & IGA regression candidate",
+  "notes": "Versioned badge; cancel cable mode on CLI/help; isolate port media; visible budget rejection; refresh repeated mission completion narration; prevent IGA name wrapping. Browser acceptance pending."
 }

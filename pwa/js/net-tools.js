@@ -799,6 +799,8 @@ Ketik "help", "ipconfig", "devices", "ping &lt;ip&gt;", atau "tracert &lt;ip&gt;
   }
 
   function openNetTools(tabName) {
+    window.NetForgeCancelTool?.cancel?.();
+    window.NetForgePortConnect?.exit?.();
     const m = ensureModal();
     const ipCalcBlocked = document.body.classList.contains('nf60-exam-active') && document.body.classList.contains('nf60-no-ipcalc');
     m.querySelectorAll('.nf64-tab[data-nf64-tab="calc"], .nf64-tab[data-nf64-tab="compare"]').forEach(t => {

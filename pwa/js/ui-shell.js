@@ -184,7 +184,7 @@
       </div>
       <button type="button" id="nf1IgaToggle" aria-expanded="false">
         <span class="nf1-iga-dot" aria-hidden="true"></span>
-        <span>Iga</span>
+        <span class="nf774-iga-name">Iga</span>
         <span class="nf1-iga-preview" id="nf1IgaPreview">Siap membantu</span>
       </button>
     `;
