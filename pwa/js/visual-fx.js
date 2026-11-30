@@ -119,14 +119,15 @@
       const x2 = rx2 * sp.sx;
       const y2 = ry2 * sp.sy;
       const isDown = ln.classList.contains('nf4045-down') || ln.classList.contains('down');
+      const med = (ln.getAttribute('data-medium') || (ln.classList.contains('wifi') ? 'wifi' : 'ethernet')).toLowerCase();
       const pt = bezierPointsPx(x1, y1, x2, y2);
       cachedBeziers.push({ ...pt, isDown, w: sp.w, h: sp.h });
 
       const d = `M ${pt.x1.toFixed(1)} ${pt.y1.toFixed(1)} Q ${pt.cx.toFixed(1)} ${pt.cy.toFixed(1)} ${pt.x2.toFixed(1)} ${pt.y2.toFixed(1)}`;
       const strokeCol = isDown ? '#ff5c7c' : theme.stroke;
       frag.push(
-        `<path class="nf49-cable-glow" d="${d}" stroke="${strokeCol}" stroke-width="7"/>`,
-        `<path class="nf49-cable-core ${isDown ? 'down' : ''}" d="${d}" stroke="${strokeCol}" stroke-width="2.8"/>`,
+        `<path class="nf49-cable-glow" data-medium="${med}" d="${d}" stroke="${strokeCol}" stroke-width="7"/>`,
+        `<path class="nf49-cable-core ${isDown ? 'down' : ''}" data-medium="${med}" d="${d}" stroke="${strokeCol}" stroke-width="2.8"/>`,
         `<circle cx="${pt.x1.toFixed(1)}" cy="${pt.y1.toFixed(1)}" r="3.4" fill="${strokeCol}"/>`,
         `<circle cx="${pt.x2.toFixed(1)}" cy="${pt.y2.toFixed(1)}" r="3.4" fill="${strokeCol}"/>`
       );

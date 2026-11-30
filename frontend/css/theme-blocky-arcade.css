@@ -1,5 +1,5 @@
 /* ============================================================================
-   NET FORGE v0.75.4 — Tema ke-3: Blocky / Arcade 2.5D Isometric Overhaul
+   NET FORGE v0.75.5 — Tema ke-3: Blocky / Arcade 2.5D Isometric Overhaul
    Free-standing Isometric 2.5D SVG Devices · 30° Diamond Grid · Glowing Cables
    IGA Half-Body + Speech Bubble · Floating Arcade Dock · 100% Full UI Coverage
    Scoped strictly to body.nf65-theme-blocky · Zero impact on Dark / Classic
@@ -809,7 +809,7 @@ body.nf65-theme-blocky textarea:focus {
 }
 
 /* ============================================================================
-   v0.75.4 — Icon-First Arcade Polish (Header Star/Coin, Clean Inventory,
+   v0.75.5 — Icon-First Arcade Polish (Header Star/Coin, Clean Inventory,
    IGA Speech-Bubble Stack, Neon-Green Objective Checkboxes, Arcade Dock Tiles)
    ============================================================================ */
 
@@ -1023,7 +1023,7 @@ body.nf65-theme-blocky #nf43DrawerBar #nf65ThemeBtn {
 }
 
 /* ============================================================================
-   v0.75.4 — Universal UX Utilities (How to Play Modal, Toast, Quick Delete)
+   v0.75.5 — Universal UX Utilities (How to Play Modal, Toast, Quick Delete)
    + 4th Selectable Theme: ☁️ Sky Kids (body.nf65-theme-sky)
    ============================================================================ */
 
@@ -1124,7 +1124,7 @@ body.nf75-waste-mode #nf400Canvas .nf400-node:hover {
 }
 
 /* ============================================================================
-   v0.75.4 — Big Blocky IGA Hero + Colorful Arcade Icon-Tile Footer Dock
+   v0.75.5 — Big Blocky IGA Hero + Colorful Arcade Icon-Tile Footer Dock
    ============================================================================ */
 
 /* Big Expressive Blocky IGA in Right Panel (Closely matching concept art) */
@@ -1292,7 +1292,7 @@ body.nf65-theme-blocky #nf43DrawerBar #nf65ThemeBtn::before {
 }
 
 /* ============================================================================
-   v0.75.4 — Unclipped Full-Size Blocky IGA Avatar + 100% Blocky Icon Tiles
+   v0.75.5 — Unclipped Full-Size Blocky IGA Avatar + 100% Blocky Icon Tiles
    for ALL Header (.topnav) & ALL Footer (#nf43DrawerBar) Buttons
    ============================================================================ */
 
@@ -1461,7 +1461,7 @@ body.nf65-theme-blocky header.topbar .topnav #nf50FeedbackNav::before {
 }
 
 /* ============================================================================
-   v0.75.4 — Anti-Glare Balanced Canvas + Shop/Badge Footer Icons + Crisp 42px Header Icons
+   v0.75.5 — Anti-Glare Balanced Canvas + Shop/Badge Footer Icons + Crisp 42px Header Icons
    ============================================================================ */
 
 /* A. Softer Anti-Glare Isometric Floor so Colorful 2.5D Devices Pop Comfortably */
@@ -1524,7 +1524,7 @@ body.nf65-theme-blocky header.topbar .topnav #nf64SettingsNav::before {
 }
 
 /* ============================================================================
-   v0.75.4 — Anti-AutoDark Color Lock, True White Comic Callout for IGA,
+   v0.75.5 — Anti-AutoDark Color Lock, True White Comic Callout for IGA,
    100% Header Icons via data-nf-nav, Auto-Chaos Footer Icon, Clean Canvas
    ============================================================================ */
 
@@ -1654,4 +1654,80 @@ body.nf65-theme-blocky #nf43DrawerBar #nf45AutoChaosBtn::before {
   height: 28px;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Ccircle cx='18' cy='18' r='13' fill='%23083344' stroke='%2367e8f9' stroke-width='2.4'/%3E%3Cpolygon points='20,7 11,19 18,19 16,29 25,17 18,17' fill='%23fde047' stroke='%230f172a' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;
   filter: drop-shadow(0 2px 0 rgba(15, 23, 42, 0.45));
+}
+
+/* ============================================================================
+   v0.75.5 — Media-Coded 2.5D Blocky Cables (Ethernet / PoE / Fiber / Wi-Fi / Down)
+   + High-Contrast Dark Telemetry Speed Badges (#nf4WireBadges)
+   ============================================================================ */
+
+@keyframes nf75WifiFlow {
+  from { stroke-dashoffset: 34; }
+  to   { stroke-dashoffset: 0; }
+}
+
+/* Ethernet (UTP) — Glowing Cyan-Mint 2.5D */
+body.nf65-theme-blocky #nf400Wires line[data-medium="ethernet"],
+body.nf65-theme-blocky #nf49BezierWires path.nf49-cable-core[data-medium="ethernet"],
+body.nf65-theme-blocky #nf49BezierWires path.nf49-cable-glow[data-medium="ethernet"] {
+  stroke: #5eead4 !important;
+  stroke-width: 5.5px !important;
+  stroke-linecap: round !important;
+  filter: drop-shadow(0 0 6px rgba(94, 234, 212, 0.85)) drop-shadow(0 2px 0 rgba(15, 23, 42, 0.65)) !important;
+}
+
+/* PoE (Power over Ethernet) — Glowing Amber-Gold 2.5D */
+body.nf65-theme-blocky #nf400Wires line[data-medium="poe"],
+body.nf65-theme-blocky #nf49BezierWires path.nf49-cable-core[data-medium="poe"],
+body.nf65-theme-blocky #nf49BezierWires path.nf49-cable-glow[data-medium="poe"] {
+  stroke: #fbbf24 !important;
+  stroke-width: 5.5px !important;
+  stroke-linecap: round !important;
+  filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.85)) drop-shadow(0 2px 0 rgba(15, 23, 42, 0.65)) !important;
+}
+
+/* Fiber Optik — Glowing Purple-Magenta 2.5D */
+body.nf65-theme-blocky #nf400Wires line[data-medium="fiber"],
+body.nf65-theme-blocky #nf49BezierWires path.nf49-cable-core[data-medium="fiber"],
+body.nf65-theme-blocky #nf49BezierWires path.nf49-cable-glow[data-medium="fiber"] {
+  stroke: #c084fc !important;
+  stroke-width: 5.5px !important;
+  stroke-linecap: round !important;
+  filter: drop-shadow(0 0 7px rgba(192, 132, 252, 0.9)) drop-shadow(0 2px 0 rgba(15, 23, 42, 0.65)) !important;
+}
+
+/* Wi-Fi (Wireless) — Animated Dashed Sky-Blue */
+body.nf65-theme-blocky #nf400Wires line[data-medium="wifi"],
+body.nf65-theme-blocky #nf49BezierWires path.nf49-cable-core[data-medium="wifi"],
+body.nf65-theme-blocky #nf49BezierWires path.nf49-cable-glow[data-medium="wifi"] {
+  stroke: #7dd3fc !important;
+  stroke-width: 4.5px !important;
+  stroke-dasharray: 10 7 !important;
+  stroke-linecap: round !important;
+  animation: nf75WifiFlow 1.2s linear infinite !important;
+  filter: drop-shadow(0 0 6px rgba(125, 211, 252, 0.9)) drop-shadow(0 2px 0 rgba(15, 23, 42, 0.6)) !important;
+}
+
+/* Down / Broken / Fault Cables — Vivid Dashed Coral-Red */
+body.nf65-theme-blocky #nf400Wires line.down,
+body.nf65-theme-blocky #nf400Wires line.nf4045-down,
+body.nf65-theme-blocky #nf49BezierWires path.down,
+body.nf65-theme-blocky #nf49BezierWires path.nf5-wire-fault {
+  stroke: #fb7185 !important;
+  stroke-width: 5px !important;
+  stroke-dasharray: 8 6 !important;
+  filter: drop-shadow(0 0 7px rgba(251, 113, 133, 0.95)) drop-shadow(0 2px 0 #0f172a) !important;
+}
+
+/* Crisp High-Contrast Dark Telemetry Badges on Cables (#nf4WireBadges) */
+body.nf65-theme-blocky #nf4WireBadges .nf4-badge-pill {
+  fill: #0f172a !important;
+  stroke: #38bdf8 !important;
+  stroke-width: 1.8px !important;
+  filter: drop-shadow(0 2px 0 rgba(15, 23, 42, 0.75));
+}
+body.nf65-theme-blocky #nf4WireBadges .nf4-badge-text {
+  fill: #f8fafc !important;
+  font-weight: 900 !important;
+  font-size: 10px !important;
 }

@@ -1,6 +1,6 @@
 {
-  "version": "0.75.4",
+  "version": "0.75.5",
   "releaseDate": "2026-11-30",
-  "title": "Blocky Arcade 2.5D: Device Callout Labels v0.75.4",
-  "notes": "v0.75.4: Label callout perangkat pada tema Blocky / Arcade 2.5D (kartu label isometrik yang menempel di ikon, tidak menutupi node) plus ikon router/NVR/firewall dirapikan; sakelar 3 tema tetap."
+  "title": "Blocky Arcade 2.5D: Media-Specific Cables v0.75.5",
+  "notes": "v0.75.5: Kabel pada tema Blocky / Arcade 2.5D kini dibedakan per media (UTP/STP fiber wireless) dengan gaya blocky isometrik; sakelar 3 tema tetap (Tactical Dark / Classic Blue / Blocky Arcade)."
 }
