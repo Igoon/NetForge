@@ -1,6 +1,6 @@
 {
-  "version": "0.77.1",
-  "releaseDate": "2026-11-30",
-  "title": "XP Single-Source & Chaos Guard Fixes v0.77.1",
-  "notes": "Fix XP inflation loop (single source netforge.local.xp.v1), block free Chaos Aktifkan Link bypass ($25), fix Evaluation tag when Belum Lulus, Overheat/4K Chaos panel sync, anti-overlap spreadNodes (y>=30), full IGA preview text."
+  "version": "0.77.2",
+  "releaseDate": "2026-12-01",
+  "title": "Stability & Regression Fix \u2014 QA candidate",
+  "notes": "Remove XP award from cosmetic rendering; explicit validator awards; current objective status; purchase feedback; persistent cable banner and cat restoration; hover and inspector changes. Browser acceptance pending."
 }

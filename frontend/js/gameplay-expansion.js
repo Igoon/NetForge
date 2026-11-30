@@ -44,20 +44,11 @@
     }
     const av = $('igaAvatar');
     if (av) av.setAttribute('data-nf44-acc', store.acc || '');
-    // Sync XP pill visually if lower than store.xp
-    try {
-      if (typeof window.NetForgeAddXP === 'function') {
-          window.NetForgeAddXP(25);
-        } else {
-          const xpEl = document.querySelector('#xp, [id*="xp" i]');
-          if (xpEl && /\d+/.test(xpEl.textContent)) {
-            xpEl.textContent = xpEl.textContent.replace(/\d+/, m => String(Number(m) + 25));
-          }
-        }
-      } catch (_) {}
+    window.NetForgeSyncTotalXP?.();
   }
 
   function addReward(xpGain, starsGain) {
+    if (xpGain > 0) window.NetForgeAddXP?.(xpGain);
     store.xp = (store.xp || 0) + (xpGain || 0);
     if (starsGain) store.stars = (store.stars || 0) + starsGain;
     saveStore();
@@ -89,7 +80,7 @@
         if (catEl) {
           catEl.addEventListener('click', () => {
             activeIncidentCount = 0;
-            addReward(25, 0);
+            // Cat rescue itself owns the XP award.
           }, { once: true });
         }
       }

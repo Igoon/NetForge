@@ -246,7 +246,11 @@
       <path d="M64 42 Q76 34 72 24" fill="none" stroke="#f59f3d" stroke-width="5" stroke-linecap="round"/>
     </svg>`;
 
-  function spawnCatChaos() {
+  const CAT_KEY='netforge.office.cat.v1';
+  const catProfile=()=>API()?.getProfile?.()||'basics';
+  const readCats=()=>{try{return JSON.parse(localStorage.getItem(CAT_KEY)||'{}')}catch{return {}}};
+  function saveCat(value){const all=readCats();if(value)all[catProfile()]=value;else delete all[catProfile()];try{localStorage.setItem(CAT_KEY,JSON.stringify(all))}catch{}}
+  function spawnCatChaos(restoring=false) {
     const canvas = $('nf400Canvas');
     if (!canvas) return false;
     const nodeEls = [...canvas.querySelectorAll('[data-node]')];
@@ -259,7 +263,11 @@
     canvas.querySelectorAll('.nf41-cat-overlay').forEach(el => el.remove());
     canvas.querySelectorAll('.nf41-cat-hot').forEach(el => el.classList.remove('nf41-cat-hot'));
 
-    const target = nodeEls[Math.floor(Math.random() * nodeEls.length)];
+    const saved=readCats()[catProfile()];
+    if(saved&&!restoring)restoring=true;
+    const target = restoring?nodeEls.find(el=>el.dataset.node===String(saved?.node)):nodeEls[Math.floor(Math.random() * nodeEls.length)];
+    if(!target)return false;
+    saveCat({node:target.dataset.node});
     catActiveNode = target;
     target.classList.add('nf41-cat-hot');
 
@@ -270,7 +278,9 @@
     wrap.title = 'Klik untuk membujuk Si Oyen turun dengan ikan!';
     wrap.innerHTML = '<span class="nf41-cat-badge">🐱 Zzz... Panas! Klik kasih ikan 🐟</span>' + CAT_SVG;
 
+    let resolved=false;
     const rescue = ev => {
+      if(resolved)return;resolved=true;saveCat(null);
       if (ev) { ev.stopPropagation(); ev.preventDefault(); }
       wrap.remove();
       target.classList.remove('nf41-cat-hot');
@@ -296,13 +306,18 @@
     wrap.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') rescue(e); });
     target.appendChild(wrap);
 
-    SFX.catMeow();
+    if(!restoring)SFX.catMeow();
     const devName = (target.querySelector('strong, .name, b')?.textContent || 'perangkat').trim();
     igaReact('AWAS! Si Oyen naik dan tidur di atas ' + devName + '! Klik kucingnya untuk membujuknya turun pakai ikan sebelum overheat!', 'panic', true);
       try { const er = document.getElementById('eventRightContent'); if (er) er.innerHTML = '<div class="eventbox"><b>🐱 Si Oyen — Insiden Kantor</b><p>Si Oyen tidur di atas perangkat! Klik gambar Si Oyen di kanvas untuk mengusirnya (+25 XP).</p></div>'; } catch (_) {}
     return true;
   }
 
+  function restoreCat(){const saved=readCats()[catProfile()];const canvas=$('nf400Canvas');if(!saved||!canvas)return;if(!canvas.querySelector('.nf41-cat-overlay'))spawnCatChaos(true);const target=canvas.querySelector('.nf41-cat-hot');if(target){const talk=$('igaTalk');const msg='AWAS! Si Oyen tidur di atas perangkat! Klik kucingnya untuk membujuk turun pakai ikan.';if(talk&&/^(Misi aktif|Iga: Misi aktif)/.test(talk.textContent))talk.textContent=msg;const er=$('eventRightContent');if(er&&!er.querySelector('#nf4072ChaosRepair')&&!er.textContent.includes('Si Oyen'))er.textContent='🐱 Si Oyen — Insiden Kantor. Klik kucing di kanvas untuk mengatasi insiden (+25 XP).';}}
+  setInterval(restoreCat,1000);
+  window.addEventListener('netforge:unified-mission-opened',()=>setTimeout(restoreCat,100));
+  window.addEventListener('netforge:unified-graph-changed',()=>setTimeout(restoreCat,100));
+  setTimeout(restoreCat,1800);
   function injectCatButton() {
     if ($('nf41CatBtn')) return;
     const banner = $('nf403MissionBanner');
@@ -482,9 +497,10 @@
       palette.addEventListener('click', e => {
         const btn = e.target.closest('button, .nf400-device');
         if (!btn) return;
-        SFX.pop();
+        const before = (API()?.getState?.()?.nodes || []).length;
         setTimeout(() => {
           const nodes = API()?.getState?.()?.nodes || [];
+          if(nodes.length<=before)return; SFX.pop();
           const routers = nodes.filter(n => n.type === 'router').length;
           if (routers >= 3) {
             igaReact('Wah, sudah pasang ' + routers + ' Router! Mau bikin warnet sekecamatan nih? Satu Router saja biasanya cukup kok!', 'confused', true);
@@ -492,7 +508,7 @@
             igaReact(ADD_QUIPS[quipIdx++ % ADD_QUIPS.length], 'think', false);
           }
         }, 120);
-      });
+      }, true);
     }
 
     // Hook wire creation via unified canvas clicks on ports
