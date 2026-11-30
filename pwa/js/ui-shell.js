@@ -1,4 +1,4 @@
-/* NET FORGE v0.76.2 — Clean Single-Screen Shell, Unified Drawer & Event-Driven UI */
+/* NET FORGE v0.76.3 — Clean Single-Screen Shell, Unified Drawer & Event-Driven UI */
 
 /* === script:nf4093-pwa-status-fade === */
 (function () {
@@ -209,9 +209,10 @@
       const rightTxt = ($('igaTalk')?.textContent || '').trim();
       const dockTxt = ($('igaDockTalk')?.textContent || '').trim();
       const text = rightTxt || dockTxt || 'Siap membantu';
-      preview.textContent = text;
-      if (rightTxt && $('igaDockTalk')) {
-        $('igaDockTalk').textContent = rightTxt;
+      if (preview.textContent !== text) preview.textContent = text;
+      const dockEl = $('igaDockTalk');
+      if (rightTxt && dockEl && dockEl.textContent.trim() !== rightTxt) {
+        dockEl.textContent = rightTxt;
       }
     };
     syncPreview();
@@ -425,7 +426,7 @@
   if (window.__NF5800_UPDATER) return;
   window.__NF5800_UPDATER = true;
 
-  const CURRENT = (window.NETFORGE_RELEASE && window.NETFORGE_RELEASE.version) || '0.76.2';
+  const CURRENT = (window.NETFORGE_RELEASE && window.NETFORGE_RELEASE.version) || '0.76.3';
   let lastCheckAt = 0;
 
   function cmpVer(a, b) {

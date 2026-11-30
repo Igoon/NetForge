@@ -1,4 +1,4 @@
-/* NET FORGE v0.76.2 — Jalur Misi Bertingkat (Level 1-6) & Progressive Device Unlock */
+/* NET FORGE v0.76.3 — Jalur Misi Bertingkat (Level 1-6) & Progressive Device Unlock */
 (function () {
   'use strict';
   if (window.__NF7100_CAMPAIGN) return;
@@ -542,7 +542,7 @@
   }
 
   window.NetForgeCampaign = {
-    version: '0.76.2',
+    version: '0.76.3',
     open: openCampaignModal,
     startLevel,
     stopLevel,
