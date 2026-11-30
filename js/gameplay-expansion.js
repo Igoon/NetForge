@@ -119,7 +119,7 @@
       target.classList.remove('nf41-cat-hot');
       activeIncidentCount = 0;
       addReward(25, 0);
-      ALIVE()?.SFX?.catPurrHappy?.();
+      ALIVE()?.SFX?.catPurrHappy?.(); try { const er = document.getElementById('eventRightContent'); if (er && (er.textContent.includes('Overheat') || er.textContent.includes('Streaming'))) er.textContent = 'Belum ada gangguan. Chaos siap dipicu — tekan 🐾 Acak kejadian.'; } catch (_) {}
       ALIVE()?.igaReact?.(
         isOverheat
           ? 'Fiuuh! Kipas turbo menyala, suhu perangkat turun ke 34°C (+25 XP)!'

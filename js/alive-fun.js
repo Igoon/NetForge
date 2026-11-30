@@ -276,7 +276,7 @@
       target.classList.remove('nf41-cat-hot');
       catActiveNode = null;
       catCountResolved++;
-      SFX.catPurrHappy();
+      SFX.catPurrHappy(); try { const er = document.getElementById('eventRightContent'); if (er && er.textContent.includes('Si Oyen')) er.textContent = 'Belum ada gangguan. Chaos siap dipicu — tekan 🐾 Acak kejadian.'; } catch (_) {}
       spawnSpark(target, '❤️ Meong! +25 XP', true);
       // Add +25 XP visually if XP counter exists
       try {
