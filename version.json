@@ -1,6 +1,6 @@
 {
-  "version": "0.75.5",
+  "version": "0.75.6",
   "releaseDate": "2026-11-30",
-  "title": "Blocky Arcade 2.5D: Media-Specific Cables v0.75.5",
-  "notes": "v0.75.5: Kabel pada tema Blocky / Arcade 2.5D kini dibedakan per media (UTP/STP fiber wireless) dengan gaya blocky isometrik; sakelar 3 tema tetap (Tactical Dark / Classic Blue / Blocky Arcade)."
+  "title": "Blocky Arcade 2.5D: Scale & Layout Balance v0.75.6",
+  "notes": "v0.75.6: Skala ikon perangkat dan tata letak isometrik tema Blocky / Arcade 2.5D diseimbangkan (jarak antar node, ukuran callout, tinggi panggung) agar tetap rapi di layar kecil dan besar; sakelar 3 tema tetap."
 }

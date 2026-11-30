@@ -1,5 +1,5 @@
-/* NET FORGE v0.75.5 — Offline-Safe Modular Cache & Network-First Auto-Update */
-const RELEASE = '0.75.5';
+/* NET FORGE v0.75.6 — Offline-Safe Modular Cache & Network-First Auto-Update */
+const RELEASE = '0.75.6';
 const CACHE = 'netforge-pwa-v' + RELEASE;
 const ASSETS = [
   './index.html',

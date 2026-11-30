@@ -1,5 +1,5 @@
 /* ============================================================================
-   NET FORGE v0.75.5 — Tema ke-3: Blocky / Arcade 2.5D Isometric Overhaul
+   NET FORGE v0.75.6 — Tema ke-3: Blocky / Arcade 2.5D Isometric Overhaul
    Free-standing Isometric 2.5D SVG Devices · 30° Diamond Grid · Glowing Cables
    IGA Half-Body + Speech Bubble · Floating Arcade Dock · 100% Full UI Coverage
    Scoped strictly to body.nf65-theme-blocky · Zero impact on Dark / Classic
@@ -809,7 +809,7 @@ body.nf65-theme-blocky textarea:focus {
 }
 
 /* ============================================================================
-   v0.75.5 — Icon-First Arcade Polish (Header Star/Coin, Clean Inventory,
+   v0.75.6 — Icon-First Arcade Polish (Header Star/Coin, Clean Inventory,
    IGA Speech-Bubble Stack, Neon-Green Objective Checkboxes, Arcade Dock Tiles)
    ============================================================================ */
 
@@ -1023,7 +1023,7 @@ body.nf65-theme-blocky #nf43DrawerBar #nf65ThemeBtn {
 }
 
 /* ============================================================================
-   v0.75.5 — Universal UX Utilities (How to Play Modal, Toast, Quick Delete)
+   v0.75.6 — Universal UX Utilities (How to Play Modal, Toast, Quick Delete)
    + 4th Selectable Theme: ☁️ Sky Kids (body.nf65-theme-sky)
    ============================================================================ */
 
@@ -1124,7 +1124,7 @@ body.nf75-waste-mode #nf400Canvas .nf400-node:hover {
 }
 
 /* ============================================================================
-   v0.75.5 — Big Blocky IGA Hero + Colorful Arcade Icon-Tile Footer Dock
+   v0.75.6 — Big Blocky IGA Hero + Colorful Arcade Icon-Tile Footer Dock
    ============================================================================ */
 
 /* Big Expressive Blocky IGA in Right Panel (Closely matching concept art) */
@@ -1292,7 +1292,7 @@ body.nf65-theme-blocky #nf43DrawerBar #nf65ThemeBtn::before {
 }
 
 /* ============================================================================
-   v0.75.5 — Unclipped Full-Size Blocky IGA Avatar + 100% Blocky Icon Tiles
+   v0.75.6 — Unclipped Full-Size Blocky IGA Avatar + 100% Blocky Icon Tiles
    for ALL Header (.topnav) & ALL Footer (#nf43DrawerBar) Buttons
    ============================================================================ */
 
@@ -1461,7 +1461,7 @@ body.nf65-theme-blocky header.topbar .topnav #nf50FeedbackNav::before {
 }
 
 /* ============================================================================
-   v0.75.5 — Anti-Glare Balanced Canvas + Shop/Badge Footer Icons + Crisp 42px Header Icons
+   v0.75.6 — Anti-Glare Balanced Canvas + Shop/Badge Footer Icons + Crisp 42px Header Icons
    ============================================================================ */
 
 /* A. Softer Anti-Glare Isometric Floor so Colorful 2.5D Devices Pop Comfortably */
@@ -1524,7 +1524,7 @@ body.nf65-theme-blocky header.topbar .topnav #nf64SettingsNav::before {
 }
 
 /* ============================================================================
-   v0.75.5 — Anti-AutoDark Color Lock, True White Comic Callout for IGA,
+   v0.75.6 — Anti-AutoDark Color Lock, True White Comic Callout for IGA,
    100% Header Icons via data-nf-nav, Auto-Chaos Footer Icon, Clean Canvas
    ============================================================================ */
 
@@ -1657,7 +1657,7 @@ body.nf65-theme-blocky #nf43DrawerBar #nf45AutoChaosBtn::before {
 }
 
 /* ============================================================================
-   v0.75.5 — Media-Coded 2.5D Blocky Cables (Ethernet / PoE / Fiber / Wi-Fi / Down)
+   v0.75.6 — Media-Coded 2.5D Blocky Cables (Ethernet / PoE / Fiber / Wi-Fi / Down)
    + High-Contrast Dark Telemetry Speed Badges (#nf4WireBadges)
    ============================================================================ */
 
@@ -1730,4 +1730,79 @@ body.nf65-theme-blocky #nf4WireBadges .nf4-badge-text {
   fill: #f8fafc !important;
   font-weight: 900 !important;
   font-size: 10px !important;
+}
+
+/* ============================================================================
+   v0.75.6 — 3-Tier Isometric Device Scaling, Seamless Diamond Floor,
+   Slimmer Canvas Sub-Headers & Tidy Port Chips (Blocky Mode Only)
+   ============================================================================ */
+
+/* A. 3-Tier Realistic Visual Proportions (Only .nf4017-chassis size — zero transform change!) */
+/* Large: Core Infrastructure & Large Display */
+body.nf65-theme-blocky #nf400Canvas .nf4017-type-server .nf4017-chassis   { width: 104px !important; height: 92px !important; }
+body.nf65-theme-blocky #nf400Canvas .nf4017-type-tv .nf4017-chassis       { width: 100px !important; height: 84px !important; }
+body.nf65-theme-blocky #nf400Canvas .nf4017-type-firewall .nf4017-chassis { width: 98px !important;  height: 86px !important; }
+
+/* Medium: Network Appliances & Workstations */
+body.nf65-theme-blocky #nf400Canvas .nf4017-type-switch .nf4017-chassis   { width: 94px !important;  height: 76px !important; }
+body.nf65-theme-blocky #nf400Canvas .nf4017-type-router .nf4017-chassis   { width: 90px !important;  height: 78px !important; }
+body.nf65-theme-blocky #nf400Canvas .nf4017-type-pc .nf4017-chassis       { width: 90px !important;  height: 78px !important; }
+body.nf65-theme-blocky #nf400Canvas .nf4017-type-nvr .nf4017-chassis      { width: 88px !important;  height: 74px !important; }
+body.nf65-theme-blocky #nf400Canvas .nf4017-type-printer .nf4017-chassis  { width: 88px !important;  height: 74px !important; }
+body.nf65-theme-blocky #nf400Canvas .nf4017-type-modem .nf4017-chassis    { width: 86px !important;  height: 72px !important; }
+body.nf65-theme-blocky #nf400Canvas .nf4017-type-laptop .nf4017-chassis   { width: 84px !important;  height: 70px !important; }
+
+/* Small: Edge Endpoints & Sensors */
+body.nf65-theme-blocky #nf400Canvas .nf4017-type-ap .nf4017-chassis       { width: 76px !important;  height: 64px !important; }
+body.nf65-theme-blocky #nf400Canvas .nf4017-type-camera .nf4017-chassis   { width: 74px !important;  height: 62px !important; }
+body.nf65-theme-blocky #nf400Canvas .nf4017-type-tablet .nf4017-chassis   { width: 70px !important;  height: 60px !important; }
+body.nf65-theme-blocky #nf400Canvas .nf4017-type-iot .nf4017-chassis      { width: 66px !important;  height: 58px !important; }
+body.nf65-theme-blocky #nf400Canvas .nf4017-type-phone .nf4017-chassis    { width: 62px !important;  height: 58px !important; }
+
+/* B. Seamless Diamond Floor (Eliminate Mid-Canvas Horizontal Banding) */
+body.nf65-theme-blocky #nf400Canvas::before,
+body.nf65-theme-blocky #nf400Canvas::after {
+  display: none !important;
+  background: none !important;
+}
+body.nf65-theme-blocky #nf400Canvas #nf4024Viewport,
+body.nf65-theme-blocky #nf400Canvas #nf400Nodes,
+body.nf65-theme-blocky #nf400Canvas #nf400Wires {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* C. Slimmer Sub-Headers Above Canvas (+55px More Vertical Isometric Space) */
+body.nf65-theme-blocky #nf4045LinkInfo {
+  display: none !important;
+}
+body.nf65-theme-blocky #nf400Modebar {
+  padding: 4px 8px !important;
+  gap: 5px !important;
+}
+body.nf65-theme-blocky .workspace-panel > .panelhead {
+  padding: 5px 10px !important;
+  min-height: 0 !important;
+}
+body.nf65-theme-blocky #nf403MissionBanner {
+  padding: 5px 10px !important;
+  margin-bottom: 4px !important;
+}
+
+/* D. Tidy, Compact Port Jack Chips Under Nodes */
+body.nf65-theme-blocky #nf400Canvas .nf4033-jack-row {
+  justify-content: center !important;
+  gap: 2px !important;
+  margin-top: 3px !important;
+  max-width: 136px;
+}
+body.nf65-theme-blocky #nf400Canvas .nf4033-jack {
+  font-size: 7.5px !important;
+  padding: 2px 4px !important;
+  border-radius: 5px !important;
+  background: #0f172a !important;
+  color: #7dd3fc !important;
+  border: 1px solid #334155 !important;
+  font-weight: 800 !important;
 }
