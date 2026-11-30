@@ -1,4 +1,4 @@
-/* NET FORGE v0.74.1 — Tactical Cyber HUD Controller
+/* NET FORGE v0.75.1 — Tactical Cyber HUD Controller
    (Slim Icon Dock + Instant Hover Tooltip + Live Traffic Sparkline + Tactical/Classic Theme Switcher) */
 (function () {
   'use strict';
@@ -26,7 +26,7 @@
     });
   }
 
-  function applyTheme(mode) {
+  function applyTheme(mode, silent) {
     const m = THEME_ORDER.includes(mode) ? mode : 'tactical';
     document.body.classList.toggle('nf65-theme-classic', m === 'classic');
     document.body.classList.toggle('nf65-theme-blocky', m === 'blocky');
@@ -39,8 +39,9 @@
     const fullNames = {
       tactical: 'Tactical Dark OLED (#0B0F19)',
       classic: 'Classic Blue (Proyektor Terang)',
-      blocky: 'Blocky / Arcade 2.5D (Ceria)'
+      blocky: 'Blocky / Arcade 2.5D (Isometrik)'
     };
+    if (!silent && typeof showToast === 'function') showToast('Tema aktif: ' + fullNames[m]);
 
     const btn = document.getElementById('nf65ThemeBtn');
     if (btn) {
@@ -64,7 +65,7 @@
   function initTheme() {
     let saved = 'tactical';
     try { saved = localStorage.getItem(THEME_KEY) || 'tactical'; } catch (_) {}
-    applyTheme(saved);
+    applyTheme(saved, true);
   }
 
   function injectSettingsThemeCard() {
@@ -233,7 +234,7 @@
   }
 
 
-  // 4. v0.74.1 — Node Micro-HUD IP Chips + Pop-in Micro-Interaction + Hop-by-Hop ICMP Packet Pulse
+  // 4. v0.75.1 — Node Micro-HUD IP Chips + Pop-in Micro-Interaction + Hop-by-Hop ICMP Packet Pulse
   const seenNodeIds = new Set();
 
   function syncNodeMicroHud() {
@@ -297,7 +298,7 @@
       const html = `<span class="nf66-dot"></span><span>${label}</span>`;
       if (pill.innerHTML !== html) pill.innerHTML = html;
 
-      // v0.74.1: VLAN / Trunk micro-badge on canvas device card
+      // v0.75.1: VLAN / Trunk micro-badge on canvas device card
       const vlanVal = String((n.vlan && String(n.vlan).trim()) || cfg.vlan || '').trim();
       const ifaceVal = String((n.iface && String(n.iface).trim()) || cfg.iface || '').trim().toLowerCase();
       let vpill = el.querySelector('.nf67-vlan-pill');
@@ -395,7 +396,7 @@
   }
 
 
-  // 5. v0.74.1 — Mode X-Ray Jaringan (Subnet & VLAN Color Aura Overlay)
+  // 5. v0.75.1 — Mode X-Ray Jaringan (Subnet & VLAN Color Aura Overlay)
   let xrayActive = false;
   let xrayMode = 'subnet'; // 'subnet' | 'vlan'
   const XRAY_PALETTE = [
@@ -554,7 +555,7 @@
   });
 
 
-  // 6. v0.74.1 — Group #nf400Modebar inspection tools (#nf3ModeBar, #nf4LabelToggle, #nf5DiagBtn)
+  // 6. v0.75.1 — Group #nf400Modebar inspection tools (#nf3ModeBar, #nf4LabelToggle, #nf5DiagBtn)
   //    into one sleek `🔬 Alat Lab ▾` popover so the top canvas bar stays airy on 1366px laptops!
   function ensureLabMenu() {
     const modebar = document.getElementById('nf400Modebar');
@@ -633,4 +634,122 @@
     if ((a && b && c && d && e && f && g) || ++tries > 24) return;
     setTimeout(boot, 350);
   })();
+
+  // =========================================================================
+  // v0.75.1 — Toast, Modal Cara Main (How to Play), Mode Hapus Cepat & Alt+G
+  // =========================================================================
+  let toastTimer = null;
+  let wasteMode = false;
+
+  function showToast(msg) {
+    let el = document.getElementById('nf75Toast');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'nf75Toast';
+      el.setAttribute('role', 'status');
+      document.body.appendChild(el);
+    }
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+
+  function ensureHowToModal() {
+    if (document.getElementById('nf75HowToModal')) return;
+    const modal = document.createElement('div');
+    modal.id = 'nf75HowToModal';
+    modal.hidden = true;
+    modal.innerHTML = `
+      <div class="nf75-howto-card" role="dialog" aria-modal="true" aria-label="Cara Bermain NET FORGE">
+        <div class="nf75-howto-head">
+          <h3>📖 Cara Bermain NET FORGE</h3>
+        </div>
+        <ol>
+          <li>Pilih perangkat dari panel <b>Inventory</b> di kiri untuk menaruhnya ke kanvas.</li>
+          <li>Aktifkan mode <b>Kabel</b>, lalu klik dua perangkat untuk menyambungkannya.</li>
+          <li>Klik ikon <b>⚙</b> pada perangkat untuk mengatur <b>IP, Gateway, dan VLAN</b>.</li>
+          <li>Gunakan <b>🩻 X-Ray</b> untuk melihat IP &amp; subnet seluruh perangkat sekaligus, atau <b>🗑️ Hapus</b> untuk menghapus cepat.</li>
+          <li>Tekan <b>Alt + G</b> kapan saja untuk berganti tema tampilan (Dark, Klasik, Blocky 2.5D).</li>
+        </ol>
+        <div class="nf75-howto-foot">
+          <button type="button" id="nf75HowToClose">Siap, Mulai!</button>
+        </div>
+      </div>`;
+    document.body.appendChild(modal);
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal || e.target.id === 'nf75HowToClose') modal.hidden = true;
+    });
+  }
+
+  function setWasteMode(on) {
+    wasteMode = !!on;
+    document.body.classList.toggle('nf75-waste-mode', wasteMode);
+    const btn = document.getElementById('nf75WasteBtn');
+    if (btn) btn.classList.toggle('active', wasteMode);
+    if (wasteMode) showToast('Mode Hapus Cepat aktif: klik perangkat di kanvas untuk menghapus');
+  }
+
+  function mountUxButtons() {
+    const tabs = document.querySelector('#nf43DrawerBar .nf43-tabs');
+    if (!tabs) return;
+    if (!document.getElementById('nf75WasteBtn')) {
+      const wBtn = document.createElement('button');
+      wBtn.type = 'button';
+      wBtn.id = 'nf75WasteBtn';
+      wBtn.textContent = '🗑️ Hapus';
+      wBtn.title = 'Mode Hapus Cepat — Klik perangkat di kanvas untuk langsung menghapus';
+      wBtn.addEventListener('click', () => setWasteMode(!wasteMode));
+      tabs.appendChild(wBtn);
+    }
+    if (!document.getElementById('nf75HelpBtn')) {
+      const hBtn = document.createElement('button');
+      hBtn.type = 'button';
+      hBtn.id = 'nf75HelpBtn';
+      hBtn.textContent = '❓ Panduan';
+      hBtn.title = 'Buka panduan singkat Cara Bermain';
+      hBtn.addEventListener('click', () => {
+        ensureHowToModal();
+        const m = document.getElementById('nf75HowToModal');
+        if (m) m.hidden = false;
+      });
+      tabs.appendChild(hBtn);
+    }
+  }
+
+  document.addEventListener('click', (e) => {
+    if (!wasteMode) return;
+    const nodeEl = e.target.closest('#nf400Canvas .nf400-node');
+    if (!nodeEl) return;
+    const id = nodeEl.dataset.node || nodeEl.dataset.id;
+    const api = API();
+    if (!id || !api || typeof api.exportGraph !== 'function' || typeof api.importGraph !== 'function') return;
+    e.preventDefault();
+    e.stopPropagation();
+    const g = api.exportGraph();
+    if (g && Array.isArray(g.nodes)) {
+      const before = g.nodes.length;
+      g.nodes = g.nodes.filter(n => n.id !== id);
+      g.edges = (g.edges || []).filter(ed => ed.a !== id && ed.b !== id);
+      if (g.nodes.length < before) {
+        api.importGraph(g);
+        showToast('Perangkat ' + id + ' dihapus 🗑️');
+      }
+    }
+  }, true);
+
+  document.addEventListener('keydown', (e) => {
+    if (e.altKey && (e.key === 'g' || e.key === 'G')) {
+      e.preventDefault();
+      toggleTheme();
+    } else if (e.key === 'Escape') {
+      const m = document.getElementById('nf75HowToModal');
+      if (m && !m.hidden) m.hidden = true;
+      if (wasteMode) setWasteMode(false);
+    }
+  });
+
+  setTimeout(() => { ensureHowToModal(); mountUxButtons(); }, 900);
+  setInterval(mountUxButtons, 2500);
+
 })();

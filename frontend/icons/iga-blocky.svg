@@ -1,28 +1,49 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 150">
-  <!-- Background Glow Circle -->
-  <circle cx="72" cy="78" r="58" fill="#1e3a8a" stroke="#0f172a" stroke-width="4"/>
-  <!-- Left Waving Arm -->
-  <path d="M40 94 L20 68 L33 58 L50 82 Z" fill="#fdba74" stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round"/>
-  <rect x="14" y="48" width="22" height="22" rx="6" fill="#fdba74" stroke="#0f172a" stroke-width="3.5"/>
-  <!-- Torso / Blue IGA T-Shirt -->
-  <path d="M40 88 L104 88 L112 136 L32 136 Z" fill="#38bdf8" stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round"/>
-  <path d="M58 88 L72 98 L86 88" fill="#fdba74" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/>
-  <text x="72" y="124" text-anchor="middle" font-family="Trebuchet MS, sans-serif" font-weight="900" font-size="18" fill="#0f172a">IGA</text>
-  <!-- Right Arm -->
-  <path d="M104 92 L120 116 L108 124 L94 102 Z" fill="#fdba74" stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round"/>
-  <!-- Blocky Head -->
-  <rect x="44" y="28" width="56" height="54" rx="10" fill="#fed7aa" stroke="#0f172a" stroke-width="3.5"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 185">
+  <defs>
+    <radialGradient id="igaBg" cx="50%" cy="45%" r="54%">
+      <stop offset="0%" stop-color="#bae6fd"/>
+      <stop offset="70%" stop-color="#60a5fa"/>
+      <stop offset="100%" stop-color="#2563eb"/>
+    </radialGradient>
+  </defs>
+  <!-- Soft Glowing Sky Circle Backdrop -->
+  <circle cx="94" cy="96" r="76" fill="url(#igaBg)" stroke="#0f172a" stroke-width="4.5"/>
+  <!-- Left Waving Blocky Arm + Hand -->
+  <path d="M52 114 L26 84 L42 70 L64 98 Z" fill="#fed7aa" stroke="#0f172a" stroke-width="4" stroke-linejoin="round"/>
+  <rect x="14" y="54" width="28" height="28" rx="8" fill="#fed7aa" stroke="#0f172a" stroke-width="4"/>
+  <line x1="23" y1="54" x2="23" y2="66" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round"/>
+  <line x1="31" y1="54" x2="31" y2="66" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- Blue IGA T-Shirt Torso -->
+  <path d="M50 104 L134 104 L144 166 L40 166 Z" fill="#38bdf8" stroke="#0f172a" stroke-width="4.2" stroke-linejoin="round"/>
+  <!-- Collar & Neck -->
+  <rect x="80" y="94" width="24" height="16" rx="4" fill="#fdba74" stroke="#0f172a" stroke-width="3.5"/>
+  <path d="M72 104 L92 118 L112 104" fill="#fdba74" stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round"/>
+  <!-- Shirt Pocket / IGA Text -->
+  <text x="106" y="138" text-anchor="middle" font-family="Trebuchet MS, sans-serif" font-weight="900" font-size="18" fill="#1e3a8a">IGA</text>
+  <!-- Right Blocky Arm -->
+  <path d="M132 108 L154 142 L138 152 L120 124 Z" fill="#fed7aa" stroke="#0f172a" stroke-width="4" stroke-linejoin="round"/>
+  <!-- Blocky Square Head -->
+  <rect x="54" y="30" width="76" height="70" rx="11" fill="#fed7aa" stroke="#0f172a" stroke-width="4.2"/>
+  <!-- Cheek Shading -->
+  <ellipse cx="68" cy="76" rx="6" ry="3.5" fill="#fb923c" opacity="0.45"/>
+  <ellipse cx="116" cy="76" rx="6" ry="3.5" fill="#fb923c" opacity="0.45"/>
   <!-- Spiky Brown Hair -->
-  <path d="M42 42 L44 22 L62 18 L76 22 L98 20 L102 42 L94 34 L76 34 L54 34 Z" fill="#78350f" stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round"/>
-  <!-- Headset Band & Earcup + Mic -->
-  <path d="M42 46 C42 16, 102 16, 102 46" fill="none" stroke="#1e293b" stroke-width="5.5" stroke-linecap="round"/>
-  <rect x="96" y="44" width="12" height="22" rx="5" fill="#334155" stroke="#0f172a" stroke-width="3"/>
-  <path d="M100 62 Q94 74 80 74" fill="none" stroke="#0f172a" stroke-width="3.5" stroke-linecap="round"/>
-  <circle cx="78" cy="74" r="3.5" fill="#0f172a"/>
-  <!-- Eyes & Happy Smile -->
-  <rect x="55" y="48" width="8" height="10" rx="2" fill="#0f172a"/>
-  <rect x="79" y="48" width="8" height="10" rx="2" fill="#0f172a"/>
-  <circle cx="58" cy="51" r="2" fill="#ffffff"/>
-  <circle cx="82" cy="51" r="2" fill="#ffffff"/>
-  <path d="M60 66 Q71 75 82 66 Z" fill="#ffffff" stroke="#0f172a" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M51 48 L54 20 L74 16 L88 22 L106 14 L126 22 L133 48 L120 38 L100 42 L80 38 L62 42 Z" fill="#92400e" stroke="#0f172a" stroke-width="4" stroke-linejoin="round"/>
+  <!-- Headset Arch, Earcup & Boom Mic -->
+  <path d="M52 54 C52 14, 134 14, 134 54" fill="none" stroke="#1e293b" stroke-width="7" stroke-linecap="round"/>
+  <rect x="44" y="52" width="12" height="24" rx="5" fill="#334155" stroke="#0f172a" stroke-width="3.5"/>
+  <rect x="128" y="50" width="15" height="28" rx="6" fill="#334155" stroke="#0f172a" stroke-width="3.5"/>
+  <circle cx="136" cy="64" r="4" fill="#38bdf8"/>
+  <path d="M134 74 Q126 90 104 90" fill="none" stroke="#0f172a" stroke-width="4.2" stroke-linecap="round"/>
+  <rect x="96" y="85" width="12" height="9" rx="4" fill="#1e293b" stroke="#0f172a" stroke-width="2.5"/>
+  <!-- Expressive Blocky Eyes & Eyebrows -->
+  <path d="M68 53 L80 51" stroke="#78350f" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M104 51 L116 53" stroke="#78350f" stroke-width="3.5" stroke-linecap="round"/>
+  <rect x="70" y="59" width="10" height="12" rx="2.5" fill="#0f172a"/>
+  <rect x="104" y="59" width="10" height="12" rx="2.5" fill="#0f172a"/>
+  <circle cx="73" cy="62" r="2.5" fill="#ffffff"/>
+  <circle cx="107" cy="62" r="2.5" fill="#ffffff"/>
+  <!-- Big Friendly Open Smile -->
+  <path d="M76 80 Q92 94 108 80 Z" fill="#ffffff" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M82 86 Q92 91 102 86" fill="none" stroke="#f43f5e" stroke-width="3" stroke-linecap="round"/>
 </svg>
