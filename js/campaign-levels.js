@@ -1,4 +1,4 @@
-/* NET FORGE v0.73.0 — Jalur Misi Bertingkat (Level 1-6) & Progressive Device Unlock */
+/* NET FORGE v0.76.0 — Jalur Misi Bertingkat (Level 1-6) & Progressive Device Unlock */
 (function () {
   'use strict';
   if (window.__NF7100_CAMPAIGN) return;
@@ -258,11 +258,77 @@
     return bar;
   }
 
+
+  let lastIgaStepText = '';
+
+  function syncCampaignToMainUi(lv, checks) {
+    // 1. Highlight 🎯 Level 1-6 button in #nf400Modebar
+    const modebar = $('nf400Modebar');
+    if (modebar) {
+      modebar.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+      const lvBtn = $('nf71ModebarBtn');
+      if (lvBtn) {
+        lvBtn.classList.add('active');
+        lvBtn.textContent = `🎯 Level ${lv.level}/6`;
+      }
+    }
+
+    // 2. Sync right-panel Mission Title, Description & Top Mission Banner
+    const mTitle = $('missionTitle');
+    if (mTitle) mTitle.textContent = `🎯 Level ${lv.level}: ${lv.title}`;
+    const mDesc = $('missionDesc');
+    if (mDesc) mDesc.textContent = lv.brief;
+    const banner = $('nf403MissionBanner');
+    if (banner) {
+      const strong = banner.querySelector('strong, b');
+      if (strong) strong.textContent = `🎯 Level ${lv.level} — ${lv.title}`;
+      else banner.textContent = `🎯 Level ${lv.level} — ${lv.title}: ${lv.brief}`;
+    }
+
+    // 3. Sync right-panel #objectives, #progressBar, and #progressText
+    const objBox = $('objectives');
+    if (objBox) {
+      objBox.innerHTML = checks.map(c =>
+        `<div class="objective${c.ok ? ' done' : ''}"><span>${c.ok ? '✓' : '○'}</span><span>${c.label}</span></div>`
+      ).join('');
+    }
+    const doneCount = checks.filter(c => c.ok).length;
+    const total = checks.length || 1;
+    const pct = Math.round((doneCount / total) * 100);
+    const pBar = $('progressBar');
+    if (pBar) pBar.style.width = pct + '%';
+    const pTxt = $('progressText');
+    if (pTxt) pTxt.textContent = `${doneCount} / ${total} objectives (${pct}% Complete)`;
+
+    // 4. Sync IGA Callout (#igaTalk) & Coach Step (#nf4034Stage, #nf4034Step)
+    const nextTodo = checks.find(c => !c.ok);
+    const stageEl = $('nf4034Stage');
+    if (stageEl) stageEl.textContent = `JALUR MISI · LEVEL ${lv.level} (${lv.badge})`;
+    const stepEl = $('nf4034Step');
+    if (stepEl) stepEl.textContent = nextTodo ? nextTodo.label : `Semua objective Level ${lv.level} tuntas!`;
+
+    const igaMsg = nextTodo
+      ? `Level ${lv.level} (${lv.title}) — Langkah berikutnya: ${nextTodo.label}.`
+      : `Hebat! Semua objective Level ${lv.level} (${lv.title}) sudah selesai!`;
+    if (igaMsg !== lastIgaStepText) {
+      lastIgaStepText = igaMsg;
+      const talkEl = $('igaTalk');
+      if (talkEl) talkEl.textContent = igaMsg;
+      try { window.netforgeIgaSay?.(igaMsg, nextTodo ? 'talk' : 'celebrate'); } catch (_) {}
+    }
+  }
+
   function stopLevel() {
     if (activeLevel?.timerId) clearInterval(activeLevel.timerId);
     activeLevel = null;
+    lastIgaStepText = '';
     const hud = $('nf71LevelHud');
     if (hud) hud.classList.remove('active');
+    const lvBtn = $('nf71ModebarBtn');
+    if (lvBtn) {
+      lvBtn.classList.remove('active');
+      lvBtn.textContent = '🎯 Level 1–6';
+    }
     setAllowedDevices(null, '');
   }
 
@@ -286,7 +352,11 @@
     const api = API();
     try {
       api?.setMode?.('mixed');
-      api?.resetCanvas?.();
+      if (typeof api?.importGraph === 'function') {
+        api.importGraph({ nodes: [], edges: [], nextId: 1, spent: 0 });
+      } else {
+        api?.resetCanvas?.();
+      }
     } catch (_) {}
 
     if (lv.allowedDevices) {
@@ -315,6 +385,7 @@
     if (box) {
       box.innerHTML = checks.map(c => `<span class="nf71-chk ${c.ok ? 'ok' : ''}">${c.ok ? '✅' : '⬜'} ${c.label}</span>`).join('');
     }
+    syncCampaignToMainUi(lv, checks);
     if (checks.length && checks.every(c => c.ok)) {
       stopLevel();
       const prog = loadProgress();
@@ -457,11 +528,12 @@
       }).observe(invList, { childList: true });
     }
 
-    // Clear level restriction if player clicks Free Lab Terpadu
-    const freeBtn = $('nf400Mixed');
-    if (freeBtn && !freeBtn.__nf71Bound) {
-      freeBtn.__nf71Bound = true;
-      freeBtn.addEventListener('click', () => {
+    // Clear level restriction if player clicks any other mission button in #nf400Modebar
+    if (modebar && !modebar.__nf71Bound) {
+      modebar.__nf71Bound = true;
+      modebar.addEventListener('click', (e) => {
+        const btn = e.target.closest('button');
+        if (!btn || btn.id === 'nf71ModebarBtn' || btn.id === 'nf72LabMenuBtn' || btn.closest('#nf72LabPopover')) return;
         if (activeLevel) stopLevel();
       });
     }
@@ -470,7 +542,7 @@
   }
 
   window.NetForgeCampaign = {
-    version: '0.73.0',
+    version: '0.76.0',
     open: openCampaignModal,
     startLevel,
     stopLevel,
