@@ -397,6 +397,7 @@
     const starEls = modal.querySelectorAll('.nf41-star');
     starEls.forEach((el, i) => el.classList.toggle('lit', i < stars));
 
+    const vtag = modal.querySelector('.nf41-vtag'); if (vtag) vtag.textContent = star1 ? '🏆 Misi Jaringan Tuntas' : '📋 Evaluasi Progres Misi';
     $('nf41VTitle').textContent = !star1 ? 'Evaluasi Misi — Belum Lulus' : (stars === 3 ? 'Sempurna! Teknisi Legendaris!' : (stars === 2 ? 'Keren! Jaringan Stabil!' : 'Misi Lulus!'));
     $('nf41VCriteria').innerHTML = [
       `<li><span>${star1 ? '✅' : '⬜'}</span><span>${star1 ? 'Semua objective misi terpenuhi' : 'Objective misi belum tuntas'} (${report.passed}/${report.total} · Skor ${report.score}%)</span></li>`,

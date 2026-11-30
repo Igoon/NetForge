@@ -132,6 +132,7 @@
     wrap.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') resolveInc(e); });
     target.appendChild(wrap);
 
+    try { const er = document.getElementById('eventRightContent'); if (er) er.innerHTML = isOverheat ? '<div class="eventbox"><b>🔥 Overheat — Insiden Kantor</b><p>Perangkat terlalu panas (88°C)! Klik pil merah di kanvas untuk menyalakan kipas (+25 XP).</p></div>' : '<div class="eventbox"><b>📺 Streaming 4K — Insiden Kantor</b><p>Bandwidth penuh! Klik pil ungu di kanvas untuk aktifkan QoS (+25 XP).</p></div>'; } catch (_) {}
     ALIVE()?.SFX?.errorBonk?.();
     ALIVE()?.igaReact?.(
       isOverheat
