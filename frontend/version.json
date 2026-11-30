@@ -1,6 +1,6 @@
 {
-  "version": "0.76.1",
+  "version": "0.76.2",
   "releaseDate": "2026-11-30",
-  "title": "Blocky Unlock Fix & Campaign Sync v0.76.1",
-  "notes": "v0.76.1: Perbaikan status unlock perangkat pada tema Blocky / Arcade (kartu level dan inventori konsisten setelah level dibuka) serta penyelarasan gaya dengan jalur misi Iga."
+  "title": "Audit Hotfix: Core, Iga & Shell Stability v0.76.2",
+  "notes": "v0.76.2: Hotfix hasil audit - stabilitas core engine, perilaku Iga/alive-fun, dan shell UI (toast/update), tanpa mengubah tema Blocky Arcade atau fitur ujian."
 }

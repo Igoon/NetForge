@@ -294,6 +294,7 @@
     SFX.catMeow();
     const devName = (target.querySelector('strong, .name, b')?.textContent || 'perangkat').trim();
     igaReact('AWAS! Si Oyen naik dan tidur di atas ' + devName + '! Klik kucingnya untuk membujuknya turun pakai ikan sebelum overheat!', 'panic', true);
+      try { const er = document.getElementById('eventRightContent'); if (er) er.innerHTML = '<div class="eventbox"><b>🐱 Si Oyen — Insiden Kantor</b><p>Si Oyen tidur di atas perangkat! Klik gambar Si Oyen di kanvas untuk mengusirnya (+25 XP).</p></div>'; } catch (_) {}
     return true;
   }
 
