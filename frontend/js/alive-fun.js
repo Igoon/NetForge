@@ -384,7 +384,7 @@
     }[profile] || { minBudget: 500, maxNodes: 8 };
 
     const report = window.NetForgeMissionValidator?.assess?.(profile === 'free' ? 'basics' : profile) || { passed: 3, total: 3, score: 100 };
-    const star1 = true;
+    const star1 = report.total > 0 && report.passed >= report.total;
     const star2 = budgetVal >= thresholds.minBudget;
     const star3 = nodes.length <= thresholds.maxNodes && !catActiveNode;
     const stars = (star1 ? 1 : 0) + (star2 ? 1 : 0) + (star3 ? 1 : 0);

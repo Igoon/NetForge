@@ -46,12 +46,15 @@
     if (av) av.setAttribute('data-nf44-acc', store.acc || '');
     // Sync XP pill visually if lower than store.xp
     try {
-      const xpEl = document.querySelector('#xp, [id*="xp" i]');
-      if (xpEl && /\d+/.test(xpEl.textContent)) {
-        const cur = Number((xpEl.textContent.match(/\d+/) || [0])[0]);
-        if (store.xp > cur) xpEl.textContent = xpEl.textContent.replace(/\d+/, String(store.xp));
-      }
-    } catch (_) {}
+      if (typeof window.NetForgeAddXP === 'function') {
+          window.NetForgeAddXP(25);
+        } else {
+          const xpEl = document.querySelector('#xp, [id*="xp" i]');
+          if (xpEl && /\d+/.test(xpEl.textContent)) {
+            xpEl.textContent = xpEl.textContent.replace(/\d+/, m => String(Number(m) + 25));
+          }
+        }
+      } catch (_) {}
   }
 
   function addReward(xpGain, starsGain) {

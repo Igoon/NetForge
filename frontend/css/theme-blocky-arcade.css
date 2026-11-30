@@ -1,5 +1,5 @@
 /* ============================================================================
-   NET FORGE v0.76.7 — Tema ke-3: Blocky / Arcade 2.5D Isometric Overhaul
+   NET FORGE v0.76.8 — Tema ke-3: Blocky / Arcade 2.5D Isometric Overhaul
    Free-standing Isometric 2.5D SVG Devices · 30° Diamond Grid · Glowing Cables
    IGA Half-Body + Speech Bubble · Floating Arcade Dock · 100% Full UI Coverage
    Scoped strictly to body.nf65-theme-blocky · Zero impact on Dark / Classic
@@ -809,7 +809,7 @@ body.nf65-theme-blocky textarea:focus {
 }
 
 /* ============================================================================
-   v0.76.7 — Icon-First Arcade Polish (Header Star/Coin, Clean Inventory,
+   v0.76.8 — Icon-First Arcade Polish (Header Star/Coin, Clean Inventory,
    IGA Speech-Bubble Stack, Neon-Green Objective Checkboxes, Arcade Dock Tiles)
    ============================================================================ */
 
@@ -1023,7 +1023,7 @@ body.nf65-theme-blocky #nf43DrawerBar #nf65ThemeBtn {
 }
 
 /* ============================================================================
-   v0.76.7 — Universal UX Utilities (How to Play Modal, Toast, Quick Delete)
+   v0.76.8 — Universal UX Utilities (How to Play Modal, Toast, Quick Delete)
    + 4th Selectable Theme: ☁️ Sky Kids (body.nf65-theme-sky)
    ============================================================================ */
 
@@ -1124,7 +1124,7 @@ body.nf75-waste-mode #nf400Canvas .nf400-node:hover {
 }
 
 /* ============================================================================
-   v0.76.7 — Big Blocky IGA Hero + Colorful Arcade Icon-Tile Footer Dock
+   v0.76.8 — Big Blocky IGA Hero + Colorful Arcade Icon-Tile Footer Dock
    ============================================================================ */
 
 /* Big Expressive Blocky IGA in Right Panel (Closely matching concept art) */
@@ -1292,7 +1292,7 @@ body.nf65-theme-blocky #nf43DrawerBar #nf65ThemeBtn::before {
 }
 
 /* ============================================================================
-   v0.76.7 — Unclipped Full-Size Blocky IGA Avatar + 100% Blocky Icon Tiles
+   v0.76.8 — Unclipped Full-Size Blocky IGA Avatar + 100% Blocky Icon Tiles
    for ALL Header (.topnav) & ALL Footer (#nf43DrawerBar) Buttons
    ============================================================================ */
 
@@ -1461,7 +1461,7 @@ body.nf65-theme-blocky header.topbar .topnav #nf50FeedbackNav::before {
 }
 
 /* ============================================================================
-   v0.76.7 — Anti-Glare Balanced Canvas + Shop/Badge Footer Icons + Crisp 42px Header Icons
+   v0.76.8 — Anti-Glare Balanced Canvas + Shop/Badge Footer Icons + Crisp 42px Header Icons
    ============================================================================ */
 
 /* A. Softer Anti-Glare Isometric Floor so Colorful 2.5D Devices Pop Comfortably */
@@ -1524,7 +1524,7 @@ body.nf65-theme-blocky header.topbar .topnav #nf64SettingsNav::before {
 }
 
 /* ============================================================================
-   v0.76.7 — Anti-AutoDark Color Lock, True White Comic Callout for IGA,
+   v0.76.8 — Anti-AutoDark Color Lock, True White Comic Callout for IGA,
    100% Header Icons via data-nf-nav, Auto-Chaos Footer Icon, Clean Canvas
    ============================================================================ */
 
@@ -1657,7 +1657,7 @@ body.nf65-theme-blocky #nf43DrawerBar #nf45AutoChaosBtn::before {
 }
 
 /* ============================================================================
-   v0.76.7 — Media-Coded 2.5D Blocky Cables (Ethernet / PoE / Fiber / Wi-Fi / Down)
+   v0.76.8 — Media-Coded 2.5D Blocky Cables (Ethernet / PoE / Fiber / Wi-Fi / Down)
    + High-Contrast Dark Telemetry Speed Badges (#nf4WireBadges)
    ============================================================================ */
 
@@ -1733,7 +1733,7 @@ body.nf65-theme-blocky #nf4WireBadges .nf4-badge-text {
 }
 
 /* ============================================================================
-   v0.76.7 — 3-Tier Isometric Device Scaling, Seamless Diamond Floor,
+   v0.76.8 — 3-Tier Isometric Device Scaling, Seamless Diamond Floor,
    Slimmer Canvas Sub-Headers & Tidy Port Chips (Blocky Mode Only)
    ============================================================================ */
 
@@ -1807,7 +1807,7 @@ body.nf65-theme-blocky #nf400Canvas .nf4033-jack {
   font-weight: 800 !important;
 }
 
-/* v0.76.7 — Preserve Progressive Device Unlock (.nf71-locked) in Blocky Theme */
+/* v0.76.8 — Preserve Progressive Device Unlock (.nf71-locked) in Blocky Theme */
 body.nf65-theme-blocky #nf400Inventory button.nf400-device.nf71-locked,
 body.nf65-theme-blocky #nf400List button.nf400-device.nf71-locked {
   display: none !important;

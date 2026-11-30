@@ -11,6 +11,7 @@
   let rebuildScheduled = false;
   let packetLoopId = null;
   let hoveredWire = null;
+  let nf4TipAutoHide = null;
   const boundObservers = new Set();
 
   /* 1. Tombol toggle label kabel di Modebar Unified Canvas atau HUD Klasik */
@@ -349,6 +350,8 @@
       </div>
     `;
     tip.hidden = false;
+    clearTimeout(nf4TipAutoHide);
+    nf4TipAutoHide = setTimeout(() => { tip.hidden = true; hoveredWire = null; }, 3200);
     moveWireTip(ev);
   }
 
@@ -361,6 +364,7 @@
     tip.style.top = `${Math.max(8, y)}px`;
   }
 
+  document.addEventListener("pointerdown", () => { const t = $("nf4WireTip"); if (t) t.hidden = true; hoveredWire = null; }, true);
   function hideWireTip() {
     hoveredWire = null;
     const tip = $('nf4WireTip');
