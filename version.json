@@ -1,6 +1,6 @@
 {
-  "version": "0.77.4",
+  "version": "0.77.5",
   "releaseDate": "2026-12-01",
-  "title": "Port mode, cable budget & IGA regression candidate",
-  "notes": "Versioned badge; cancel cable mode on CLI/help; isolate port media; visible budget rejection; refresh repeated mission completion narration; prevent IGA name wrapping. Browser acceptance pending."
+  "title": "Action feedback, fit and concurrent incident fixes",
+  "notes": "QA candidate; action narration priority, fit bounds and scroll, separate office incident card, graph-driven health counters and live media/port labels. Browser acceptance pending."
 }

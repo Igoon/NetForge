@@ -286,7 +286,7 @@
       target.classList.remove('nf41-cat-hot');
       catActiveNode = null;
       catCountResolved++;
-      SFX.catPurrHappy(); try { const er = document.getElementById('eventRightContent'); if (er && er.textContent.includes('Si Oyen')) er.textContent = 'Belum ada gangguan. Chaos siap dipicu — tekan 🐾 Acak kejadian.'; } catch (_) {}
+      SFX.catPurrHappy(); try { const er = document.getElementById('nf775OfficeIncident'); if (er && er.textContent.includes('Si Oyen')) (er.replaceChildren(), er.hidden=true); } catch (_) {}
       spawnSpark(target, '❤️ Meong! +25 XP', true);
       // Add +25 XP visually if XP counter exists
       try {
@@ -309,11 +309,11 @@
     if(!restoring)SFX.catMeow();
     const devName = (target.querySelector('strong, .name, b')?.textContent || 'perangkat').trim();
     igaReact('AWAS! Si Oyen naik dan tidur di atas ' + devName + '! Klik kucingnya untuk membujuknya turun pakai ikan sebelum overheat!', 'panic', true);
-      try { const er = document.getElementById('eventRightContent'); if (er) er.innerHTML = '<div class="eventbox"><b>🐱 Si Oyen — Insiden Kantor</b><p>Si Oyen tidur di atas perangkat! Klik gambar Si Oyen di kanvas untuk mengusirnya (+25 XP).</p></div>'; } catch (_) {}
+      try { const er = document.getElementById('nf775OfficeIncident'); if (er) { er.hidden=false; er.innerHTML = '<div class="eventbox"><b>🐱 Si Oyen — Insiden Kantor</b><p>Si Oyen tidur di atas perangkat! Klik gambar Si Oyen di kanvas untuk mengusirnya (+25 XP).</p></div>'; } } catch (_) {}
     return true;
   }
 
-  function restoreCat(){const saved=readCats()[catProfile()];const canvas=$('nf400Canvas');if(!saved||!canvas)return;if(!canvas.querySelector('.nf41-cat-overlay'))spawnCatChaos(true);const target=canvas.querySelector('.nf41-cat-hot');if(target){const talk=$('igaTalk');const msg='AWAS! Si Oyen tidur di atas perangkat! Klik kucingnya untuk membujuk turun pakai ikan.';if(talk&&/^(Misi aktif|Iga: Misi aktif)/.test(talk.textContent))talk.textContent=msg;const er=$('eventRightContent');if(er&&!er.querySelector('#nf4072ChaosRepair')&&!er.textContent.includes('Si Oyen'))er.textContent='🐱 Si Oyen — Insiden Kantor. Klik kucing di kanvas untuk mengatasi insiden (+25 XP).';}}
+  function restoreCat(){const saved=readCats()[catProfile()];const canvas=$('nf400Canvas');if(!saved||!canvas)return;if(!canvas.querySelector('.nf41-cat-overlay'))spawnCatChaos(true);const target=canvas.querySelector('.nf41-cat-hot');if(target){const talk=$('igaTalk');const msg='AWAS! Si Oyen tidur di atas perangkat! Klik kucingnya untuk membujuk turun pakai ikan.';if(talk&&/^(Misi aktif|Iga: Misi aktif)/.test(talk.textContent))talk.textContent=msg;const er=$('nf775OfficeIncident');if(er&&!er.textContent.includes('Si Oyen')){er.hidden=false;er.textContent='🐱 Si Oyen — Insiden Kantor. Klik kucing di kanvas untuk mengatasi insiden (+25 XP).';}}}
   setInterval(restoreCat,1000);
   window.addEventListener('netforge:unified-mission-opened',()=>setTimeout(restoreCat,100));
   window.addEventListener('netforge:unified-graph-changed',()=>setTimeout(restoreCat,100));
@@ -635,7 +635,7 @@
       const slot = document.createElement('div');
       slot.id = 'nf50MenuBadgeSlot';
       slot.className = 'nf50-menu-badge-slot';
-      slot.innerHTML = '<img src="./icons/badge-qa-v0.77.4.svg" alt="NET FORGE v0.77.4 QA Candidate; historical QA score v0.77.1: 9.6/10 (reported)">';
+      slot.innerHTML = '<img src="./icons/badge-qa-v0.77.5.svg" alt="NET FORGE v0.77.5 QA Candidate; historical QA score v0.77.1: 9.6/10 (reported)">';
       secRow.appendChild(slot);
     }
 
@@ -651,7 +651,7 @@
       const wrap = document.createElement('div');
       wrap.id = bid;
       wrap.className = 'nf50-intro-badge';
-      wrap.innerHTML = '<img src="./icons/badge-qa-v0.77.4.svg" alt="NET FORGE v0.77.4 QA Candidate; historical QA score v0.77.1: 9.6/10 (reported)">';
+      wrap.innerHTML = '<img src="./icons/badge-qa-v0.77.5.svg" alt="NET FORGE v0.77.5 QA Candidate; historical QA score v0.77.1: 9.6/10 (reported)">';
       host.appendChild(wrap);
     });
 

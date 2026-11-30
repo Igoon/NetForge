@@ -110,7 +110,7 @@
       target.classList.remove('nf41-cat-hot');
       activeIncidentCount = 0;
       addReward(25, 0);
-      ALIVE()?.SFX?.catPurrHappy?.(); try { const er = document.getElementById('eventRightContent'); if (er && (er.textContent.includes('Overheat') || er.textContent.includes('Streaming'))) er.textContent = 'Belum ada gangguan. Chaos siap dipicu — tekan 🐾 Acak kejadian.'; } catch (_) {}
+      ALIVE()?.SFX?.catPurrHappy?.(); try { const er = document.getElementById('nf775OfficeIncident'); if (er && (er.textContent.includes('Overheat') || er.textContent.includes('Streaming'))) (er.replaceChildren(), er.hidden=true); } catch (_) {}
       ALIVE()?.igaReact?.(
         isOverheat
           ? 'Fiuuh! Kipas turbo menyala, suhu perangkat turun ke 34°C (+25 XP)!'
@@ -123,7 +123,7 @@
     wrap.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') resolveInc(e); });
     target.appendChild(wrap);
 
-    try { const er = document.getElementById('eventRightContent'); if (er) er.innerHTML = isOverheat ? '<div class="eventbox"><b>🔥 Overheat — Insiden Kantor</b><p>Perangkat terlalu panas (88°C)! Klik pil merah di kanvas untuk menyalakan kipas (+25 XP).</p></div>' : '<div class="eventbox"><b>📺 Streaming 4K — Insiden Kantor</b><p>Bandwidth penuh! Klik pil ungu di kanvas untuk aktifkan QoS (+25 XP).</p></div>'; } catch (_) {}
+    try { const er = document.getElementById('nf775OfficeIncident'); if (er) { er.hidden=false; er.innerHTML = isOverheat ? '<div class="eventbox"><b>🔥 Overheat — Insiden Kantor</b><p>Perangkat terlalu panas (88°C)! Klik pil merah di kanvas untuk menyalakan kipas (+25 XP).</p></div>' : '<div class="eventbox"><b>📺 Streaming 4K — Insiden Kantor</b><p>Bandwidth penuh! Klik pil ungu di kanvas untuk aktifkan QoS (+25 XP).</p></div>'; } } catch (_) {}
     ALIVE()?.SFX?.errorBonk?.();
     ALIVE()?.igaReact?.(
       isOverheat
@@ -571,6 +571,7 @@
     if (injectBarItems() || ++tries > 20) return;
     setTimeout(boot, 400);
   })();
+  window.addEventListener('netforge:unified-graph-changed',updateHealthPill);
   setInterval(updateHealthPill, 2000);
 })();
 ;

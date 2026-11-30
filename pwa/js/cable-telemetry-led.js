@@ -60,7 +60,7 @@
     if (!svg) return [];
     return [...svg.querySelectorAll('line, path')].filter(el => {
       if (el.closest('#nf4WireBadges') || el.closest('defs') || el.closest('marker')) return false;
-      if (el.classList.contains('nf4-ignore')) return false;
+      if (el.classList.contains('nf4-ignore') || el.classList.contains('nf400-wire-hit')) return false;
       return true;
     });
   }
@@ -92,7 +92,8 @@
     const isTx = wire.classList.contains('nf4-wire-tx');
 
     const badgeText = isDown ? 'DOWN' : vlan ? `V${vlan}` : isTx ? 'TX' : 'UP';
-    const portInfo = wire.dataset.ports || wire.dataset.ifaces || rawLabel || 'Ethernet Link';
+    const medium=String(wire.dataset.medium||'').toLowerCase();
+    const portInfo = medium==='wifi'?'Wi-Fi Link':medium==='fiber'?'Fiber Link':medium==='poe'?'PoE Ethernet Link':wire.dataset.ports || wire.dataset.ifaces || rawLabel || 'Ethernet Link';
 
     return { isDown, isTx, vlan, badgeText, portInfo };
   }

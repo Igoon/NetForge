@@ -2114,3 +2114,7 @@ body.nf4037-focus .layout>.left{display:none!important}
 #nf1IgaPopover{max-height:65vh!important;overflow-y:auto!important}
 #nf772Tooltip{position:fixed;z-index:100000;pointer-events:none;background:#10293c;color:#fff;border:1px solid #56bdda;border-radius:7px;padding:8px 10px;max-width:290px;font-size:12px;white-space:pre-line;box-shadow:0 4px 12px #0006}
 #nf772Tooltip[hidden]{display:none!important}
+
+/* v0.77.5: independent office incident slot */
+#nf775OfficeIncident[hidden]{display:none!important}
+#nf775OfficeIncident:not([hidden]){min-height:0;flex-shrink:0;margin-top:5px}
