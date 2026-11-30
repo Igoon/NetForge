@@ -1,4 +1,4 @@
-/* NET FORGE v0.77.2 — Clean Single-Screen Shell, Unified Drawer & Event-Driven UI */
+/* NET FORGE v0.77.3 — Clean Single-Screen Shell, Unified Drawer & Event-Driven UI */
 
 /* === script:nf4093-pwa-status-fade === */
 (function () {
@@ -426,7 +426,7 @@
   if (window.__NF5800_UPDATER) return;
   window.__NF5800_UPDATER = true;
 
-  const CURRENT = (window.NETFORGE_RELEASE && window.NETFORGE_RELEASE.version) || '0.77.2';
+  const CURRENT = (window.NETFORGE_RELEASE && window.NETFORGE_RELEASE.version) || '0.77.3';
   let lastCheckAt = 0;
 
   function cmpVer(a, b) {
@@ -696,5 +696,5 @@
   });
 })();
 
-/* v0.77.2 delegated hover tooltip, survives canvas redraw */
+/* v0.77.3 delegated hover tooltip, survives canvas redraw */
 (()=>{const init=()=>{const tip=document.createElement('div');tip.id='nf772Tooltip';tip.hidden=true;tip.setAttribute('role','tooltip');document.body.append(tip);const hide=()=>tip.hidden=true;document.addEventListener('pointermove',e=>{const port=e.target.closest?.('.nf4033-jack');const line=e.target.closest?.('line.nf400-wire-hit,line.nf400-wire');let txt='';if(port){txt=port.title||port.textContent+' · Port';}else if(line){const i=Number(line.dataset.edge);const d=window.NetForgeUniversalInventory?.linkDetails?.(i);if(d)txt='Kabel Jaringan · '+(d.up?'UP':'DOWN')+'\n'+d.medium+' · '+(d.speedMbps?d.speedMbps+' Mbps (simulasi)':'Wireless')+'\n'+d.aName+' '+d.portA+' ↔ '+d.bName+' '+d.portB;}if(!txt){hide();return;}tip.textContent=txt;tip.hidden=false;tip.style.left=Math.max(4,Math.min(e.clientX+12,innerWidth-tip.offsetWidth-8))+'px';tip.style.top=Math.max(4,Math.min(e.clientY+14,innerHeight-tip.offsetHeight-8))+'px';});document.addEventListener('pointerdown',hide);window.addEventListener('blur',hide);window.addEventListener('netforge:unified-mission-opened',hide);};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init()})();

@@ -399,10 +399,10 @@
       free:   { minBudget: 500,  maxNodes: 10 }
     }[profile] || { minBudget: 500, maxNodes: 8 };
 
-    const report = window.NetForgeMissionValidator?.assess?.(profile === 'free' ? 'basics' : profile) || { passed: 3, total: 3, score: 100 };
+    const report = window.NetForgeMissionValidator?.assess?.(profile === 'free' ? 'basics' : profile) || { passed: 0, total: 0, score: 0 };
     const star1 = report.total > 0 && report.passed >= report.total;
-    const star2 = budgetVal >= thresholds.minBudget;
-    const star3 = nodes.length <= thresholds.maxNodes && !catActiveNode;
+    const star2 = star1 && budgetVal >= thresholds.minBudget;
+    const star3 = star1 && nodes.length <= thresholds.maxNodes && !catActiveNode;
     const stars = (star1 ? 1 : 0) + (star2 ? 1 : 0) + (star3 ? 1 : 0);
 
     const modal = ensureVictoryModal();
@@ -422,11 +422,11 @@
 
     const pool = CLIENT_QUOTES[profile] || CLIENT_QUOTES.basics;
     const q = pool[Math.floor(Math.random() * pool.length)];
-    $('nf41VQuote').innerHTML = `<strong>💬 Testimoni ${q.who}</strong>${q.text}`;
+    $('nf41VQuote').innerHTML = star1 ? `<strong>💬 Testimoni ${q.who}</strong>${q.text}` : '<strong>📋 Evaluasi progres</strong> Selesaikan objective sebelum memperoleh penghargaan.';
 
     // Spawn lightweight confetti pieces
     const colors = ['#48d9ff', '#52ffcb', '#ffd54f', '#ff7675', '#a29bfe'];
-    for (let i = 0; i < 18; i++) {
+    for (let i = 0; star1 && i < 18; i++) {
       const c = document.createElement('span');
       c.className = 'nf41-confetti';
       c.style.left = (6 + Math.random() * 88) + '%';
@@ -436,6 +436,7 @@
     }
 
     modal.classList.add('open');
+    if (!star1) { igaReact('Belum lulus — '+report.passed+'/'+report.total+' objective. Selesaikan semua objective untuk memperoleh bintang.', 'think', true); return; }
     SFX.victory();
     igaReact('BOOM! ' + stars + '/3 Bintang! Jaringan lancar jaya dan klien langsung kasih testimoni puas!', 'celebrate', true);
   }
@@ -634,7 +635,7 @@
       const slot = document.createElement('div');
       slot.id = 'nf50MenuBadgeSlot';
       slot.className = 'nf50-menu-badge-slot';
-      slot.innerHTML = '<img src="./icons/badge-verified.svg" alt="NET FORGE Verified Playable - Tested by Gemini QA Passed">';
+      slot.innerHTML = '<img src="./icons/badge-verified.svg" alt="NET FORGE QA Candidate - Browser acceptance pending">';
       secRow.appendChild(slot);
     }
 
@@ -650,7 +651,7 @@
       const wrap = document.createElement('div');
       wrap.id = bid;
       wrap.className = 'nf50-intro-badge';
-      wrap.innerHTML = '<img src="./icons/badge-verified.svg" alt="NET FORGE Verified Playable - Tested by Gemini QA Passed">';
+      wrap.innerHTML = '<img src="./icons/badge-verified.svg" alt="NET FORGE QA Candidate - Browser acceptance pending">';
       host.appendChild(wrap);
     });
 
