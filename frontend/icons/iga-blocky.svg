@@ -1,25 +1,28 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96" role="img" aria-label="Iga Blocky Technician">
-  <rect width="96" height="96" rx="18" fill="#1e3a8a"/>
-  <circle cx="48" cy="48" r="42" fill="#2563eb" stroke="#0f172a" stroke-width="3"/>
-  <!-- Shoulders / Shirt -->
-  <rect x="22" y="64" width="52" height="26" rx="8" fill="#38bdf8" stroke="#0f172a" stroke-width="3"/>
-  <text x="48" y="81" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" font-weight="900" fill="#0f172a">IGA</text>
-  <!-- Neck -->
-  <rect x="41" y="56" width="14" height="10" fill="#f5c6a5" stroke="#0f172a" stroke-width="2.5"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 150">
+  <!-- Background Glow Circle -->
+  <circle cx="72" cy="78" r="58" fill="#1e3a8a" stroke="#0f172a" stroke-width="4"/>
+  <!-- Left Waving Arm -->
+  <path d="M40 94 L20 68 L33 58 L50 82 Z" fill="#fdba74" stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round"/>
+  <rect x="14" y="48" width="22" height="22" rx="6" fill="#fdba74" stroke="#0f172a" stroke-width="3.5"/>
+  <!-- Torso / Blue IGA T-Shirt -->
+  <path d="M40 88 L104 88 L112 136 L32 136 Z" fill="#38bdf8" stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M58 88 L72 98 L86 88" fill="#fdba74" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/>
+  <text x="72" y="124" text-anchor="middle" font-family="Trebuchet MS, sans-serif" font-weight="900" font-size="18" fill="#0f172a">IGA</text>
+  <!-- Right Arm -->
+  <path d="M104 92 L120 116 L108 124 L94 102 Z" fill="#fdba74" stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round"/>
   <!-- Blocky Head -->
-  <rect x="26" y="20" width="44" height="40" rx="6" fill="#fed7aa" stroke="#0f172a" stroke-width="3"/>
-  <!-- Hair -->
-  <path d="M26 30 V23 Q26 17 34 17 H64 Q70 17 70 23 V30 H62 V25 H34 V30 Z" fill="#78350f" stroke="#0f172a" stroke-width="2.8" stroke-linejoin="round"/>
-  <!-- Eyes -->
-  <rect x="35" y="34" width="6" height="7" rx="2" fill="#0f172a"/>
-  <rect x="55" y="34" width="6" height="7" rx="2" fill="#0f172a"/>
-  <rect x="36" y="35" width="2" height="2" fill="#ffffff"/>
-  <rect x="56" y="35" width="2" height="2" fill="#ffffff"/>
-  <!-- Smile -->
-  <path d="M40 47 Q48 53 56 47" fill="none" stroke="#0f172a" stroke-width="3" stroke-linecap="round"/>
-  <!-- Headset -->
-  <rect x="20" y="32" width="7" height="16" rx="3" fill="#22c55e" stroke="#0f172a" stroke-width="2.5"/>
-  <rect x="69" y="32" width="7" height="16" rx="3" fill="#22c55e" stroke="#0f172a" stroke-width="2.5"/>
-  <path d="M72 48 Q70 55 56 54" fill="none" stroke="#0f172a" stroke-width="2.6" stroke-linecap="round"/>
-  <circle cx="54" cy="54" r="3" fill="#0f172a"/>
+  <rect x="44" y="28" width="56" height="54" rx="10" fill="#fed7aa" stroke="#0f172a" stroke-width="3.5"/>
+  <!-- Spiky Brown Hair -->
+  <path d="M42 42 L44 22 L62 18 L76 22 L98 20 L102 42 L94 34 L76 34 L54 34 Z" fill="#78350f" stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round"/>
+  <!-- Headset Band & Earcup + Mic -->
+  <path d="M42 46 C42 16, 102 16, 102 46" fill="none" stroke="#1e293b" stroke-width="5.5" stroke-linecap="round"/>
+  <rect x="96" y="44" width="12" height="22" rx="5" fill="#334155" stroke="#0f172a" stroke-width="3"/>
+  <path d="M100 62 Q94 74 80 74" fill="none" stroke="#0f172a" stroke-width="3.5" stroke-linecap="round"/>
+  <circle cx="78" cy="74" r="3.5" fill="#0f172a"/>
+  <!-- Eyes & Happy Smile -->
+  <rect x="55" y="48" width="8" height="10" rx="2" fill="#0f172a"/>
+  <rect x="79" y="48" width="8" height="10" rx="2" fill="#0f172a"/>
+  <circle cx="58" cy="51" r="2" fill="#ffffff"/>
+  <circle cx="82" cy="51" r="2" fill="#ffffff"/>
+  <path d="M60 66 Q71 75 82 66 Z" fill="#ffffff" stroke="#0f172a" stroke-width="2.5" stroke-linejoin="round"/>
 </svg>

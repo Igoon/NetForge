@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 100">
+  <ellipse cx="60" cy="84" rx="44" ry="12" fill="rgba(15,23,42,0.28)"/>
+  <!-- Isometric Blue Switch Body -->
+  <polygon points="56,28 108,52 64,74 12,50" fill="#60a5fa" stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round"/>
+  <polygon points="12,50 64,74 64,86 12,62" fill="#2563eb" stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round"/>
+  <polygon points="108,52 64,74 64,86 108,64" fill="#1d4ed8" stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round"/>
+  <!-- Port Strip on Left-Front Face -->
+  <polygon points="18,56 58,74 58,82 18,64" fill="#0f172a"/>
+  <rect x="22" y="59" width="4" height="4" fill="#94a3b8" transform="skewY(25)"/>
+  <rect x="28" y="59" width="4" height="4" fill="#94a3b8" transform="skewY(25)"/>
+  <rect x="34" y="59" width="4" height="4" fill="#94a3b8" transform="skewY(25)"/>
+  <rect x="40" y="59" width="4" height="4" fill="#94a3b8" transform="skewY(25)"/>
+  <rect x="46" y="59" width="4" height="4" fill="#94a3b8" transform="skewY(25)"/>
+  <rect x="52" y="59" width="4" height="4" fill="#4ade80" transform="skewY(25)"/>
+  <!-- Top Arrows -->
+  <path d="M46 46 L72 46 M66 41 L72 46 L66 51" fill="none" stroke="#dbeafe" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

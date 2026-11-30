@@ -1,7 +1,8 @@
 /* ============================================================================
-   NET FORGE v0.73.1 — Tema ke-3: Blocky / Arcade 2.5D (Full UI Coverage)
-   Roblox-Inspired Playful Chunky 2.5D UI · Scoped strictly to body.nf65-theme-blocky
-   Zero impact on Tactical Dark OLED or Classic Blue themes.
+   NET FORGE v0.74.0 — Tema ke-3: Blocky / Arcade 2.5D Isometric Overhaul
+   Free-standing Isometric 2.5D SVG Devices · 30° Diamond Grid · Glowing Cables
+   IGA Half-Body + Speech Bubble · Floating Arcade Dock · 100% Full UI Coverage
+   Scoped strictly to body.nf65-theme-blocky · Zero impact on Dark / Classic
    ============================================================================ */
 
 body.nf65-theme-blocky {
@@ -28,22 +29,29 @@ body.nf65-theme-blocky ::-webkit-scrollbar-thumb {
 body.nf65-theme-blocky header.topbar,
 body.nf65-theme-blocky header.top,
 body.nf65-theme-blocky .top {
-  background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%) !important;
-  border-bottom: 3px solid #0f172a !important;
-  box-shadow: 0 4px 0 rgba(15, 23, 42, 0.45) !important;
+  background: linear-gradient(180deg, #2b59a2 0%, #1d3f7a 100%) !important;
+  border-bottom: 3.5px solid #0f172a !important;
+  box-shadow: 0 4px 0 rgba(15, 23, 42, 0.55) !important;
 }
 body.nf65-theme-blocky .brand b {
   color: #fde047 !important;
-  text-shadow: 0 2px 0 #9a3412, 0 3px 0 #0f172a !important;
+  font-size: 1.28rem !important;
+  font-weight: 900 !important;
   letter-spacing: 0.04em;
+  -webkit-text-stroke: 1px #0f172a;
+  text-shadow: 0 2px 0 #ea580c, 0 4px 0 #0f172a !important;
+}
+body.nf65-theme-blocky .brand small {
+  color: #bae6fd !important;
+  font-weight: 700 !important;
 }
 body.nf65-theme-blocky .topnav a,
 body.nf65-theme-blocky .topnav button {
-  background: #1e3a8a !important;
-  border: 2px solid #0f172a !important;
-  border-radius: 10px !important;
+  background: linear-gradient(180deg, #3b82f6, #1d4ed8) !important;
+  border: 2.5px solid #0f172a !important;
+  border-radius: 11px !important;
   box-shadow: 0 3px 0 #0f172a !important;
-  color: #e0f2fe !important;
+  color: #ffffff !important;
   font-weight: 800 !important;
   transition: transform 0.1s ease, box-shadow 0.1s ease !important;
 }
@@ -59,18 +67,18 @@ body.nf65-theme-blocky .topnav button.active {
 }
 
 body.nf65-theme-blocky .topstats .stat {
-  border: 2px solid #0f172a !important;
+  border: 2.5px solid #0f172a !important;
   border-radius: 999px !important;
   box-shadow: 0 3px 0 #0f172a !important;
-  padding: 4px 12px !important;
+  padding: 4px 13px !important;
 }
 body.nf65-theme-blocky .topstats .xp-stat {
-  background: linear-gradient(180deg, #f59e0b, #d97706) !important;
+  background: linear-gradient(180deg, #fbbf24, #d97706) !important;
 }
 body.nf65-theme-blocky .topstats .xp-stat small,
 body.nf65-theme-blocky .topstats .xp-stat strong {
   color: #ffffff !important;
-  text-shadow: 0 1px 0 #78350f;
+  text-shadow: 0 1.5px 0 #78350f;
 }
 body.nf65-theme-blocky .topstats .level-stat {
   background: linear-gradient(180deg, #38bdf8, #0284c7) !important;
@@ -78,39 +86,42 @@ body.nf65-theme-blocky .topstats .level-stat {
 body.nf65-theme-blocky .topstats .level-stat small,
 body.nf65-theme-blocky .topstats .level-stat strong {
   color: #ffffff !important;
+  text-shadow: 0 1px 0 #0c4a6e;
 }
 body.nf65-theme-blocky .topstats .budget-stat {
-  background: linear-gradient(180deg, #10b981, #059669) !important;
+  background: linear-gradient(180deg, #10b981, #047857) !important;
 }
 body.nf65-theme-blocky .topstats .budget-stat small,
 body.nf65-theme-blocky .topstats .budget-stat strong {
   color: #ffffff !important;
+  text-shadow: 0 1px 0 #064e3b;
 }
 
-/* 2. Chunky Side Panels, Left Tabs & Inventory */
+/* 2. Chunky Side Panels, Left Tabs & Isometric 2.5D Inventory Cards */
 body.nf65-theme-blocky .panel,
 body.nf65-theme-blocky aside.panel.left,
 body.nf65-theme-blocky aside.right > section.panel,
 body.nf65-theme-blocky .workspace-panel {
-  background: #1e3a6e !important;
-  border: 2.5px solid #0f172a !important;
-  border-radius: 16px !important;
-  box-shadow: 0 5px 0 #0f172a !important;
+  background: linear-gradient(180deg, #254886 0%, #1a3464 100%) !important;
+  border: 3px solid #0f172a !important;
+  border-radius: 18px !important;
+  box-shadow: 0 6px 0 #0f172a !important;
 }
 body.nf65-theme-blocky .panelhead {
-  background: linear-gradient(180deg, #2563eb, #1e40af) !important;
-  border-bottom: 2px solid #0f172a !important;
-  border-radius: 13px 13px 0 0 !important;
+  background: linear-gradient(180deg, #2e5ba8, #1e40af) !important;
+  border-bottom: 2.5px solid #0f172a !important;
+  border-radius: 14px 14px 0 0 !important;
 }
 body.nf65-theme-blocky .panelhead h3 {
-  color: #fde047 !important;
+  color: #7dd3fc !important;
   font-weight: 900 !important;
-  text-shadow: 0 1.5px 0 #0f172a;
+  letter-spacing: 0.04em;
+  text-shadow: 0 2px 0 #0f172a;
 }
 
 body.nf65-theme-blocky .nf1-left-tabs {
   background: #152a54 !important;
-  border-bottom: 2px solid #0f172a !important;
+  border-bottom: 2.5px solid #0f172a !important;
   padding: 6px !important;
   gap: 6px !important;
 }
@@ -139,12 +150,29 @@ body.nf65-theme-blocky #nf400InventoryTip {
 body.nf65-theme-blocky #nf400Inventory button.nf400-device,
 body.nf65-theme-blocky #nf1LeftPaneLab button,
 body.nf65-theme-blocky #nf65DockToggle {
+  position: relative;
   background: linear-gradient(180deg, #335c9c, #24457c) !important;
-  border: 2px solid #0f172a !important;
-  border-radius: 12px !important;
-  box-shadow: 0 3px 0 #0f172a !important;
+  border: 2.5px solid #0f172a !important;
+  border-radius: 14px !important;
+  box-shadow: 0 4px 0 #0f172a !important;
   color: #ffffff !important;
   font-weight: 800 !important;
+}
+body.nf65-theme-blocky #nf400Inventory button.nf400-device::after {
+  content: "+";
+  position: absolute;
+  right: 8px;
+  bottom: 7px;
+  width: 19px;
+  height: 19px;
+  border-radius: 999px;
+  background: #1e3a8a;
+  border: 1.5px solid #0f172a;
+  color: #e0f2fe;
+  font-size: 13px;
+  font-weight: 900;
+  line-height: 16px;
+  text-align: center;
 }
 body.nf65-theme-blocky #nf400Inventory button.nf400-device:hover,
 body.nf65-theme-blocky #nf1LeftPaneLab button:hover {
@@ -158,6 +186,38 @@ body.nf65-theme-blocky #nf400Inventory button.nf400-device:active {
 body.nf65-theme-blocky #nf400Inventory button.nf400-device small {
   color: #fde68a !important;
 }
+
+/* Swap Inventory Icons to Isometric 2.5D SVGs */
+body.nf65-theme-blocky #nf400Inventory button.nf400-device .nf400-icon {
+  display: inline-block !important;
+  width: 40px !important;
+  height: 36px !important;
+  min-width: 40px !important;
+  font-size: 0 !important;
+  color: transparent !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+  background-size: contain !important;
+}
+body.nf65-theme-blocky #nf400Inventory button.nf400-device .nf400-icon > * {
+  display: none !important;
+}
+body.nf65-theme-blocky #nf400Inventory button[data-type="router"] .nf400-icon { background-image: url('../icons/blocky/router.svg'); }
+body.nf65-theme-blocky #nf400Inventory button[data-type="switch"] .nf400-icon { background-image: url('../icons/blocky/switch.svg'); }
+body.nf65-theme-blocky #nf400Inventory button[data-type="firewall"] .nf400-icon { background-image: url('../icons/blocky/firewall.svg'); }
+body.nf65-theme-blocky #nf400Inventory button[data-type="server"] .nf400-icon { background-image: url('../icons/blocky/server.svg'); }
+body.nf65-theme-blocky #nf400Inventory button[data-type="modem"] .nf400-icon { background-image: url('../icons/blocky/modem.svg'); }
+body.nf65-theme-blocky #nf400Inventory button[data-type="pc"] .nf400-icon { background-image: url('../icons/blocky/pc.svg'); }
+body.nf65-theme-blocky #nf400Inventory button[data-type="laptop"] .nf400-icon { background-image: url('../icons/blocky/laptop.svg'); }
+body.nf65-theme-blocky #nf400Inventory button[data-type="ap"] .nf400-icon { background-image: url('../icons/blocky/ap.svg'); }
+body.nf65-theme-blocky #nf400Inventory button[data-type="camera"] .nf400-icon { background-image: url('../icons/blocky/camera.svg'); }
+body.nf65-theme-blocky #nf400Inventory button[data-type="iot"] .nf400-icon { background-image: url('../icons/blocky/iot.svg'); }
+body.nf65-theme-blocky #nf400Inventory button[data-type="tv"] .nf400-icon { background-image: url('../icons/blocky/tv.svg'); }
+body.nf65-theme-blocky #nf400Inventory button[data-type="printer"] .nf400-icon { background-image: url('../icons/blocky/printer.svg'); }
+body.nf65-theme-blocky #nf400Inventory button[data-type="phone"] .nf400-icon { background-image: url('../icons/blocky/phone.svg'); }
+body.nf65-theme-blocky #nf400Inventory button[data-type="tablet"] .nf400-icon { background-image: url('../icons/blocky/tablet.svg'); }
+body.nf65-theme-blocky #nf400Inventory button[data-type="nvr"] .nf400-icon { background-image: url('../icons/blocky/nvr.svg'); }
+
 body.nf65-theme-blocky #nf71InvNotice {
   background: linear-gradient(180deg, #fef3c7, #fde68a) !important;
   color: #0f172a !important;
@@ -167,113 +227,181 @@ body.nf65-theme-blocky #nf71InvNotice {
   font-weight: 800 !important;
 }
 
-/* 3. Light-Slate Playful Isometric Grid Canvas & 2.5D Device Nodes */
+/* 3. Isometric 30° Diamond Grid Floor Canvas & Glowing Cyan-Mint Cables */
 body.nf65-theme-blocky #nf400Canvas,
 body.nf65-theme-blocky #stage {
   background:
-    linear-gradient(rgba(15, 23, 42, 0.08) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(15, 23, 42, 0.08) 1px, transparent 1px),
-    linear-gradient(160deg, #9db8da 0%, #7d9bc2 100%) !important;
-  background-size: 28px 28px, 28px 28px, 100% 100% !important;
-  border: 2.5px solid #0f172a !important;
-  border-radius: 14px !important;
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='37' viewBox='0 0 64 37'%3E%3Cpath d='M32 0 L64 18.5 L32 37 L0 18.5 Z' fill='none' stroke='rgba(255,255,255,0.22)' stroke-width='1.1'/%3E%3C/svg%3E"),
+    linear-gradient(160deg, #9eb8d8 0%, #7d9bc2 100%) !important;
+  background-size: 64px 37px, 100% 100% !important;
+  border: 3px solid #0f172a !important;
+  border-radius: 16px !important;
 }
 body.nf65-theme-blocky #nf400Empty {
   color: #0f172a !important;
   font-weight: 800 !important;
-  background: rgba(255, 255, 255, 0.72);
-  border: 2px solid #0f172a;
-  box-shadow: 0 3px 0 #0f172a;
-  padding: 6px 14px;
+  background: rgba(255, 255, 255, 0.78);
+  border: 2.5px solid #0f172a;
+  box-shadow: 0 4px 0 #0f172a;
+  padding: 7px 14px;
   border-radius: 12px;
 }
 
-/* Unified & Classic Canvas Nodes (NEVER override transform on .nf400-node!) */
-body.nf65-theme-blocky #nf400Canvas .nf400-node,
-body.nf65-theme-blocky #board .node {
-  background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%) !important;
-  border: 2.5px solid #0f172a !important;
-  border-radius: 14px !important;
-  box-shadow: 0 5px 0 #0f172a, 0 8px 18px rgba(15, 23, 42, 0.35) !important;
-  color: #0f172a !important;
+/* Thick Glowing Cyan-Mint Cables on Isometric Floor */
+body.nf65-theme-blocky #nf400Wires path:not(.nf5-wire-fault),
+body.nf65-theme-blocky #nf49BezierWires path:not(.nf5-wire-fault),
+body.nf65-theme-blocky #wires path:not(.nf5-wire-fault) {
+  stroke: #67e8f9 !important;
+  stroke-width: 5.5px !important;
+  stroke-linecap: round !important;
+  filter: drop-shadow(0 0 6px rgba(94, 234, 212, 0.9)) drop-shadow(0 2px 0 rgba(15, 23, 42, 0.55)) !important;
 }
+
+/* Free-Standing Isometric 2.5D Device Objects on Canvas (NO transform override!) */
 body.nf65-theme-blocky #nf400Canvas .nf400-node {
-  min-width: 98px !important;
-  max-width: 138px !important;
-  padding: 9px 8px 8px !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  min-width: 108px !important;
+  max-width: 152px !important;
+  padding: 2px 4px !important;
+  overflow: visible !important;
 }
-body.nf65-theme-blocky #nf400Canvas .nf400-node em,
-body.nf65-theme-blocky #board .node small {
-  color: #334155 !important;
-  font-weight: 700 !important;
+body.nf65-theme-blocky #nf400Canvas .nf400-node .nf4017-chassis {
+  display: block !important;
+  width: 88px !important;
+  height: 74px !important;
+  margin: 0 auto !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  position: relative;
+}
+body.nf65-theme-blocky #nf400Canvas .nf400-node .nf4020-asset {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+  background-size: contain !important;
+  filter: drop-shadow(0 6px 5px rgba(15, 23, 42, 0.35));
+  transition: filter 0.14s ease;
+}
+body.nf65-theme-blocky #nf400Canvas .nf400-node .nf4020-asset > * {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+body.nf65-theme-blocky #nf400Canvas .nf400-node.sel .nf4020-asset,
+body.nf65-theme-blocky #nf400Canvas .nf400-node.selected .nf4020-asset {
+  filter: drop-shadow(0 0 8px rgba(253, 224, 71, 0.98)) drop-shadow(0 0 3px #f59e0b) !important;
 }
 body.nf65-theme-blocky #nf400Canvas .nf400-node.sel,
-body.nf65-theme-blocky #nf400Canvas .nf400-node.selected,
-body.nf65-theme-blocky #board .node.selected {
-  border-color: #f59e0b !important;
-  box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.65), 0 5px 0 #0f172a !important;
-  z-index: 5;
+body.nf65-theme-blocky #nf400Canvas .nf400-node.selected {
+  z-index: 6;
 }
-body.nf65-theme-blocky #nf400Canvas .nf4017-type-router,
-body.nf65-theme-blocky #board .node-router {
-  background: linear-gradient(180deg, #fee2e2 0%, #fecaca 100%) !important;
+
+/* Map Every Canvas Device Type to its Isometric 2.5D SVG */
+body.nf65-theme-blocky #nf400Canvas .nf4017-type-router .nf4020-asset { background-image: url('../icons/blocky/router.svg'); }
+body.nf65-theme-blocky #nf400Canvas .nf4017-type-switch .nf4020-asset { background-image: url('../icons/blocky/switch.svg'); }
+body.nf65-theme-blocky #nf400Canvas .nf4017-type-firewall .nf4020-asset { background-image: url('../icons/blocky/firewall.svg'); }
+body.nf65-theme-blocky #nf400Canvas .nf4017-type-server .nf4020-asset { background-image: url('../icons/blocky/server.svg'); }
+body.nf65-theme-blocky #nf400Canvas .nf4017-type-modem .nf4020-asset { background-image: url('../icons/blocky/modem.svg'); }
+body.nf65-theme-blocky #nf400Canvas .nf4017-type-pc .nf4020-asset { background-image: url('../icons/blocky/pc.svg'); }
+body.nf65-theme-blocky #nf400Canvas .nf4017-type-laptop .nf4020-asset { background-image: url('../icons/blocky/laptop.svg'); }
+body.nf65-theme-blocky #nf400Canvas .nf4017-type-ap .nf4020-asset { background-image: url('../icons/blocky/ap.svg'); }
+body.nf65-theme-blocky #nf400Canvas .nf4017-type-camera .nf4020-asset { background-image: url('../icons/blocky/camera.svg'); }
+body.nf65-theme-blocky #nf400Canvas .nf4017-type-iot .nf4020-asset { background-image: url('../icons/blocky/iot.svg'); }
+body.nf65-theme-blocky #nf400Canvas .nf4017-type-tv .nf4020-asset { background-image: url('../icons/blocky/tv.svg'); }
+body.nf65-theme-blocky #nf400Canvas .nf4017-type-printer .nf4020-asset { background-image: url('../icons/blocky/printer.svg'); }
+body.nf65-theme-blocky #nf400Canvas .nf4017-type-phone .nf4020-asset { background-image: url('../icons/blocky/phone.svg'); }
+body.nf65-theme-blocky #nf400Canvas .nf4017-type-tablet .nf4020-asset { background-image: url('../icons/blocky/tablet.svg'); }
+body.nf65-theme-blocky #nf400Canvas .nf4017-type-nvr .nf4020-asset { background-image: url('../icons/blocky/nvr.svg'); }
+
+/* Floating Dark Speech-Bubble Name & IP Status Pill (Like Concept Art) */
+body.nf65-theme-blocky #nf400Canvas .nf400-node .nf4017-device-name {
+  display: inline-block !important;
+  margin-top: 2px !important;
+  padding: 3px 9px !important;
+  background: #243247 !important;
+  color: #ffffff !important;
+  border: 2px solid #0f172a !important;
+  border-radius: 9px !important;
+  box-shadow: 0 3px 0 #0f172a !important;
+  font-size: 11px !important;
+  font-weight: 900 !important;
+  line-height: 1.15 !important;
 }
-body.nf65-theme-blocky #nf400Canvas .nf4017-type-switch,
-body.nf65-theme-blocky #board .node-switch {
-  background: linear-gradient(180deg, #dbeafe 0%, #bfdbfe 100%) !important;
-}
-body.nf65-theme-blocky #nf400Canvas .nf4017-type-firewall,
-body.nf65-theme-blocky #board .node-firewall {
-  background: linear-gradient(180deg, #ffedd5 0%, #fed7aa 100%) !important;
-}
-body.nf65-theme-blocky #nf400Canvas .nf4017-type-server,
-body.nf65-theme-blocky #board .node-server {
-  background: linear-gradient(180deg, #ede9fe 0%, #ddd6fe 100%) !important;
-}
-body.nf65-theme-blocky #nf400Canvas .nf4017-type-modem,
-body.nf65-theme-blocky #board .node-modem {
-  background: linear-gradient(180deg, #d1fae5 0%, #a7f3d0 100%) !important;
+body.nf65-theme-blocky #nf400Canvas .nf400-node em {
+  display: none !important;
 }
 body.nf65-theme-blocky #nf400Canvas .nf400-node .nf66-ip-pill {
-  background: #0f172a !important;
-  color: #6ee7b7 !important;
-  border-color: #334155 !important;
+  display: inline-flex !important;
+  align-items: center;
+  gap: 4px;
+  margin-top: 3px !important;
+  padding: 2px 8px !important;
+  background: #1e293b !important;
+  color: #e2e8f0 !important;
+  border: 2px solid #0f172a !important;
+  border-radius: 9px !important;
+  box-shadow: 0 2px 0 #0f172a !important;
+  font-weight: 800 !important;
+}
+body.nf65-theme-blocky #nf400Canvas .nf400-node .nf66-ip-pill::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #22c55e;
+  box-shadow: 0 0 6px #4ade80;
+  display: inline-block;
 }
 body.nf65-theme-blocky #nf400Canvas .nf400-node .nf67-vlan-pill {
   background: #4f46e5 !important;
   color: #ffffff !important;
   border: 1.5px solid #0f172a !important;
+  box-shadow: 0 2px 0 #0f172a !important;
 }
 body.nf65-theme-blocky #nf400Canvas .nf400-node .nf400-node-gear {
-  top: auto !important;
-  bottom: 4px !important;
-  right: 4px !important;
+  top: 2px !important;
+  bottom: auto !important;
+  right: 2px !important;
   background: #0f172a !important;
   color: #fde047 !important;
-  border-radius: 6px !important;
+  border: 1.5px solid #fde047 !important;
+  border-radius: 8px !important;
+}
+
+/* Classic Canvas Fallback Nodes */
+body.nf65-theme-blocky #board .node {
+  background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%) !important;
+  border: 2.5px solid #0f172a !important;
+  border-radius: 14px !important;
+  box-shadow: 0 5px 0 #0f172a !important;
+  color: #0f172a !important;
 }
 
 body.nf65-theme-blocky #nf68XrayLegend,
 body.nf65-theme-blocky #nf65Telemetry {
   background: #1e3a6e !important;
-  border: 2px solid #0f172a !important;
+  border: 2.5px solid #0f172a !important;
   border-radius: 12px !important;
   box-shadow: 0 3px 0 #0f172a !important;
   color: #f8fafc !important;
 }
 
-/* 4. Modebar, Alat Lab Popover, Bottom Command Dock & Drawer */
+/* 4. Modebar, Alat Lab Popover & Centered Floating Arcade Command Dock */
 body.nf65-theme-blocky #nf400Modebar {
-  background: #1e3a6e !important;
-  border: 2px solid #0f172a !important;
-  border-radius: 12px !important;
-  box-shadow: 0 3px 0 #0f172a !important;
+  background: linear-gradient(180deg, #254886, #1b3668) !important;
+  border: 2.5px solid #0f172a !important;
+  border-radius: 13px !important;
+  box-shadow: 0 4px 0 #0f172a !important;
 }
 body.nf65-theme-blocky #nf400Modebar button {
-  background: #2563eb !important;
+  background: linear-gradient(180deg, #3b82f6, #1d4ed8) !important;
   border: 2px solid #0f172a !important;
-  border-radius: 9px !important;
-  box-shadow: 0 2px 0 #0f172a !important;
+  border-radius: 10px !important;
+  box-shadow: 0 2.5px 0 #0f172a !important;
   color: #ffffff !important;
   font-weight: 800 !important;
 }
@@ -296,23 +424,37 @@ body.nf65-theme-blocky #nf72LabPopover button {
   font-weight: 800 !important;
 }
 
+/* Centered Chunky Arcade Bottom Dock */
 body.nf65-theme-blocky #nf43DrawerBar {
-  background: #1e3a6e !important;
-  border: 2.5px solid #0f172a !important;
-  border-radius: 14px !important;
-  box-shadow: 0 4px 0 #0f172a !important;
+  width: fit-content !important;
+  max-width: 100% !important;
+  margin: 6px auto 0 !important;
+  padding: 6px 10px !important;
+  background: linear-gradient(180deg, #254886, #183261) !important;
+  border: 3px solid #0f172a !important;
+  border-radius: 18px !important;
+  box-shadow: 0 5px 0 #0f172a !important;
 }
 body.nf65-theme-blocky #nf43DrawerBar .nf43-tabs button {
   background: linear-gradient(180deg, #3b82f6, #1d4ed8) !important;
-  border: 2px solid #0f172a !important;
-  border-radius: 10px !important;
-  box-shadow: 0 3px 0 #0f172a !important;
+  border: 2.5px solid #0f172a !important;
+  border-radius: 12px !important;
+  box-shadow: 0 3.5px 0 #0f172a !important;
   color: #ffffff !important;
-  font-weight: 800 !important;
+  font-weight: 900 !important;
+  padding: 6px 11px !important;
 }
 body.nf65-theme-blocky #nf43DrawerBar .nf43-tabs button.active {
   background: linear-gradient(180deg, #fde047, #eab308) !important;
   color: #0f172a !important;
+}
+body.nf65-theme-blocky #nf64CliBtn {
+  background: linear-gradient(180deg, #38bdf8, #0369a1) !important;
+  color: #ffffff !important;
+}
+body.nf65-theme-blocky #nf68XrayBtn {
+  background: linear-gradient(180deg, #34d399, #047857) !important;
+  color: #ffffff !important;
 }
 body.nf65-theme-blocky #nf63LofiBtn:not(.is-muted) {
   background: linear-gradient(180deg, #fbbf24, #d97706) !important;
@@ -320,15 +462,12 @@ body.nf65-theme-blocky #nf63LofiBtn:not(.is-muted) {
 }
 body.nf65-theme-blocky #nf60OpenBtn {
   background: linear-gradient(180deg, #f43f5e, #be123c) !important;
-}
-body.nf65-theme-blocky #nf64CliBtn {
-  background: linear-gradient(180deg, #10b981, #047857) !important;
   color: #ffffff !important;
 }
 body.nf65-theme-blocky #nf43DrawerBody,
 body.nf65-theme-blocky #nf400Panel {
   background: #172e5a !important;
-  border: 2px solid #0f172a !important;
+  border: 2.5px solid #0f172a !important;
   border-radius: 14px !important;
   box-shadow: 0 4px 0 #0f172a !important;
   color: #f8fafc !important;
@@ -339,8 +478,40 @@ body.nf65-theme-blocky .statusbar {
   color: #bae6fd !important;
 }
 
-/* 5. Right Panel Objectives, Coach IGA & Floating IGA Widget */
-body.nf65-theme-blocky #nf4034Coach,
+/* 5. Right Panel IGA Half-Body + White Speech Bubble + Objectives */
+body.nf65-theme-blocky #nf4034Coach {
+  background: linear-gradient(180deg, #254886, #1b3668) !important;
+  border: 2.5px solid #0f172a !important;
+  border-radius: 16px !important;
+  box-shadow: 0 4px 0 #0f172a !important;
+  color: #ffffff !important;
+  padding: 10px !important;
+}
+body.nf65-theme-blocky #nf4034Coach .nf4034-head b {
+  color: #fde047 !important;
+  font-weight: 900 !important;
+  text-shadow: 0 2px 0 #0f172a;
+}
+body.nf65-theme-blocky #nf4034Portrait img {
+  width: 82px !important;
+  height: 88px !important;
+  border-radius: 14px !important;
+  border: none !important;
+  background: transparent !important;
+  filter: drop-shadow(0 4px 4px rgba(15, 23, 42, 0.45));
+}
+body.nf65-theme-blocky #nf4034Talk {
+  position: relative;
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border: 2.5px solid #0f172a !important;
+  border-radius: 14px !important;
+  box-shadow: 0 3px 0 #0f172a !important;
+  padding: 8px 10px !important;
+  font-weight: 800 !important;
+  font-size: 12px !important;
+  line-height: 1.35 !important;
+}
 body.nf65-theme-blocky #nf1IgaPopover,
 body.nf65-theme-blocky #nf403MissionBanner {
   background: linear-gradient(180deg, #2563eb, #1e3a8a) !important;
@@ -358,8 +529,8 @@ body.nf65-theme-blocky #nf1IgaToggle {
   font-weight: 900 !important;
 }
 body.nf65-theme-blocky .right .progress {
-  height: 11px !important;
-  border: 2px solid #0f172a !important;
+  height: 13px !important;
+  border: 2.5px solid #0f172a !important;
   border-radius: 999px !important;
   background: #0f172a !important;
 }
@@ -367,15 +538,20 @@ body.nf65-theme-blocky #progressBar {
   background: linear-gradient(90deg, #22c55e, #fbbf24, #f43f5e) !important;
 }
 body.nf65-theme-blocky #objectives .objective {
-  background: rgba(15, 23, 42, 0.38) !important;
+  background: rgba(15, 23, 42, 0.42) !important;
   border: 2px solid #0f172a !important;
   border-radius: 11px !important;
-  box-shadow: 0 2px 0 rgba(15, 23, 42, 0.6) !important;
+  box-shadow: 0 2px 0 rgba(15, 23, 42, 0.65) !important;
+}
+body.nf65-theme-blocky #objectives .objective.done {
+  border-color: #22c55e !important;
+  color: #86efac !important;
 }
 
 /* 6. Intro, Main Menu & Pilih Petualangan Jaringan */
 body.nf65-theme-blocky #nf322Overlay {
   background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='37' viewBox='0 0 64 37'%3E%3Cpath d='M32 0 L64 18.5 L32 37 L0 18.5 Z' fill='none' stroke='rgba(255,255,255,0.12)' stroke-width='1'/%3E%3C/svg%3E"),
     radial-gradient(circle at 50% 20%, rgba(56, 189, 248, 0.35) 0%, rgba(29, 78, 216, 0.96) 55%, #172554 100%) !important;
 }
 body.nf65-theme-blocky #nf322Overlay .nf322-card,
@@ -419,7 +595,6 @@ body.nf65-theme-blocky .nf60-picker-designer {
   border-radius: 16px !important;
   box-shadow: 0 5px 0 #0f172a !important;
   font-weight: 800 !important;
-  transition: transform 0.1s ease, box-shadow 0.1s ease !important;
 }
 body.nf65-theme-blocky .nf71-picker-card {
   background: linear-gradient(180deg, #2563eb, #1d4ed8) !important;

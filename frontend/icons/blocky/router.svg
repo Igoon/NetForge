@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 100">
+  <ellipse cx="60" cy="84" rx="40" ry="12" fill="rgba(15,23,42,0.28)"/>
+  <!-- Left & Right Antennas -->
+  <path d="M40 38 L36 10" stroke="#0f172a" stroke-width="8" stroke-linecap="round"/>
+  <path d="M40 38 L36 10" stroke="#475569" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M84 36 L88 8" stroke="#0f172a" stroke-width="8" stroke-linecap="round"/>
+  <path d="M84 36 L88 8" stroke="#475569" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- Isometric Red Router Body -->
+  <polygon points="60,26 104,48 60,70 16,48" fill="#ef4444" stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round"/>
+  <polygon points="16,48 60,70 60,84 16,62" fill="#dc2626" stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round"/>
+  <polygon points="104,48 60,70 60,84 104,62" fill="#991b1b" stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round"/>
+  <!-- Top Highlight -->
+  <polygon points="60,32 93,48 60,64 27,48" fill="#f87171" opacity="0.55"/>
+  <!-- Glowing LEDs on front-left bevel -->
+  <circle cx="30" cy="60" r="3" fill="#4ade80" stroke="#0f172a" stroke-width="1.2"/>
+  <circle cx="39" cy="64.5" r="3" fill="#4ade80" stroke="#0f172a" stroke-width="1.2"/>
+  <circle cx="48" cy="69" r="3" fill="#fde047" stroke="#0f172a" stroke-width="1.2"/>
+</svg>
