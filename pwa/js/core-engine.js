@@ -1,6 +1,6 @@
 /* === script:nf-release-metadata === */
 /* Version source for public app UI; module and export schema versions remain independent. */
-window.NETFORGE_RELEASE = Object.freeze({ version: "0.78.6", label: "v0.78.6", release: "Audit Round 7: VLAN/Trunk Editor for Unified Canvas" });
+window.NETFORGE_RELEASE = Object.freeze({ version: "0.78.7", label: "v0.78.7", release: "Audit Round 8: Unreachable Proxmox Objectives Guarded" });
 
 window.NetForgeSyncTotalXP = function() {
   let cur = 0;
@@ -358,6 +358,17 @@ function updateObjectives(){
   checks=[!!c.router&&!!sw&&pcs.length>=4,c.topology,c.routerOK&&pcs.every(p=>p.config&&ipv4Parts(p.config.ip)),admin>=2&&staff>=2,trunk];
   labels=['Pasang Router, Switch, dan 4 Workstation','Hubungkan semua PC melalui Switch','Atur IP dan gateway setiap workstation','Pisahkan 2 PC Admin (VLAN 10) dan 2 PC Staff (VLAN 20)','Atur Switch: antarmuka trunk dan VLAN 10,20'];
  }else{
+  /* v0.78.7: cabang Proxmox ini TIDAK PERNAH tercapai - campaign hanya 1..6 dan
+     generateContract() meng-clamp ke misi 6, sehingga missionConfig.vms/lxcs/dockers/ram
+     tidak pernah ada dan checks-nya menjadi NaN (misi mustahil). Guard ini memastikan
+     bila suatu saat misi >6 dibuat tanpa data yang lengkap, objective ditandai jelas
+     sebagai tidak tersedia alih-alih menampilkan angka palsu. */
+  const _pve=missionConfig&&Number.isInteger(missionConfig.vms)&&Number.isInteger(missionConfig.lxcs)&&Number.isInteger(missionConfig.dockers)&&Number.isFinite(missionConfig.ram);
+  if(!_pve){
+   $('#objectives').innerHTML='<div class="objective"><span>\u26A0\uFE0F</span><span>Misi ini tidak memiliki definisi target Proxmox (vms/lxcs/dockers/ram). Pakai misi 1-6.</span></div>';
+   $('#progressBar').style.width='0%';$('#progressText').textContent='0 / 0 objectives';
+   return [];
+  }
   const vm=guests.filter(g=>g.name.includes('Virtual Machine')).length,lxc=guests.filter(g=>g.name.includes('LXC Container')).length,docker=guests.filter(g=>g.name.includes('Docker Container')).length;
   checks=[hostInstalled,validPveNetwork().ok,vm>=missionConfig.vms,lxc>=missionConfig.lxcs,docker>=missionConfig.dockers,guests.reduce((n,g)=>n+g.ram,0)<=missionConfig.ram];
   labels=['Install Proxmox','Konfigurasi management network dan vmbr0',`Deploy ${missionConfig.vms} VM`,`Deploy ${missionConfig.lxcs} LXC`,`Deploy ${missionConfig.dockers} Docker`,'RAM guest dalam batas'];
@@ -392,7 +403,7 @@ function startCampaignMission(next){
  $('#progressBar').style.width='0%';$('#progressText').textContent='0 / 5 objectives';
  const eyebrow=document.querySelector('.panelhead .eyebrow');if(eyebrow)eyebrow.textContent=next<=5?'NETWORKING FUNDAMENTALS':'NETWORK ADMINISTRATION';
  $('#nextMissionBtn').style.display='none';$('#newContractBtn').style.display='none';
- if($('#proxmoxLabPanel'))$('#proxmoxLabPanel').style.display='none';if($('#pveConfigPanel'))$('#pveConfigPanel').style.display='none';
+ if($('#proxmoxLabPanel'))$('#proxmoxLabPanel').style.display='none';if($('#pveConfigPanel')){$('#pveConfigPanel').style.display='none';/* v0.78.7: panel ini tidak pernah dibuka oleh alur misi mana pun (misi Proxmox tidak ada di campaign). Tandai aria-hidden agar pembaca layar tidak menemukan panel mati. */try{$('#pveConfigPanel').setAttribute('aria-hidden','true')}catch(_e){}}
  $('#connectBtn').classList.remove('good');$('#connectBtn').textContent='🔌 Hubungkan kabel';
  $('#modeHint').textContent='Bangun topologi, pilih port LAN/ETH untuk menyambungkan kabel, klik ⚙ pada perangkat untuk konfigurasi, lalu uji dengan PING.';
  const _ea=$('#eventArea');if(_ea)_ea.textContent='Lab siap. Baca objective sebelum memasang perangkat.';/* v0.40.92: #eventArea ada di HTML statis tapi DIHAPUS saat boot oleh panel rebuild (catatan v0.40.81 — penulisan ke #eventArea di jalur lain sudah di-guard if(_a)) — penulisan tanpa guard ini melempar TypeError tak tertangkap di SETIAP klik Start, sehingga updateStats()/render()/updateObjectives()/say()/toast() sesudahnya tidak jalan. Ditemukan karena blok B89-3 (yang pertama kali mengklik #startBtn di harness) membuat harness melaporkan 1 jsdomError; terkonfirmasi pra-ada di v0.40.88 (probe sama pada backup juga melempar). */

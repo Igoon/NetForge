@@ -1,11 +1,11 @@
 {
-  "version": "0.78.6",
+  "version": "0.78.7",
   "releaseDate": "2026-12-01",
-  "title": "Audit Round 7: VLAN/Trunk Editor for Unified Canvas",
-  "notes": "Misi 06 (VLAN Separation) kini dapat diselesaikan di kanvas terpadu: panel konfigurasi perangkat menambahkan editor VLAN per perangkat dan VLAN + mode Trunk untuk Switch, sehingga syarat yang dibaca validator (vlan 10/20 dan iface trunk) benar-benar bisa diisi.",
+  "title": "Audit Round 8: Unreachable Proxmox Objectives Guarded",
+  "notes": "Cabang objective Proxmox (misi 7+) terbukti tidak terjangkau: campaign hanya 1-6, generateContract meng-clamp ke misi 6, dan missionConfig.vms/lxcs/dockers/ram tidak pernah di-set sehingga checks berisi NaN. Kini objective tersebut tidak lagi menampilkan target palsu, dan panel konfigurasi Proxmox yang mati ditandai aria-hidden.",
   "changes": [
-    "Unified inspector adds a VLAN field for every device",
-    "Switch inspector adds an allowed-VLAN list and Access/Trunk mode selector",
-    "Values persist through sanitizeGraph and classicView, so mission 6 validation can pass"
+    "Unreachable Proxmox objective branch now guarded with an explicit message instead of NaN targets",
+    "Dead #pveConfigPanel is marked aria-hidden so screen readers skip it",
+    "Documented that campaign missions are limited to 1-6"
   ]
 }
