@@ -1,12 +1,13 @@
 {
-  "version": "0.80.9",
+  "version": "0.80.10",
   "releaseDate": "2026-12-01",
-  "title": "Feed Chaos Langsung & Lengkap",
-  "notes": "Menindaklanjuti audit feed Chaos: entri 'Chaos selesai' sebelumnya hanya muncul setelah reload (karena prepend hanya ke #log yang belum dibuat saat panel tertutup) dan satu entri hilang (jalur repair via toggle inspector tidak mencatat log). Kini setiap jalur repair mencatat entri dan feed langsung menampilkan (dengan fallback ke panel feed bila #log belum ada).",
+  "title": "Penomoran Perangkat Konsisten",
+  "notes": "Menindaklanjuti audit: penomoran perangkat kini konsisten 'Router 1 / Switch 1 / Desktop PC 1' di seluruh UI. Validator Guided Lab tidak lagi memakai skema '#id' global, feed Chaos menampilkan nama bernomor, dan tooltip/dialog kabel memakai label per tipe (bukan 'Router-01'/'PC-01').",
   "changes": [
-    "nf778LogChaosRepair prepend ke #log atau fallback #nf400Panel sehingga entri tampil langsung tanpa reload",
-    "Jalur repair lewat toggle inspector (Aktifkan Link) kini mencatat entri 'Chaos selesai' (sebelumnya hilang)",
-    "Menyamakan ketiga jalur repair: panel $25, dialog $25, dan inspector",
-    "Suite regresi qa-v0.80.0 kini 23 pemeriksaan"
+    "Validator (stepFailures) memakai nf78UnifiedLabel + nama descriptor: 'Switch 1', 'Desktop PC 1'",
+    "Feed Chaos (nf778LogChaosRepair) memakai label per tipe bernomor",
+    "linkDetails aName/bName memakai nf78UnifiedLabel sehingga tooltip/dialog kabel konsisten",
+    "Nama descriptor diambil dari catalog (bukan node.name seperti 'Switch-01')",
+    "Suite regresi qa-v0.80.0 kini 24 pemeriksaan"
   ]
 }
