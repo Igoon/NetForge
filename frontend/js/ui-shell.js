@@ -376,7 +376,8 @@
   function pruneRedundantUI() {
     document.querySelectorAll('#nf4034Coach .nf4034-actions button').forEach(btn => {
       const t = (btn.textContent || '').toLowerCase();
-      if (t.includes('jelaskan') || t.includes('panduan') || t.includes('sambung port')) {
+      /* v0.80.7: 'sambung port' (MODE PORT) TIDAK lagi dipangkas sebagai redundan — fitur nyata yang dilaporkan tak pernah muncul. */
+      if (t.includes('jelaskan') || t.includes('panduan')) {
         btn.style.display = 'none';
       }
     });

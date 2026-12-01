@@ -1,13 +1,12 @@
 {
-  "version": "0.80.6",
+  "version": "0.80.7",
   "releaseDate": "2026-12-01",
-  "title": "MODE PORT & Pemilih Kesulitan Terjangkau",
-  "notes": "Menindaklanjuti laporan audit: tombol 'Sambung port' (MODE PORT) tidak pernah tampil karena disembunyikan oleh aturan CSS tema, dan pemilih kesulitan Easy/Normal/Hard terkurung di modal #startModal legacy yang tak terjangkau pada alur unified. Tombol MODE PORT kini ditampilkan kembali, dan kartu Kesulitan ditambahkan ke panel Pengaturan yang memakai logika internal yang sama serta disimpan.",
+  "title": "MODE PORT Tidak Lagi Dipangkas",
+  "notes": "Perbaikan lanjutan: ternyata tombol 'Sambung port' (MODE PORT) disembunyikan oleh fungsi pruneRedundantUI di ui-shell.js (inline display:none setiap klik), bukan hanya CSS. Kondisi pemangkasan untuk 'sambung port' dihapus sehingga bar MODE PORT dapat dibuka lewat tombolnya.",
   "changes": [
-    "Tombol '🔗 Sambung port' tidak lagi disembunyikan (aturan CSS tema) sehingga bar MODE PORT dapat dibuka",
-    "Kartu 'Kesulitan' ditambahkan ke Pengaturan (#nf30Overlay) dengan pilihan EASY/NORMAL/HARDCORE",
-    "Pilihan kesulitan memakai tombol [data-diff] internal agar variabel diff, label, dan anggaran konsisten",
-    "Pilihan kesulitan disimpan (netforge.difficulty.v1) dan diterapkan ulang saat muat",
-    "Suite regresi tests/qa-v0.80.0.cjs kini 21 pemeriksaan"
+    "ui-shell.js: pruneRedundantUI tidak lagi menyembunyikan tombol ber-teks 'sambung port'",
+    "Tetap memangkas tombol 'jelaskan' dan 'panduan' yang benar-benar redundan",
+    "Tombol '🔗 Sambung port' kini tampil di baris aksi IGA dan membuka bar MODE PORT",
+    "Suite regresi qa-v0.80.0 memeriksa ui-shell tidak memangkas 'sambung port'"
   ]
 }
