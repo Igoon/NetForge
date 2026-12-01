@@ -1,6 +1,13 @@
 {
-  "version": "0.77.7",
+  "version": "0.77.8",
   "releaseDate": "2026-12-01",
-  "title": "Chaos cable inspection and Lab mode cleanup",
-  "notes": "QA candidate; v0.77.6 user report: no remaining confirmed functional failures in tested cases; Wi-Fi budget boundary not fully tested. Historical QA score belongs to v0.77.1. Browser acceptance of v0.77.7 pending."
+  "title": "Cable Interaction & UI Consistency",
+  "notes": "QA candidate; browser acceptance pending. Historical score 9.6/10 applies to v0.77.1 only.",
+  "changes": [
+    "Clickable curved cable paths and short-link handles",
+    "Persist Chaos repair feed on both repair paths",
+    "Refresh IGA after device deletion",
+    "Dismiss stale cable tooltips",
+    "Display release title and notes in update dialogs"
+  ]
 }

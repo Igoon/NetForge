@@ -71,6 +71,19 @@
     return { x1, y1, cx, cy, x2, y2 };
   }
 
+  function nf778CableCurve(x1,y1,x2,y2,w,h){
+    const pt=bezierPointsPx(x1,y1,x2,y2);
+    if(Math.hypot(x2-x1,y2-y1)<160){
+      pt.short=true;
+      const mx=(x1+x2)/2,my=(y1+y2)/2;
+      // Choose the side with room; the midpoint is displaced 76 px, not just the control point.
+      if(Math.abs(x2-x1)>=Math.abs(y2-y1)) pt.cy=my+(my<h/2?152:-152);
+      else {pt.cx=mx+(mx<w/2?152:-152);pt.cy=my;}
+    }
+    return pt;
+  }
+  function nf778CurvePoint(p,t){const u=1-t;return {x:u*u*p.x1+2*u*t*p.cx+t*t*p.x2,y:u*u*p.y1+2*u*t*p.cy+t*t*p.y2};}
+  function nf778MiddlePath(p){const a=nf778CurvePoint(p,.2),b=nf778CurvePoint(p,.8),m=nf778CurvePoint(p,.5);return `M ${a.x} ${a.y} Q ${2*m.x-(a.x+b.x)/2} ${2*m.y-(a.y+b.y)/2} ${b.x} ${b.y}`;}
   let cachedBeziers = [];
   let wireObsAttached = false;
 
@@ -95,7 +108,7 @@
     if (!bSvg) {
       bSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
       bSvg.id = 'nf49BezierWires';
-      bSvg.setAttribute('aria-hidden', 'true');
+      bSvg.setAttribute('aria-label', 'Koneksi jaringan');
     }
     if (bSvg.parentElement !== sp.host) {
       sp.host.appendChild(bSvg);
@@ -120,7 +133,15 @@
       const y2 = ry2 * sp.sy;
       const isDown = ln.classList.contains('nf4045-down') || ln.classList.contains('down');
       const med = (ln.getAttribute('data-medium') || (ln.classList.contains('wifi') ? 'wifi' : 'ethernet')).toLowerCase();
-      const pt = bezierPointsPx(x1, y1, x2, y2);
+      const pt = nf778CableCurve(x1,y1,x2,y2,sp.w,sp.h);
+      const edge=Number(ln.dataset.edge);
+      const detail=window.NetForgeUniversalInventory?.linkDetails?.(edge);
+      const label=detail?`${detail.aName} ${detail.portA} ↔ ${detail.bName} ${detail.portB} · ${detail.medium} · ${detail.up?'LINK UP':'LINK DOWN'}`:'Kabel jaringan';
+      const esc=v=>String(v).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+      const mid=nf778CurvePoint(pt,.5);
+      const hitD=nf778MiddlePath(pt);
+      const oldHit=wiresSvg.querySelector(`line.nf400-wire-hit[data-edge="${edge}"]`);
+      if(oldHit){oldHit.setAttribute('aria-hidden','true');oldHit.setAttribute('tabindex','-1');}
       cachedBeziers.push({ ...pt, isDown, w: sp.w, h: sp.h });
 
       const d = `M ${pt.x1.toFixed(1)} ${pt.y1.toFixed(1)} Q ${pt.cx.toFixed(1)} ${pt.cy.toFixed(1)} ${pt.x2.toFixed(1)} ${pt.y2.toFixed(1)}`;
@@ -129,11 +150,13 @@
         `<path class="nf49-cable-glow" data-medium="${med}" d="${d}" stroke="${strokeCol}" stroke-width="7"/>`,
         `<path class="nf49-cable-core ${isDown ? 'down' : ''}" data-medium="${med}" d="${d}" stroke="${strokeCol}" stroke-width="2.8"/>`,
         `<circle cx="${pt.x1.toFixed(1)}" cy="${pt.y1.toFixed(1)}" r="3.4" fill="${strokeCol}"/>`,
-        `<circle cx="${pt.x2.toFixed(1)}" cy="${pt.y2.toFixed(1)}" r="3.4" fill="${strokeCol}"/>`
+        `<circle cx="${pt.x2.toFixed(1)}" cy="${pt.y2.toFixed(1)}" r="3.4" fill="${strokeCol}"/>`,
+        `<path class="nf778-curve-hit nf4-ignore" data-edge="${edge}" d="${hitD}" ${pt.short?'aria-hidden="true"':`role="button" tabindex="0" aria-label="${esc(label)}"`}/>`,
+        ...(pt.short?[`<circle class="nf778-cable-handle" role="button" tabindex="0" aria-label="${esc(label)}" data-edge="${edge}" cx="${mid.x}" cy="${mid.y}" r="9" fill="#132d45" stroke="${strokeCol}" stroke-width="2"/><circle class="nf778-handle-dot" cx="${mid.x}" cy="${mid.y}" r="3" fill="${strokeCol}"/>`]:[])
       );
     });
 
-    bSvg.innerHTML = frag.join('');
+    const markup=frag.join('');if(bSvg.__nf778Markup!==markup){bSvg.innerHTML=markup;bSvg.__nf778Markup=markup;}
     document.body.classList.toggle('nf49-bezier-on', lines.length > 0);
   }
 

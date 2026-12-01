@@ -60,7 +60,7 @@
     if (!svg) return [];
     return [...svg.querySelectorAll('line, path')].filter(el => {
       if (el.closest('#nf4WireBadges') || el.closest('defs') || el.closest('marker')) return false;
-      if (el.classList.contains('nf4-ignore') || el.classList.contains('nf400-wire-hit')) return false;
+      if (el.classList.contains('nf4-ignore') || el.classList.contains('nf400-wire-hit') || el.classList.contains('nf49-cable-glow')) return false;
       return true;
     });
   }
@@ -186,7 +186,7 @@
         wire.classList.toggle('nf4-wire-down', meta.isDown);
         wire.classList.toggle('nf4-wire-up', !meta.isDown);
 
-        if (!wire.__nf4HoverBound) {
+        if (svg.id!=='nf49BezierWires' && !wire.__nf4HoverBound) {
           wire.__nf4HoverBound = true;
           wire.style.pointerEvents = 'stroke';
           wire.addEventListener('mouseenter', e => showWireTip(wire, e));
@@ -372,6 +372,10 @@
     if (tip) tip.hidden = true;
   }
 
+  document.addEventListener('pointermove', e=>{if(hoveredWire&&!e.target.closest?.('#nf49BezierWires path, #wires line, #wires path, #nf400Wires line'))hideWireTip();},true);
+  document.addEventListener('pointerout',e=>{if(!e.relatedTarget)hideWireTip();});
+  window.addEventListener('blur',hideWireTip);
+  window.addEventListener('netforge:unified-graph-changed',hideWireTip);
   function escapeHtml(str) {
     return String(str)
       .replace(/&/g, '&amp;')

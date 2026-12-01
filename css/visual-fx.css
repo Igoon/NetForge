@@ -271,3 +271,14 @@ body.nf49-bezier-on #nf400Wires line.nf400-wire {
     animation: none !important;
   }
 }
+
+/* v0.77.8: inspect the rendered cable rather than a hidden straight chord. */
+body.nf49-bezier-on #nf400Wires .nf400-wire-hit{pointer-events:none!important}
+#nf400Canvas #nf49BezierWires .nf778-curve-hit{fill:none;stroke:transparent!important;stroke-width:16!important;vector-effect:non-scaling-stroke;pointer-events:stroke!important;cursor:pointer;}
+#nf400Canvas #nf49BezierWires .nf778-curve-hit:focus{stroke:#7dd3fc!important;stroke-width:4!important;}
+#nf400Canvas #nf49BezierWires .nf778-cable-handle{pointer-events:all!important;cursor:pointer;}
+#nf400Canvas #nf49BezierWires .nf778-handle-dot{pointer-events:none!important;}
+
+#nf400Canvas #nf49BezierWires .nf778-curve-hit{filter:none!important;stroke-dasharray:none!important;animation:none!important;}
+
+#nf400Canvas #nf49BezierWires .nf49-cable-glow,#nf400Canvas #nf49BezierWires .nf49-cable-core,#nf400Canvas #nf49BezierWires #nf4WireBadges{pointer-events:none!important;}
