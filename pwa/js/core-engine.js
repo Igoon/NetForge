@@ -45,7 +45,7 @@ try{
     setTimeout(()=>{try{location.reload()}catch(_e){}},60);
   })();
 }catch(_e){}
-window.NETFORGE_RELEASE = Object.freeze({ version: "0.80.11", label: "v0.80.11", release: "Konfirmasi Kosongkan Lebih Jelas" });
+window.NETFORGE_RELEASE = Object.freeze({ version: "0.80.12", label: "v0.80.12", release: "Kabel Wi-Fi via MODE PORT" });
 
 window.NetForgeSyncTotalXP = function() {
   let cur = 0;
@@ -4187,13 +4187,13 @@ document.addEventListener('click',e=>{
 },false);
 
 function nf4044ConnectPorts(aId,pa,bId,pb,medium){
- if(!['ethernet','poe','fiber'].includes(medium))return {ok:false,reason:'Mode Port hanya mendukung Ethernet, PoE atau Fiber.'};
+ /* v0.80.12: MODE PORT mendukung Wi-Fi + port RADIO pada perangkat wifi (sebelumnya menolak, sehingga tombol RADIO baru tak bisa disambung). */if(!['ethernet','poe','fiber','wifi'].includes(medium))return {ok:false,reason:'Mode Port mendukung Ethernet, PoE, Fiber, atau Wi-Fi.'};
  if(mode!=='mixed')return {ok:false,reason:'Buka workspace jaringan terlebih dahulu.'};
  const a=node(Number(aId)),b=node(Number(bId));
  if(!a||!b||a.id===b.id)return {ok:false,reason:'Pilih port pada dua perangkat yang berbeda.'};
  if(state.edges.some(e=>!e.disabled&&((e.a===a.id&&e.b===b.id)||(e.a===b.id&&e.b===a.id))))return {ok:false,reason:'Kedua perangkat sudah terhubung. Putuskan link sebelumnya jika ingin mengganti port.'};
  if(state.edges.some(e=>e.disabled&&((e.a===a.id&&e.b===b.id)||(e.a===b.id&&e.b===a.id))))return {ok:false,reason:'Pasangan ini sudah punya kabel yang sedang rusak (LINK DOWN). Aktifkan kembali lewat panel kabel, atau hapus kabelnya lalu sambung ulang.'};
- if(!registry[a.type].ports.includes(pa)||!registry[b.type].ports.includes(pb))return {ok:false,reason:'Port tidak tersedia pada perangkat tersebut.'};
+ /* v0.80.12: port RADIO diizinkan bila perangkat ber-wifi; port fisik sesuai descriptor. */const _hasPort=(n,pn)=>pn==='RADIO'?!!(registry[n.type]&&registry[n.type].wifi):(((registry[n.type]&&registry[n.type].ports)||[]).includes(pn));if(!_hasPort(a,pa)||!_hasPort(b,pb))return {ok:false,reason:'Port tidak tersedia pada perangkat tersebut.'};
  if(used(a.id,pa)||used(b.id,pb))return {ok:false,reason:'Salah satu port telah dipakai oleh kabel lain.'};
  const c=nf4031Compatible(a,pa,b,pb,medium,nf4031Difficulty()==='hard');
  if(!c.ok)return {ok:false,reason:c.reason};
@@ -5166,7 +5166,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 const $=id=>document.getElementById(id),API=()=>window.NetForgeUniversalInventory;
 function boot(){const canvas=$('nf400Canvas'),coach=$('nf4034Coach'),actions=coach?.querySelector('.nf4034-actions');if(!canvas||!actions||$('nf4044Connect'))return;
  const btn=document.createElement('button');btn.id='nf4044Connect';btn.type='button';btn.textContent='🔗 Sambung port';btn.title='Klik port sumber dan port tujuan secara langsung';actions.append(btn);
- const bar=document.createElement('div');bar.id='nf4044Toolbar';bar.innerHTML='<strong>🔌 MODE PORT</strong><span class="nf4044-status" id="nf4044Status" role="status" aria-live="polite">Pilih port sumber, lalu port tujuan.</span><label>Kabel <select id="nf4044Media"><option value="auto">Otomatis</option><option value="ethernet">Ethernet RJ45</option><option value="poe">PoE RJ45</option><option value="fiber">Fiber/SFP</option></select></label><button type="button" id="nf4044Cancel">Selesai</button><button type="button" id="nf4044Batal">✕ Batal</button>';canvas.parentElement.insertBefore(bar,canvas);
+ const bar=document.createElement('div');bar.id='nf4044Toolbar';bar.innerHTML='<strong>🔌 MODE PORT</strong><span class="nf4044-status" id="nf4044Status" role="status" aria-live="polite">Pilih port sumber, lalu port tujuan.</span><label>Kabel <select id="nf4044Media"><option value="auto">Otomatis</option><option value="ethernet">Ethernet RJ45</option><option value="poe">PoE RJ45</option><option value="fiber">Fiber/SFP</option><option value="wifi">Wi-Fi</option></select></label><button type="button" id="nf4044Cancel">Selesai</button><button type="button" id="nf4044Batal">✕ Batal</button>';canvas.parentElement.insertBefore(bar,canvas);
  let active=false,first=null;const status=$('nf4044Status');window.NetForgePortConnect={isActive:()=>active,exit:()=>toggle(false)};/* v0.40.92: ekspos status mode port agar tombol Batal utama bisa tampil + membatalkan mode port. */
  // v0.77.3: bila alur Hubungkan/Putuskan unified sedang berjalan
  // (tool connect/disconnect), klik pada chip port adalah klik
@@ -5177,9 +5177,9 @@ function boot(){const canvas=$('nf400Canvas'),coach=$('nf4034Coach'),actions=coa
  const nodes=()=>API()?.getState?.().nodes||[];
  const catalog=()=>API()?.catalog||[];
  const getPort=(el)=>{const host=el.closest('[data-node]');if(!host)return null;const id=Number(host.dataset.node),port=el.textContent.trim();const node=nodes().find(n=>Number(n.id)===id);const spec=catalog().find(d=>d.id===node?.type);return node&&spec?.ports.includes(port)?{node,port,el}:null};
- const kind=p=>p.el.dataset.kind==='fiber'?'fiber':'copper';
+ const kind=p=>p.el.dataset.kind==='fiber'?'fiber':p.el.dataset.kind==='wifi'?'wifi':'copper';
  const used=p=>p.el.dataset.used==='true';
- function media(a,b){const chosen=$('nf4044Media').value;if(chosen!=='auto')return chosen;return kind(a)==='fiber'||kind(b)==='fiber'?'fiber':'ethernet'}
+ function media(a,b){const chosen=$('nf4044Media').value;if(chosen!=='auto')return chosen;if(kind(a)==='wifi'||kind(b)==='wifi')return 'wifi';return kind(a)==='fiber'||kind(b)==='fiber'?'fiber':'ethernet'}
  function compatibility(a,b){if(a.node.id===b.node.id)return {ok:false,reason:'Pilih perangkat berbeda.'};if(used(a)||used(b))return {ok:false,reason:'Port sedang digunakan.'};const m=media(a,b);if(m==='fiber'&&(kind(a)!=='fiber'||kind(b)!=='fiber'))return {ok:false,reason:'Fiber memerlukan SFP/Fiber di kedua ujung.'};if(m!=='fiber'&&(kind(a)==='fiber'||kind(b)==='fiber'))return {ok:false,reason:'RJ45 tidak dapat disambungkan langsung ke SFP/Fiber.'};if(m==='poe'&&a.el.dataset.kind!=='poe'&&b.el.dataset.kind!=='poe')return {ok:false,reason:'Kabel PoE memerlukan setidaknya satu port PoE.'};return {ok:true,reason:'Port cocok.'}}
  function clearHighlights(){canvas.querySelectorAll('.nf4044-from,.nf4044-good,.nf4044-bad').forEach(e=>e.classList.remove('nf4044-from','nf4044-good','nf4044-bad'))}
  function refresh(){clearHighlights();if(first){first.el.classList.add('nf4044-from');canvas.querySelectorAll('.nf4033-jack').forEach(e=>{if(e===first.el)return;const p=getPort(e);if(!p)return;e.classList.add(compatibility(first,p).ok?'nf4044-good':'nf4044-bad')})}}
