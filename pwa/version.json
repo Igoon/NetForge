@@ -1,11 +1,11 @@
 {
-  "version": "0.79.0",
+  "version": "0.79.1",
   "releaseDate": "2026-12-01",
-  "title": "Audit Round 11: Reduced Motion Across Themes & Touch Targets",
-  "notes": "Tiga stylesheet tema tidak menghormati prefers-reduced-motion, sehingga aliran kabel, kedip LED, dan pulse diagnostik tetap beranimasi meski pengguna meminta gerak dikurangi. Tombol port pada kartu perangkat juga hanya sekitar 14px sehingga sulit ditekan di layar sentuh.",
+  "title": "Critical: Asset Cache-Busting Was Frozen at 0.78.2",
+  "notes": "Semua tag CSS/JS di index.html memakai ?v=0.78.2 sejak rilis 0.78.2 sehingga browser terus memuat aset lama; perbaikan pada tujuh rilis berikutnya tidak pernah benar-benar sampai ke pengguna. Versi query kini disamakan (0.79.0) dan ditambah pengaman runtime yang menyelaraskan otomatis serta memuat ulang sekali bila mendeteksi aset usang.",
   "changes": [
-    "cable-telemetry-led.css, smart-fault-diagnostics.css and theme-blocky-arcade.css now respect prefers-reduced-motion",
-    "All three also stop their animations under the app's own motion-off toggle",
-    "Port buttons enlarge to a 24px minimum target on coarse pointers and narrow screens"
+    "All 28 asset tags in index.html updated from ?v=0.78.2 to the current release",
+    "New runtime guard syncs stale ?v= values to NETFORGE_RELEASE and reloads once per version",
+    "Guard is loop-safe via sessionStorage and ignores assets without a version query"
   ]
 }

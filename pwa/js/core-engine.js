@@ -1,6 +1,40 @@
 /* === script:nf-release-metadata === */
 /* Version source for public app UI; module and export schema versions remain independent. */
-window.NETFORGE_RELEASE = Object.freeze({ version: "0.79.0", label: "v0.79.0", release: "Audit Round 11: Reduced Motion & Touch Targets" });
+
+/* v0.79.1: guard cache-busting */
+/* Masalah nyata: seluruh tag <link>/<script> memakai ?v=<versi> dan sempat beku di
+   0.78.2 selama tujuh rilis, sehingga browser terus memakai CSS/JS lama walau kode
+   sudah diperbarui. Deteksi sekali per sesi: bila ada asset dengan ?v= berbeda dari
+   NETFORGE_RELEASE, ganti query-nya dan muat ulang satu kali. Tidak menyentuh DOM lain. */
+try{
+  (function nf791SyncAssetVersion(){
+    if(typeof document==='undefined')return;
+    const ver=window.NETFORGE_RELEASE&&window.NETFORGE_RELEASE.version;
+    if(!ver)return;
+    const KEY='netforge.assetVersionGuard.v1';
+    const nodes=[...document.querySelectorAll('link[href*="?v="],script[src*="?v="]')];
+    if(!nodes.length)return;
+    let stale=0;
+    for(const el of nodes){
+      const attr=el.tagName==='LINK'?'href':'src';
+      const url=el.getAttribute(attr)||'';
+      const m=url.match(/^(.*[?&]v=)([0-9]+\.[0-9]+\.[0-9]+)(.*)$/);
+      if(!m)continue;
+      if(m[2]===ver)continue;
+      stale++;
+      el.setAttribute(attr, m[1]+ver+m[3]);
+    }
+    if(!stale)return;
+    let reloaded=false;
+    try{reloaded=sessionStorage.getItem(KEY)===ver}catch(_e){}
+    if(reloaded)return;
+    try{sessionStorage.setItem(KEY,ver)}catch(_e){}
+    /* Muat ulang sekali agar aset benar-benar diambil dari jaringan. Guard di
+       sessionStorage mencegah loop bila server masih menyajikan HTML lama. */
+    setTimeout(()=>{try{location.reload()}catch(_e){}},60);
+  })();
+}catch(_e){}
+window.NETFORGE_RELEASE = Object.freeze({ version: "0.79.1", label: "v0.79.1", release: "Asset Cache-Busting Fix" });
 
 window.NetForgeSyncTotalXP = function() {
   let cur = 0;
