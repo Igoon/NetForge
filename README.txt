@@ -1,4 +1,4 @@
-NET FORGE v0.80.19 - Label Kabel Grafik Bernomor
+NET FORGE v0.80.20 - PING Wajib Ulang, Anti-Tumpuk, Bypass Ditutup
 Created by I GO ON (Igoon)
 
 The intro now appears by default on startup even if earlier versions had saved the skip preference. The skip checkbox will continue to work for future launches after the player explicitly opts in. The replay button still forces playback.

@@ -1,11 +1,13 @@
 {
-  "version": "0.80.19",
+  "version": "0.80.20",
   "releaseDate": "2026-12-01",
-  "title": "Label Kabel Grafik Bernomor",
-  "notes": "Melengkapi konsistensi penomoran: label/title grafik kabel (yang muncul saat hover/telemetri) kini memakai nama bernomor 'Router 1 LAN1 ↔ Desktop PC 1 ETH0', dan toast sambung kabel juga memakai label bernomor.",
+  "title": "PING Wajib Ulang, Anti-Tumpuk, Bypass Ditutup",
+  "notes": "Menindaklanjuti review: (1) pembatalan PING Tahap 5 sebelumnya TIDAK berfungsi karena listener berada di luar scope init() tempat pingSuccess dideklarasikan (no-op). Kini listener dipasang DI DALAM init sehingga setiap perubahan link/graf membatalkan PING dan Tahap 5 wajib PING ulang. (2) Perangkat baru memakai pencarian slot bebas (card-aware) sehingga tidak lagi menumpuk; template y<=66 agar tidak di tepi bawah. (3) 'Aktifkan Link' di konfigurasi perangkat MENOLAK memperbaiki kabel Chaos (harus lewat panel/dialog Kabel Chaos). Klaim toast 'Kabel tersambung' pada v0.80.19 DITARIK: toast itu tidak tampil; konfirmasi kabel tampil di banner Mode Port dan gelembung IGA.",
   "changes": [
-    "Title/aria-label grafik kabel (nf4045) memakai nf78UnifiedLabel bernomor",
-    "Toast 'Kabel tersambung' memakai label bernomor",
-    "Menuntaskan sisa label template 'Router-01/PC-01' pada grafik kabel baru"
+    "PING Guided dibatalkan saat link/graf berubah (listener di dalam init) -> Tahap 5 wajib PING ulang",
+    "Tambah perangkat memakai slot bebas agar tidak menumpuk; template tidak di tepi bawah",
+    "Konfigurasi perangkat menolak repair kabel Chaos (alur harus via panel/dialog Chaos)",
+    "Catatan jujur: toast 'Kabel tersambung' pada v0.80.19 tidak tampil (klaim ditarik)",
+    "Suite regresi qa-v0.80.0 kini 31 pemeriksaan"
   ]
 }
