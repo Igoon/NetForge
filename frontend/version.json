@@ -1,14 +1,11 @@
 {
-  "version": "0.78.0",
+  "version": "0.78.1",
   "releaseDate": "2026-12-01",
-  "title": "Audit Fix: XP Single-Source, Version Truth & Idle Guards",
-  "notes": "Perbaikan hasil audit: XP kini satu sumber (netforge.local.xp.v1) sehingga lencana/insiden tidak lagi menampilkan '+XP' palsu dan bonus.xp tidak lagi menggelembung; versi modul dibaca dari NETFORGE_RELEASE sehingga label usang 0.73.0/0.60.1 tidak lagi memicu banner update berulang; frontend/ dan pwa/ disinkronkan ulang; interval DOM/telemetri berhenti saat tab tersembunyi.",
+  "title": "Audit Round 2: DHCP Pool/Subnet & Device Numbering",
+  "notes": "DHCP klasik kini menghormati poolStart/poolEnd dan subnet router (sebelumnya selalu 192.168.10.x mulai .101, sehingga klien dapat IP di luar pool/subnet). Penomoran perangkat kini satu sumber: nomor urut per tipe di render, dialog config, dropdown ping, dan kanvas unified.",
   "changes": [
-    "XP single-source: achievement & office incident rewards now update the canonical counter and the shop wallet together",
-    "Removed write-only netforge.bonus.xp.v1 accumulation; key now mirrors canonical XP",
-    "Module API versions read from NETFORGE_RELEASE instead of hardcoded 0.60.1/0.73.0",
-    "Updater never falls back to a stale hardcoded version",
-    "frontend/ and pwa/ copies resynced (were stuck at 0.77.1)",
-    "DOM/telemetry intervals skip work while the tab is hidden"
+    "DHCP allocator respects the configured pool range and the router subnet",
+    "Device labels unified: per-type sequence in render, config dialog, ping dropdown and unified canvas",
+    "DHCP fallback: when the pool is exhausted or invalid, allocate inside the router subnet instead of a hardcoded 192.168.10.x"
   ]
 }
