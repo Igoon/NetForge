@@ -1,14 +1,10 @@
 {
-  "version": "0.80.12",
+  "version": "0.80.13",
   "releaseDate": "2026-12-01",
-  "title": "Kabel Wi-Fi via MODE PORT",
-  "notes": "Menindaklanjuti audit: MODE PORT tidak punya opsi Wi-Fi dan menolak port RADIO, sehingga perangkat ber-wifi (Access Point, Tablet, Smartphone) yang kini menampilkan RADIO tetap tak bisa dikabeli lewat mode tersebut. Kini MODE PORT menerima medium Wi-Fi, mengizinkan port RADIO pada perangkat wifi, dan otomatis menyimpulkan Wi-Fi bila salah satu port RADIO dipilih; combobox MODE PORT juga mendapat opsi Wi-Fi.",
+  "title": "Pesan Sukses Wi-Fi Diperjelas",
+  "notes": "Perbaikan kecil lanjutan: pesan kompatibilitas Wi-Fi kini membedakan sukses ('Kedua perangkat punya adaptor Wi-Fi.') dan gagal ('...membutuhkan adaptor Wi-Fi.'), sehingga toast sukses kabel Wi-Fi tidak lagi membingungkan.",
   "changes": [
-    "nf4044ConnectPorts menerima medium 'wifi' dan port RADIO untuk perangkat wifi",
-    "media() otomatis menyimpulkan 'wifi' bila port RADIO dipilih (Otomatis)",
-    "Combobox media MODE PORT mendapat opsi Wi-Fi",
-    "Tombol RADIO (Router/AP/Tablet/Smartphone/Laptop/TV/Kamera/IoT) kini dapat disambungkan via MODE PORT",
-    "qa-v0.77.4 diperbarui: Wi-Fi diterima oleh API port",
-    "Suite regresi qa-v0.80.0 kini 26 pemeriksaan"
+    "nf4031Compatible: alasan Wi-Fi berbeda untuk sukses vs gagal",
+    "Toast sukses kabel Wi-Fi menyampaikan pesan positif"
   ]
 }
