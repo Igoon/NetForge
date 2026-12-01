@@ -1,11 +1,11 @@
 # NET FORGE
 
 <p align="center">
-  <img src="./icons/netforge-qa-badge.svg" alt="NET FORGE v0.79.1 — Asset Cache-Busting Fix" width="760">
+  <img src="./icons/netforge-qa-badge.svg" alt="NET FORGE v0.79.2 — Audit Final: Injected Dialog Coverage" width="760">
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/NET_FORGE-v0.79.1-0ea5e9?style=for-the-badge" alt="Version">
+  <img src="https://img.shields.io/badge/NET_FORGE-v0.79.2-0ea5e9?style=for-the-badge" alt="Version">
   <img src="https://img.shields.io/badge/QA_Status-Verified_Playable-10b981?style=for-the-badge" alt="QA Status">
   <img src="https://img.shields.io/badge/Score-9.6%2F10-fbbf24?style=for-the-badge" alt="Score">
   <img src="https://img.shields.io/badge/Tested_by-Gemini-38bdf8?style=for-the-badge" alt="Tested by Gemini">
@@ -14,7 +14,7 @@
 NET FORGE adalah game simulasi dan pembelajaran jaringan komputer: bangun topologi, hubungkan perangkat, konfigurasi IP/DHCP/routing, lalu selesaikan misi.
 
 - Live PWA: https://igoon.github.io/NetForge/
-- Rilis saat ini: v0.79.1
+- Rilis saat ini: v0.79.2
 - Backend: Google Login, progres, leaderboard, dan validasi misi terpadu
 
 ## Lisensi

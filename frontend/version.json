@@ -1,11 +1,12 @@
 {
-  "version": "0.79.1",
+  "version": "0.79.2",
   "releaseDate": "2026-12-01",
-  "title": "Critical: Asset Cache-Busting Was Frozen at 0.78.2",
-  "notes": "Semua tag CSS/JS di index.html memakai ?v=0.78.2 sejak rilis 0.78.2 sehingga browser terus memuat aset lama; perbaikan pada tujuh rilis berikutnya tidak pernah benar-benar sampai ke pengguna. Versi query kini disamakan (0.79.0) dan ditambah pengaman runtime yang menyelaraskan otomatis serta memuat ulang sekali bila mendeteksi aset usang.",
+  "title": "Audit Final: Coverage Sweep for Injected Dialogs",
+  "notes": "Menutup sisa celah aksesibilitas: semua dialog yang di-inject JavaScript (panduan, pilih port, laporan, misi, update) kini merespons Escape lewat handler generik yang memakai tombol tutup milik dialog itu sendiri, termasuk dialog yang muncul belakangan lewat MutationObserver.",
   "changes": [
-    "All 28 asset tags in index.html updated from ?v=0.78.2 to the current release",
-    "New runtime guard syncs stale ?v= values to NETFORGE_RELEASE and reloads once per version",
-    "Guard is loop-safe via sessionStorage and ignores assets without a version query"
+    "Generic Escape handler for any injected element with role=dialog and aria-modal=true",
+    "Uses the dialog's own close button so its cleanup and focus restore still run",
+    "MutationObserver wires dialogs that appear after load",
+    "Final audit sweep: all 22 functional fixes verified present in root, frontend/ and pwa/"
   ]
 }

@@ -34,7 +34,7 @@ try{
     setTimeout(()=>{try{location.reload()}catch(_e){}},60);
   })();
 }catch(_e){}
-window.NETFORGE_RELEASE = Object.freeze({ version: "0.79.1", label: "v0.79.1", release: "Asset Cache-Busting Fix" });
+window.NETFORGE_RELEASE = Object.freeze({ version: "0.79.2", label: "v0.79.2", release: "Audit Final: Injected Dialog Coverage" });
 
 window.NetForgeSyncTotalXP = function() {
   let cur = 0;
@@ -768,6 +768,52 @@ function reset(){startCampaignMission(mission||1);try{xp=Math.max(0,Number(local
     }
   }
   wire();
+  /* v0.79.2: modal lain yang di-inject JS (panduan, port, laporan, misi, update) sudah
+     punya role=dialog/aria-modal tetapi belum semuanya merespons Escape. Pemantau ini
+     memasang handler Escape generik yang memakai tombol tutup milik modal itu sendiri
+     (agar cleanup/fokus tetap dijalankan modalnya), lalu fallback hide/remove. */
+  function closeDialog(el){
+    try{
+      const btn=el.querySelector('.nf28-close,[data-close],button[id$="Close"],button[id$="Cancel"],button[id$="cancel"],button[aria-label^="Tutup"],button[aria-label^="Batal"]');
+      if(btn instanceof HTMLElement){btn.click();return true}
+    }catch(_e){}
+    try{if(el.hasAttribute('hidden')===false&&el.dataset.nf789Stash!=='1'){el.dataset.nf789Stash='1';el.setAttribute('hidden','');return true}}catch(_e){}
+    try{el.remove();return true}catch(_e){}
+    return false;
+  }
+  function wireGeneric(root){
+    try{
+      const list=(root||document).querySelectorAll?[...(root||document).querySelectorAll('[role="dialog"][aria-modal="true"]')]:[];
+      for(const el of list){
+        if(!el||el.dataset.nf789Wired==='1')continue;
+        if(seen.has(el.id))continue;
+        el.dataset.nf789Wired='1';
+        el.addEventListener('keydown',e=>{
+          if(e.key!=='Escape'||e.defaultPrevented)return;
+          e.preventDefault();
+          e.stopPropagation();
+          closeDialog(el);
+        });
+      }
+    }catch(_e){}
+  }
+  wireGeneric();
+  try{
+    if(typeof MutationObserver==='function'){
+      const mo=new MutationObserver(muts=>{
+        for(const m of muts){
+          for(const node of m.addedNodes||[]){
+            if(node instanceof HTMLElement&&node.getAttribute&&node.getAttribute('role')==='dialog'){
+              wireGeneric(node);
+            }else if(node instanceof HTMLElement){
+              wireGeneric(node);
+            }
+          }
+        }
+      });
+      mo.observe(document.body||document.documentElement,{childList:true,subtree:true});
+    }
+  }catch(_e){}
   document.addEventListener('keydown',e=>{
     if(e.key!=='Escape'||e.defaultPrevented)return;
     for(const item of spec){
