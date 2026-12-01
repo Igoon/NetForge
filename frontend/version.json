@@ -1,13 +1,12 @@
 {
-  "version": "0.80.8",
+  "version": "0.80.9",
   "releaseDate": "2026-12-01",
-  "title": "Port Wi-Fi, Budget Lab, & Fit Terukur",
-  "notes": "Menindaklanjuti audit browser: (1) perangkat ber-Wi-Fi (Smartphone, Tablet, Access Point, Router, dll) kini SELALU menampilkan port RADIO sehingga dapat dikabeli, dan tidak hilang setelah kabel diputus; (2) Budget Lab kembali $1.500 setelah 'Ulang latihan' karena Lab aktif memakai anggaran dasar (bukan label EASY $1.000); (3) Fit kini mengoreksi pan berdasarkan posisi hasil terukur sehingga topologi tetap terpusat dan utuh bahkan saat zoom > 100%.",
+  "title": "Feed Chaos Langsung & Lengkap",
+  "notes": "Menindaklanjuti audit feed Chaos: entri 'Chaos selesai' sebelumnya hanya muncul setelah reload (karena prepend hanya ke #log yang belum dibuat saat panel tertutup) dan satu entri hilang (jalur repair via toggle inspector tidak mencatat log). Kini setiap jalur repair mencatat entri dan feed langsung menampilkan (dengan fallback ke panel feed bila #log belum ada).",
   "changes": [
-    "updatePorts menambahkan port RADIO untuk setiap perangkat wifi:true (Smartphone/Tablet/AP/Router/TV/Kamera/IoT/Laptop)",
-    "portKind mengenali RADIO sebagai wifi (styling & tooltip Benar)",
-    "nf4072BudgetStart mengembalikan $1.500 bila Lab aktif (Guided/Challenge/Free), memperbaiki reset 'Ulang latihan'",
-    "center()/Fit: koreksi pan terukur 2 langkah, mengatasi perangkat keluar pandang saat zoom>1",
-    "Suite regresi tests/qa-v0.80.0.cjs kini 22 pemeriksaan"
+    "nf778LogChaosRepair prepend ke #log atau fallback #nf400Panel sehingga entri tampil langsung tanpa reload",
+    "Jalur repair lewat toggle inspector (Aktifkan Link) kini mencatat entri 'Chaos selesai' (sebelumnya hilang)",
+    "Menyamakan ketiga jalur repair: panel $25, dialog $25, dan inspector",
+    "Suite regresi qa-v0.80.0 kini 23 pemeriksaan"
   ]
 }
