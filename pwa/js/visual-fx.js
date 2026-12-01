@@ -271,11 +271,11 @@
     }, 160);
   }, true);
 
-  setInterval(syncHardwareMicroFx, 1600);
-  setInterval(emitAmbientTraffic, 2000);
+  setInterval(() => { if (document.hidden) return; syncHardwareMicroFx(); }, 1600);
+  setInterval(() => { if (document.hidden) return; emitAmbientTraffic(); }, 2000);
 
   window.NetForgeVisualFX = {
-    version: '0.60.1',
+    version: (window.NETFORGE_RELEASE?.version || '0'),
     syncHardwareMicroFx,
     syncBezierCables,
     emitAmbientTraffic,

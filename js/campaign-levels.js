@@ -542,7 +542,7 @@
   }
 
   window.NetForgeCampaign = {
-    version: '0.77.3',
+    version: (window.NETFORGE_RELEASE?.version || '0'),
     open: openCampaignModal,
     startLevel,
     stopLevel,

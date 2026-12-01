@@ -519,7 +519,7 @@
   }
 
   window.NetForgeDailyChallenge = {
-    version: '0.73.0',
+    version: (window.NETFORGE_RELEASE?.version || '0'),
     open: openDailyModal,
     stop: stopDaily
   };

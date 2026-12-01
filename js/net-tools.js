@@ -837,7 +837,7 @@ Ketik "help", "ipconfig", "devices", "ping &lt;ip&gt;", atau "tracert &lt;ip&gt;
   }
 
   window.NetForgeNetTools = {
-    version: '0.73.0',
+    version: (window.NETFORGE_RELEASE?.version || '0'),
     open: openNetTools,
     calcSubnet
   };

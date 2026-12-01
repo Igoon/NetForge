@@ -259,7 +259,7 @@
   });
 
   window.NetForgeLofi = {
-    version: '0.73.0',
+    version: (window.NETFORGE_RELEASE?.version || '0'),
     toggle,
     setMuted,
     isMuted: () => muted,

@@ -444,6 +444,8 @@
     hudObs.observe(container, { childList: true, subtree: true });
     syncNodeMicroHud();
     setInterval(() => {
+      // v0.78.0: skip DOM churn while the tab is hidden (CPU/battery).
+      if (document.hidden) return;
       if (document.body.classList.contains('nf65-theme-blocky')) { syncBlockyAvatar(true); syncBlockyFooterLabels(true); } syncNodeMicroHud(); if (xrayActive) refreshXrayOverlay(); ensureLabMenu(); }, 1200);
     return true;
   }
@@ -663,7 +665,7 @@
   }
 
   window.NetForgeTacticalHUD = {
-    version: '0.73.0',
+    version: (window.NETFORGE_RELEASE?.version || '0'),
     setSlimDock: applyDockState,
     toggleDock: () => applyDockState(!document.body.classList.contains('nf65-dock-slim')),
     setTheme: applyTheme,

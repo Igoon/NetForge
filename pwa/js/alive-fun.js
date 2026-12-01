@@ -534,7 +534,7 @@
 
   // Expose tiny debug/trigger API for QA & future extensions
   window.NetForgeAlive = {
-    version: '0.60.1',
+    version: (window.NETFORGE_RELEASE?.version || '0'),
     spawnCatChaos,
     launchPacketBurst,
     showVictoryCard,
@@ -635,7 +635,7 @@
       const slot = document.createElement('div');
       slot.id = 'nf50MenuBadgeSlot';
       slot.className = 'nf50-menu-badge-slot';
-      slot.innerHTML = '<img src="./icons/badge-qa-v0.77.9.svg" alt="NET FORGE v0.77.9 QA Candidate; historical QA score v0.77.1: 9.6/10 (reported)">';
+      slot.innerHTML = '<img src="./icons/badge-qa-v0.78.0.svg" alt="NET FORGE v0.78.0 - internally audited; browser acceptance pending">';
       secRow.appendChild(slot);
     }
 
@@ -651,7 +651,7 @@
       const wrap = document.createElement('div');
       wrap.id = bid;
       wrap.className = 'nf50-intro-badge';
-      wrap.innerHTML = '<img src="./icons/badge-qa-v0.77.9.svg" alt="NET FORGE v0.77.9 QA Candidate; historical QA score v0.77.1: 9.6/10 (reported)">';
+      wrap.innerHTML = '<img src="./icons/badge-qa-v0.78.0.svg" alt="NET FORGE v0.78.0 - internally audited; browser acceptance pending">';
       host.appendChild(wrap);
     });
 
@@ -689,7 +689,7 @@
     }
   }
 
-  window.NetForgeRelease = { version: '0.60.1', ExtraSFX };
+  window.NetForgeRelease = { version: (window.NETFORGE_RELEASE?.version || '0'), ExtraSFX };
 
   let tries = 0;
   (function boot() {

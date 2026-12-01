@@ -1,13 +1,14 @@
 {
-  "version": "0.77.9",
+  "version": "0.78.0",
   "releaseDate": "2026-12-01",
-  "title": "Event Persistence & Interaction Fix",
-  "notes": "QA candidate; browser acceptance pending. Historical score 9.6/10 applies to v0.77.1 only. Device numbering not resolved.",
+  "title": "Audit Fix: XP Single-Source, Version Truth & Idle Guards",
+  "notes": "Perbaikan hasil audit: XP kini satu sumber (netforge.local.xp.v1) sehingga lencana/insiden tidak lagi menampilkan '+XP' palsu dan bonus.xp tidak lagi menggelembung; versi modul dibaca dari NETFORGE_RELEASE sehingga label usang 0.73.0/0.60.1 tidak lagi memicu banner update berulang; frontend/ dan pwa/ disinkronkan ulang; interval DOM/telemetri berhenti saat tab tersembunyi.",
   "changes": [
-    "Dedicated persisted Chaos repair journal",
-    "Remove destructive repeated canvas cable clicks",
-    "Restore Si Oyen narration when no cable incident dominates",
-    "Auto-fit clipped newly added devices",
-    "Suppress misleading generic cat artwork in unified Chaos panel"
+    "XP single-source: achievement & office incident rewards now update the canonical counter and the shop wallet together",
+    "Removed write-only netforge.bonus.xp.v1 accumulation; key now mirrors canonical XP",
+    "Module API versions read from NETFORGE_RELEASE instead of hardcoded 0.60.1/0.73.0",
+    "Updater never falls back to a stale hardcoded version",
+    "frontend/ and pwa/ copies resynced (were stuck at 0.77.1)",
+    "DOM/telemetry intervals skip work while the tab is hidden"
   ]
 }

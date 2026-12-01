@@ -2016,7 +2016,7 @@
   }, true);
 
   window.NetForgeExamDesigner = {
-    version: '0.73.0',
+    version: (window.NETFORGE_RELEASE?.version || '0'),
     openDesigner,
     startExamSession,
     stopExam,

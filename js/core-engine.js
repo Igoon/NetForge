@@ -1,6 +1,6 @@
 /* === script:nf-release-metadata === */
 /* Version source for public app UI; module and export schema versions remain independent. */
-window.NETFORGE_RELEASE = Object.freeze({ version: "0.77.9", label: "v0.77.9", release: "Layout & Polish v0.77.9" });
+window.NETFORGE_RELEASE = Object.freeze({ version: "0.78.0", label: "v0.78.0", release: "Audit Fix: XP, Version Truth & Idle Guards" });
 
 window.NetForgeSyncTotalXP = function() {
   let cur = 0;
@@ -15,11 +15,13 @@ window.NetForgeAddXP = function(pts) {
   const n = Math.max(0, Number(pts) || 0);
   let nxt = 0;
   try {
-    const bx = Math.max(0, (Number(localStorage.getItem('netforge.bonus.xp.v1')) || 0) + n);
-    localStorage.setItem('netforge.bonus.xp.v1', String(bx));
+    // v0.78.0: netforge.bonus.xp.v1 was write-only (never read anywhere), so it
+    // silently accumulated forever. Keep the key for backwards compatibility but
+    // derive it from the canonical counter instead of double-counting.
     const cur = Math.max(0, Number(localStorage.getItem('netforge.local.xp.v1')) || 0);
     nxt = Math.min(999999, cur + n);
     localStorage.setItem('netforge.local.xp.v1', String(nxt));
+    localStorage.setItem('netforge.bonus.xp.v1', String(nxt));
   } catch {}
   window.NetForgeSyncTotalXP(nxt);
   try { window.dispatchEvent(new CustomEvent('netforge:xp-changed', { detail: { xp: nxt } })); } catch {}
@@ -3986,7 +3988,7 @@ function nf779RenderRepairJournal(){
  const stamp=JSON.stringify(entries);if(host.dataset.stamp===stamp)return;host.dataset.stamp=stamp;host.replaceChildren();host.hidden=!entries.length;
  const heading=document.createElement('strong');heading.textContent='Riwayat perbaikan Chaos';host.append(heading);for(const entry of entries){const row=document.createElement('div');row.textContent=entry.text;host.append(row);}
 }
-if(typeof window!=='undefined'){setInterval(nf779RenderRepairJournal,1000);window.addEventListener('netforge:link-changed',nf779RenderRepairJournal);}
+if(typeof window!=='undefined'){setInterval(()=>{if(!document.hidden)nf779RenderRepairJournal()},1000);window.addEventListener('netforge:link-changed',nf779RenderRepairJournal);}
 function nf4046ManageLink(index,action){
  if(mode!=='mixed')return {ok:false,reason:'Buka workspace jaringan terlebih dahulu.'};
  const e=state.edges[Number(index)];if(!e)return {ok:false,reason:'Kabel tidak ditemukan; pilih ulang kabel.'};

@@ -48,9 +48,14 @@
   }
 
   function addReward(xpGain, starsGain) {
+    // v0.78.0: single source of truth. window.NetForgeAddXP owns the canonical
+    // netforge.local.xp.v1 counter and fires netforge:xp-changed; the shop wallet
+    // mirrors it so spending never desyncs from the header.
     if (xpGain > 0) window.NetForgeAddXP?.(xpGain);
-    store.xp = (store.xp || 0) + (xpGain || 0);
     if (starsGain) store.stars = (store.stars || 0) + starsGain;
+    try {
+      store.xp = Math.max(0, Number(localStorage.getItem('netforge.local.xp.v1')) || 0);
+    } catch (_) { store.xp = (store.xp || 0) + (xpGain || 0); }
     saveStore();
     applyCosmetics();
   }
@@ -338,7 +343,7 @@
   }
 
   window.NetForgeExpansion = {
-    version: '0.60.1',
+    version: (window.NETFORGE_RELEASE?.version || '0'),
     startEmergencyMode,
     stopEmergency,
     spawnOfficeIncident,
@@ -406,14 +411,9 @@
     if (!ach) return false;
     unlocked.push(id);
     saveAch();
-    // Grant XP into shop store if available
-    try {
-      const st = EXP()?.getStore?.();
-      if (st) {
-        st.xp = (st.xp || 0) + ach.xp;
-        localStorage.setItem('netforge.shop.v044', JSON.stringify(st));
-      }
-    } catch (_) {}
+    // v0.78.0: route through addReward so canonical XP (netforge.local.xp.v1) and the
+    // shop wallet move together; the toast claiming "+XP" must be truthful.
+    try { addReward(ach.xp, 0); } catch (_) {}
     showBadgeToast(ach);
     ALIVE()?.SFX?.catPurrHappy?.();
     return true;
@@ -559,7 +559,7 @@
   }
 
   window.NetForgeMaster = {
-    version: '0.60.1',
+    version: (window.NETFORGE_RELEASE?.version || '0'),
     openBadgesModal,
     toggleAutoChaos,
     getUnlocked: () => [...unlocked],
@@ -572,6 +572,6 @@
     setTimeout(boot, 400);
   })();
   window.addEventListener('netforge:unified-graph-changed',updateHealthPill);
-  setInterval(updateHealthPill, 2000);
+  setInterval(() => { if (!document.hidden) updateHealthPill(); }, 2000);
 })();
 ;

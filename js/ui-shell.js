@@ -426,7 +426,11 @@
   if (window.__NF5800_UPDATER) return;
   window.__NF5800_UPDATER = true;
 
-  const CURRENT = (window.NETFORGE_RELEASE && window.NETFORGE_RELEASE.version) || '0.77.3';
+  // v0.78.0: never fall back to a hardcoded version. A stale fallback (was '0.77.3')
+  // made the updater believe the app was older than remote and show an endless
+  // "update available" banner. If the release metadata is missing we simply do not
+  // run the remote comparison at all.
+  const CURRENT = (window.NETFORGE_RELEASE && window.NETFORGE_RELEASE.version) || '';
   let lastCheckAt = 0;
 
   function cmpVer(a, b) {
@@ -473,6 +477,7 @@
   }
 
   async function checkSilent(manual) {
+    if (!CURRENT) return;
     if (location.protocol !== 'http:' && location.protocol !== 'https:') {
       if (manual) {
         const st = document.getElementById('nf58SettingsUpdateText');
