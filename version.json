@@ -1,12 +1,18 @@
 {
-  "version": "0.79.2",
+  "version": "0.80.0",
   "releaseDate": "2026-12-01",
-  "title": "Audit Final: Coverage Sweep for Injected Dialogs",
-  "notes": "Menutup sisa celah aksesibilitas: semua dialog yang di-inject JavaScript (panduan, pilih port, laporan, misi, update) kini merespons Escape lewat handler generik yang memakai tombol tutup milik dialog itu sendiri, termasuk dialog yang muncul belakangan lewat MutationObserver.",
+  "title": "Stabilisasi Kanvas: Fit, Template, Validasi Lab",
+  "notes": "Memperbaiki keluhan langsung dari pemakaian nyata: tombol Fit kini benar-benar menjepit seluruh topologi ke dalam kanvas, template Lab benar-benar membangun perangkat dan kabel (bukan hanya toast), validasi Lab tidak lagi memberi nilai palsu saat Switch belum ada, klik area kosong membatalkan pilihan, dan perangkat baru tidak lagi terpotong di tepi bawah. Jalur perbaikan gratis lewat toggle chaos juga ditutup.",
   "changes": [
-    "Generic Escape handler for any injected element with role=dialog and aria-modal=true",
-    "Uses the dialog's own close button so its cleanup and focus restore still run",
-    "MutationObserver wires dialogs that appear after load",
-    "Final audit sweep: all 22 functional fixes verified present in root, frontend/ and pwa/"
+    "Fit (dan toolbar zoom) kini memaksa reflow, mengukur ulang, dan menjepit zoom ke rentang 0.5-1.6 sehingga seluruh kartu jaringan muat di layar",
+    "Perangkat baru ditempatkan maksimum di y=72 supaya tidak terpotong tepi bawah kanvas",
+    "Template Lab (direct/star/server/broken) kini mengimpor node dan kabel ke kanvas terpadu, bukan hanya state klasik",
+    "Validasi Lab tidak lagi meloloskan Switch yang belum terpasang sebagai \"uplink aktif\" (menutup skor palsu 50/100)",
+    "Pesan \"Sumber terkunci\" memakai nomor per tipe (Router 1) alih-alih id global (#9)",
+    "Klik area kosong kanvas menutup panel Aksi dan membersihkan pilihan perangkat",
+    "Toggle chaos pada inspector perangkat sekarang menagih biaya perbaikan $25 seperti panel utama (menutup bypass gratis)",
+    "Hubungkan menjelaskan bila belum ada perangkat terpilih, media jatuh ke ethernet, dan kegagalan membuat kabel ditampilkan ke pemain",
+    "Editor VLAN tersedia untuk Switch dan PC (bukan hanya Router) sehingga Misi 06 dapat diselesaikan",
+    "Suite regresi baru tests/qa-v0.80.0.cjs (13 pemeriksaan, termasuk uji perilaku connect() end-to-end)"
   ]
 }
