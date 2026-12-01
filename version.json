@@ -1,13 +1,13 @@
 {
-  "version": "0.80.3",
+  "version": "0.80.4",
   "releaseDate": "2026-12-01",
-  "title": "Inspeksi Kabel Berfungsi di Mode Bezier",
-  "notes": "Rilis ini memperbaiki bug utama yang dilaporkan pengguna: klik pada kabel tidak membuka dialog inspeksi. Penyebabnya, handler fallback klik-kabel dimatikan setiap kali mode kurva bezier aktif (kondisi default), dan garis hit SVG tertutup lapisan node/overlay. Kini fallback aktif juga di mode bezier dan mengukur jarak klik ke kurva bezier sebenarnya (bukan garis lurus), sehingga dialog Pemeriksaan Kabel terbuka saat kabel diklik.",
+  "title": "Perbaikan: Escape Menutup Semua Modal Aktif",
+  "notes": "Menindaklanjuti uji browser: tombol Escape tidak menutup dialog Evaluasi Misi (#nf41VictoryModal) karena handler lama hanya menempel pada elemen dan butuh fokus di dalamnya, sementara modal statis ini tidak ter-wire dan fokus tetap di <body>. Kini ada handler Escape di level document yang menutup dialog aria-modal=true yang benar-benar tampil dan paling atas, memakai tombol tutup milik dialog agar cleanup tetap berjalan.",
   "changes": [
-    "Handler fallback klik-kabel tidak lagi dimatikan saat mode bezier aktif (dulu return bila body.nf49-bezier-on)",
-    "Fallback mengukur jarak klik ke geometri kurva bezier asli (#nf49BezierWires path.nf778-curve-hit) via getPointAtLength, lalu membuka inspeksi edge terdekat",
-    "Tetap memakai geometri hit-line garis lurus sebagai cadangan bila kurva belum tersedia",
-    "Verifikasi: klik tengah kabel membuka dialog Pemeriksaan Kabel (Uji Link Fisik / Putuskan / Hapus)",
-    "Suite regresi tests/qa-v0.80.0.cjs diperluas: memastikan fallback aktif di mode bezier dan mengukur kurva"
+    "Handler Escape document-level (capture) menutup modal aktif apa pun, termasuk #nf41VictoryModal (Evaluasi Misi) yang statis dan tidak ter-wire per-elemen",
+    "Memilih hanya dialog yang benar-benar tampil (bukan 0x0) dan paling atas berdasarkan z-index, lalu memicu tombol tutupnya",
+    "Kompatibel dengan handler per-elemen lama (tidak dobel karena preventDefault)",
+    "Verifikasi browser: membuka Evaluasi Misi lalu Escape menutupnya",
+    "Suite regresi tests/qa-v0.80.0.cjs diperluas menjadi 19 pemeriksaan"
   ]
 }

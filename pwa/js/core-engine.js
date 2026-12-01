@@ -45,7 +45,7 @@ try{
     setTimeout(()=>{try{location.reload()}catch(_e){}},60);
   })();
 }catch(_e){}
-window.NETFORGE_RELEASE = Object.freeze({ version: "0.80.3", label: "v0.80.3", release: "Inspeksi Kabel Berfungsi di Mode Bezier" });
+window.NETFORGE_RELEASE = Object.freeze({ version: "0.80.4", label: "v0.80.4", release: "Perbaikan: Escape Menutup Semua Modal Aktif" });
 
 window.NetForgeSyncTotalXP = function() {
   let cur = 0;
@@ -6036,3 +6036,44 @@ setTimeout(collect,800);setTimeout(collect,2500);
 if(window.MutationObserver){var mo=new MutationObserver(function(){collect()});try{mo.observe(document.body,{childList:true,subtree:false})}catch(e){}setTimeout(function(){try{mo.disconnect()}catch(e){}},15000);}
 })();
 ;
+
+/* === script:nf804-esc-close === */
+/* v0.80.4: Escape menutup modal aktif apa pun, termasuk modal STATIS seperti
+   #nf41VictoryModal yang tidak ter-wire per-elemen (handler lama hanya menempel
+   pada elemen dan butuh fokus di dalamnya; saat fokus di <body> Escape tak jalan).
+   Handler ini di level document (capture) sehingga selalu menerima Escape, memilih
+   dialog aria-modal=true yang benar-benar tampil (bukan 0x0), paling atas (z-index),
+   lalu menutupnya via tombol tutup miliknya agar cleanup tetap berjalan. */
+(function nf804EscClose(){
+ 'use strict';
+ function isReallyOpen(el){
+  try{
+   if(el.hasAttribute('hidden'))return false;
+   const cs=getComputedStyle(el);
+   if(cs.display==='none'||cs.visibility==='hidden'||Number(cs.opacity)===0)return false;
+   const r=el.getBoundingClientRect();
+   return r.width>2&&r.height>2;
+  }catch(_e){return false}
+ }
+ function zOf(el){const z=parseInt(getComputedStyle(el).zIndex,10);return Number.isFinite(z)?z:0}
+ function closeEl(el){
+  let clicked=false;
+  try{
+   const b=el.querySelector('button[id$="Close"],button[id$="Cancel"],button[aria-label^="Tutup"],button[aria-label^="Batal"],[data-close],.nf28-close');
+   if(b instanceof HTMLElement){b.click();clicked=true}
+  }catch(_e){}
+  try{if(el.classList.contains('open'))el.classList.remove('open')}catch(_e){}
+  return clicked;
+ }
+ document.addEventListener('keydown',function(e){
+  if(e.key!=='Escape'||e.defaultPrevented||e.isComposing)return;
+  let open;
+  try{open=[...document.querySelectorAll('[role="dialog"][aria-modal="true"]')].filter(isReallyOpen);}catch(_e){return;}
+  if(!open.length)return;
+  open.sort((a,b)=> zOf(a)-zOf(b) || ((a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING)?-1:1));
+  const el=open[open.length-1];
+  e.preventDefault();
+  e.stopPropagation();
+  closeEl(el);
+ },true);
+})();
