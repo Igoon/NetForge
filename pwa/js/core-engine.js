@@ -1,3 +1,14 @@
+/* === script:nf-label-global === */
+/* v0.80.2: nf78UnifiedLabel didefinisikan di dalam IIFE inventaris terpadu, tetapi
+   terminalSync, pemilihan perangkat, dan label inspector berada di IIFE lain yang
+   lebih luar, sehingga melempar ReferenceError. Di file ini banyak IIFE top-level
+   terpisah, jadi proxy dalam satu IIFE tidak menolong. Solusi: sediakan binding
+   GLOBAL (property objek global) yang dapat diresolusi bare-identifier dari IIFE
+   mana pun (termasuk strict mode) dan mendelegasikan ke ekspor asli dengan fallback. */
+if(typeof window!=='undefined'){
+  window.nf78UnifiedLabel=window.nf78UnifiedLabel||function(d,n){try{if(typeof window.NetForgeDeviceLabelUnified==='function')return window.NetForgeDeviceLabelUnified(d,n)}catch(_e){}return (d&&d.name)||(n&&n.name)||(n&&n.type)||'perangkat';};
+}
+
 /* === script:nf-release-metadata === */
 /* Version source for public app UI; module and export schema versions remain independent. */
 
@@ -34,7 +45,7 @@ try{
     setTimeout(()=>{try{location.reload()}catch(_e){}},60);
   })();
 }catch(_e){}
-window.NETFORGE_RELEASE = Object.freeze({ version: "0.80.1", label: "v0.80.1", release: "Perbaikan Uji Browser: Inspeksi Kabel, Skor, Budget" });
+window.NETFORGE_RELEASE = Object.freeze({ version: "0.80.2", label: "v0.80.2", release: "Perbaikan Label Perangkat: Binding Global nf78UnifiedLabel" });
 
 window.NetForgeSyncTotalXP = function() {
   let cur = 0;
@@ -2337,10 +2348,6 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 
 /* === script:nf344AudioStartupController === */
 (function(){'use strict';
- /* v0.80.0b: nf78UnifiedLabel didefinisikan di dalam IIFE inventaris terpadu;
-    inspector/terminalSync di IIFE luar memakainya -> ReferenceError. Proxy ini
-    memakai ekspor global + fallback aman. */
- function nf78UnifiedLabel(d,n){try{if(typeof window.NetForgeDeviceLabelUnified==='function')return window.NetForgeDeviceLabelUnified(d,n)}catch(_e){}return (d&&d.name)||(n&&n.name)||(n&&n.type)||'perangkat';}
  const gate=document.getElementById('nf344AudioGate'),startSound=document.getElementById('nf344SoundStart'),startSilent=document.getElementById('nf344SilentStart'),msg=document.getElementById('nf344AudioResult');
  let entered=false;
  function finish(){if(entered)return;entered=true;gate.hidden=true;window.NetForgeIntroStart?.(false)}

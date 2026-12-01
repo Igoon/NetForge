@@ -1,13 +1,12 @@
 {
-  "version": "0.80.1",
+  "version": "0.80.2",
   "releaseDate": "2026-12-01",
-  "title": "Perbaikan Uji Browser: Inspeksi Kabel, Skor, Budget",
-  "notes": "Rilis ini menindaklanjuti pengujian langsung di browser terhadap v0.80.0. Menutup ReferenceError nf78UnifiedLabel yang membuat terminal dan pemilihan perangkat gagal, memperbaiki dialog inspeksi kabel yang tak pernah terbuka karena modul boot sebelum kanvas dinamis siap, mengembalikan budget Free Lab ke $1.500, dan membuat klik area kosong ikut menutup inspector perangkat.",
+  "title": "Perbaikan Label Perangkat: Binding Global nf78UnifiedLabel",
+  "notes": "Rilis ini memperbaiki ReferenceError nf78UnifiedLabel yang masih muncul di v0.80.1. Karena core-engine.js terdiri dari banyak IIFE top-level terpisah, proxy di dalam satu IIFE tidak menolong. Solusi definitif: binding global (window.nf78UnifiedLabel) yang diresolusi dari IIFE mana pun dan mendelegasikan ke fungsi asli, sehingga terminal, pemilihan perangkat, label inspector, dan pesan sumber terkunci tidak lagi melempar error.",
   "changes": [
-    "nf78UnifiedLabel kini dapat dijangkau dari scope luar (proxy + fallback); sebelumnya terminalSync, pemilihan perangkat, dan label inspector melempar ReferenceError setiap load",
-    "Modul inspeksi kabel (nf4046) menjadwalkan ulang boot sampai #nf400Canvas dan #nf400Wires tersedia, sehingga overlay inspeksi dan listener klik kabel benar-benar terpasang",
-    "Budget Free/Sandbox selalu $1.500: label kesulitan EASY dari skenario tidak lagi menurunkan budget Free Lab menjadi $1.000",
-    "Klik area kosong kanvas juga menutup inspector perangkat (#nf400Inspector) dan membersihkan seleksi",
-    "Suite regresi tests/qa-v0.80.0.cjs diperluas menjadi 17 pemeriksaan"
+    "Binding global window.nf78UnifiedLabel ditambahkan di awal core-engine.js; dapat diresolusi bare-identifier dari IIFE mana pun (strict mode) dan mendelegasikan ke ekspor asli dengan fallback aman",
+    "Menghapus proxy salah-scope dari v0.80.1 yang hanya mencakup satu IIFE dan tidak menyelesaikan error",
+    "Terminal, pemilihan perangkat, label inspector, dan pesan sumber terkunci kini tidak lagi melempar ReferenceError saat load",
+    "Uji regresi diperbarui: memeriksa binding global ada sebelum IIFE inventaris dan tidak ada proxy usang tersisa"
   ]
 }
