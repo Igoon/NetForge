@@ -1,12 +1,13 @@
 {
-  "version": "0.80.7",
+  "version": "0.80.8",
   "releaseDate": "2026-12-01",
-  "title": "MODE PORT Tidak Lagi Dipangkas",
-  "notes": "Perbaikan lanjutan: ternyata tombol 'Sambung port' (MODE PORT) disembunyikan oleh fungsi pruneRedundantUI di ui-shell.js (inline display:none setiap klik), bukan hanya CSS. Kondisi pemangkasan untuk 'sambung port' dihapus sehingga bar MODE PORT dapat dibuka lewat tombolnya.",
+  "title": "Port Wi-Fi, Budget Lab, & Fit Terukur",
+  "notes": "Menindaklanjuti audit browser: (1) perangkat ber-Wi-Fi (Smartphone, Tablet, Access Point, Router, dll) kini SELALU menampilkan port RADIO sehingga dapat dikabeli, dan tidak hilang setelah kabel diputus; (2) Budget Lab kembali $1.500 setelah 'Ulang latihan' karena Lab aktif memakai anggaran dasar (bukan label EASY $1.000); (3) Fit kini mengoreksi pan berdasarkan posisi hasil terukur sehingga topologi tetap terpusat dan utuh bahkan saat zoom > 100%.",
   "changes": [
-    "ui-shell.js: pruneRedundantUI tidak lagi menyembunyikan tombol ber-teks 'sambung port'",
-    "Tetap memangkas tombol 'jelaskan' dan 'panduan' yang benar-benar redundan",
-    "Tombol '🔗 Sambung port' kini tampil di baris aksi IGA dan membuka bar MODE PORT",
-    "Suite regresi qa-v0.80.0 memeriksa ui-shell tidak memangkas 'sambung port'"
+    "updatePorts menambahkan port RADIO untuk setiap perangkat wifi:true (Smartphone/Tablet/AP/Router/TV/Kamera/IoT/Laptop)",
+    "portKind mengenali RADIO sebagai wifi (styling & tooltip Benar)",
+    "nf4072BudgetStart mengembalikan $1.500 bila Lab aktif (Guided/Challenge/Free), memperbaiki reset 'Ulang latihan'",
+    "center()/Fit: koreksi pan terukur 2 langkah, mengatasi perangkat keluar pandang saat zoom>1",
+    "Suite regresi tests/qa-v0.80.0.cjs kini 22 pemeriksaan"
   ]
 }
