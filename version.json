@@ -1,18 +1,13 @@
 {
-  "version": "0.80.0",
+  "version": "0.80.1",
   "releaseDate": "2026-12-01",
-  "title": "Stabilisasi Kanvas: Fit, Template, Validasi Lab",
-  "notes": "Memperbaiki keluhan langsung dari pemakaian nyata: tombol Fit kini benar-benar menjepit seluruh topologi ke dalam kanvas, template Lab benar-benar membangun perangkat dan kabel (bukan hanya toast), validasi Lab tidak lagi memberi nilai palsu saat Switch belum ada, klik area kosong membatalkan pilihan, dan perangkat baru tidak lagi terpotong di tepi bawah. Jalur perbaikan gratis lewat toggle chaos juga ditutup.",
+  "title": "Perbaikan Uji Browser: Inspeksi Kabel, Skor, Budget",
+  "notes": "Rilis ini menindaklanjuti pengujian langsung di browser terhadap v0.80.0. Menutup ReferenceError nf78UnifiedLabel yang membuat terminal dan pemilihan perangkat gagal, memperbaiki dialog inspeksi kabel yang tak pernah terbuka karena modul boot sebelum kanvas dinamis siap, mengembalikan budget Free Lab ke $1.500, dan membuat klik area kosong ikut menutup inspector perangkat.",
   "changes": [
-    "Fit (dan toolbar zoom) kini memaksa reflow, mengukur ulang, dan menjepit zoom ke rentang 0.5-1.6 sehingga seluruh kartu jaringan muat di layar",
-    "Perangkat baru ditempatkan maksimum di y=72 supaya tidak terpotong tepi bawah kanvas",
-    "Template Lab (direct/star/server/broken) kini mengimpor node dan kabel ke kanvas terpadu, bukan hanya state klasik",
-    "Validasi Lab tidak lagi meloloskan Switch yang belum terpasang sebagai \"uplink aktif\" (menutup skor palsu 50/100)",
-    "Pesan \"Sumber terkunci\" memakai nomor per tipe (Router 1) alih-alih id global (#9)",
-    "Klik area kosong kanvas menutup panel Aksi dan membersihkan pilihan perangkat",
-    "Toggle chaos pada inspector perangkat sekarang menagih biaya perbaikan $25 seperti panel utama (menutup bypass gratis)",
-    "Hubungkan menjelaskan bila belum ada perangkat terpilih, media jatuh ke ethernet, dan kegagalan membuat kabel ditampilkan ke pemain",
-    "Editor VLAN tersedia untuk Switch dan PC (bukan hanya Router) sehingga Misi 06 dapat diselesaikan",
-    "Suite regresi baru tests/qa-v0.80.0.cjs (13 pemeriksaan, termasuk uji perilaku connect() end-to-end)"
+    "nf78UnifiedLabel kini dapat dijangkau dari scope luar (proxy + fallback); sebelumnya terminalSync, pemilihan perangkat, dan label inspector melempar ReferenceError setiap load",
+    "Modul inspeksi kabel (nf4046) menjadwalkan ulang boot sampai #nf400Canvas dan #nf400Wires tersedia, sehingga overlay inspeksi dan listener klik kabel benar-benar terpasang",
+    "Budget Free/Sandbox selalu $1.500: label kesulitan EASY dari skenario tidak lagi menurunkan budget Free Lab menjadi $1.000",
+    "Klik area kosong kanvas juga menutup inspector perangkat (#nf400Inspector) dan membersihkan seleksi",
+    "Suite regresi tests/qa-v0.80.0.cjs diperluas menjadi 17 pemeriksaan"
   ]
 }

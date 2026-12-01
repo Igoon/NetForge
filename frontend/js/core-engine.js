@@ -34,7 +34,7 @@ try{
     setTimeout(()=>{try{location.reload()}catch(_e){}},60);
   })();
 }catch(_e){}
-window.NETFORGE_RELEASE = Object.freeze({ version: "0.80.0", label: "v0.80.0", release: "Stabilisasi Kanvas: Fit, Template, Validasi Lab" });
+window.NETFORGE_RELEASE = Object.freeze({ version: "0.80.1", label: "v0.80.1", release: "Perbaikan Uji Browser: Inspeksi Kabel, Skor, Budget" });
 
 window.NetForgeSyncTotalXP = function() {
   let cur = 0;
@@ -2337,6 +2337,10 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 
 /* === script:nf344AudioStartupController === */
 (function(){'use strict';
+ /* v0.80.0b: nf78UnifiedLabel didefinisikan di dalam IIFE inventaris terpadu;
+    inspector/terminalSync di IIFE luar memakainya -> ReferenceError. Proxy ini
+    memakai ekspor global + fallback aman. */
+ function nf78UnifiedLabel(d,n){try{if(typeof window.NetForgeDeviceLabelUnified==='function')return window.NetForgeDeviceLabelUnified(d,n)}catch(_e){}return (d&&d.name)||(n&&n.name)||(n&&n.type)||'perangkat';}
  const gate=document.getElementById('nf344AudioGate'),startSound=document.getElementById('nf344SoundStart'),startSilent=document.getElementById('nf344SilentStart'),msg=document.getElementById('nf344AudioResult');
  let entered=false;
  function finish(){if(entered)return;entered=true;gate.hidden=true;window.NetForgeIntroStart?.(false)}
@@ -3736,7 +3740,7 @@ const registry=Object.fromEntries(catalog.map(d=>[d.id,d]));let mode='basic',act
    (easy 1000 / normal 750 / hard 600) diabaikan total di kanvas terpadu. Kini dibaca
    dinamis dari label kesulitan saat budgetNow() dipanggil. */
 const NF4072_BUDGET_START=1500,NF4072_CABLE_COST=10;
-function nf4072BudgetStart(){try{const lbl=String(document.getElementById('difficultyLabel')?.textContent||'').toUpperCase();if(lbl.includes('HARD'))return 600;if(lbl.includes('NORMAL'))return 750;if(lbl.includes('EASY'))return 1000;}catch{}return NF4072_BUDGET_START}
+function nf4072BudgetStart(){/* v0.80.1: Free/Sandbox harus selalu $1500. Dulu label kesulitan EASY dari skenario ikut terpakai sehingga Free Lab tampil $1000. */try{if(window.NetForgeUniversalInventory?.getProfile?.()==='free')return NF4072_BUDGET_START;}catch(_e){}try{const lbl=String(document.getElementById('difficultyLabel')?.textContent||'').toUpperCase();if(lbl.includes('HARD'))return 600;if(lbl.includes('NORMAL'))return 750;if(lbl.includes('EASY'))return 1000;}catch{}return NF4072_BUDGET_START}
 // v0.77.3: dana darurat anti soft-lock. Budget boleh minus sampai -$50 untuk
 // pembelian yang diperlukan agar misi bisa diselesaikan (kabel $10 dan repair
 // Chaos $25) — dicatat di log. Tanpa ini, pemain dengan sisa $5 dan tanpa
@@ -4165,6 +4169,10 @@ document.addEventListener('click',e=>{
     if(e.target.closest('[data-node],button,input,select,textarea,line,path,#nf4019Actions,#nf400Panel,#nf400Modebar,#nf400Inventory,.nf4033-jack,.nf400-node-gear,[role="button"]'))return;
     const panel=document.getElementById('nf4019Actions');
     if(panel){panel.hidden=true;}
+    /* v0.80.1: inspector perangkat (#nf400Inspector) juga harus tertutup saat klik kosong. */
+    const insp=document.getElementById('nf400Inspector');
+    if(insp){insp.hidden=true;insp.style.display='none';}
+    document.querySelectorAll('#nf400Canvas .nf400-node.nf400-selected,.nf400-node[aria-selected="true"]').forEach(n=>{n.classList.remove('nf400-selected');n.setAttribute('aria-selected','false');});
     try{window.NetForgeUniversalInventory?.selectNode?.(null)}catch(_e){}
     try{window.NetForgeActionPanel?.reset?.(true)}catch(_e){}
   }catch(_e){}
@@ -5284,7 +5292,11 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   $('nf4046Remove').addEventListener('click',()=>{const d=current();if(!d)return;const btn=$('nf4046Remove');const now=Date.now();if(now-nf4046RemoveArmedAt>10000){nf4046RemoveArmedAt=now;if(btn)btn.textContent='⚠ Yakin hapus? Klik lagi (10 dtk)';els.status.textContent='Klik Hapus Kabel sekali lagi dalam 10 detik untuk mengonfirmasi. Kabel '+d.aName+' ↔ '+d.bName+' akan dilepas (refund $10, dapat dibatalkan dengan Undo).';setTimeout(()=>{if(Date.now()-nf4046RemoveArmedAt>=10000&&btn&&btn.isConnected)btn.textContent='🗑️ Hapus Kabel'},10100);return}nf4046RemoveArmedAt=0;if(btn)btn.textContent='🗑️ Hapus Kabel';const index=activeIndex;close();const result=api()?.manageLink?.(index,'remove');if(result?.ok){const _msg='✓ Kabel '+d.aName+' ↔ '+d.bName+' dihapus (refund $10).';els.status.textContent=_msg;const _st=document.getElementById('nf400Status');if(_st)_st.textContent=_msg;}else window.netforgeIgaSay?.(result?.reason||'Kabel gagal dihapus','confused')});
   window.addEventListener('netforge:link-changed',()=>{if(!overlay.hidden)refresh()});window.addEventListener('netforge:unified-mission-opened',close);canvas.addEventListener('click',e=>{if(!overlay.hidden&&!e.target.closest('line,[data-node],button'))close()});
  }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
+ /* v0.80.1: #nf400Canvas/#nf400Wires dibuat DINAMIS oleh kanvas terpadu
+   sesudah DOMContentLoaded, jadi boot() dulu selalu gagal (overlay inspeksi &
+   listener klik kabel tak pernah dipasang -> dialog kabel tak bisa dibuka).
+   Jadwalkan ulang boot sampai elemen tersedia. */
+ (function nf4046Sched(){if($('nf400Canvas')&&$('nf400Wires')){boot();return}let _n=0;const _iv=setInterval(()=>{if($('nf400Canvas')&&$('nf400Wires')){clearInterval(_iv);boot()}else if(++_n>80){clearInterval(_iv)}},250);window.addEventListener('netforge:unified-graph-changed',()=>{if($('nf400Canvas')&&$('nf400Wires')){clearInterval(_iv);boot()}});window.addEventListener('netforge:unified-mission-opened',()=>{if($('nf400Canvas')&&$('nf400Wires')){clearInterval(_iv);boot()}});})();
 })();
 ;
 
