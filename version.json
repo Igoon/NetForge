@@ -1,13 +1,12 @@
 {
-  "version": "0.80.17",
+  "version": "0.80.18",
   "releaseDate": "2026-12-01",
-  "title": "Feed Pemicu & Panduan Tahap 5",
-  "notes": "Tindak lanjut review: entri pemicu Chaos kini memakai jam:menit:detik dan label perangkat bernomor (Router 1 / Desktop PC 1) sehingga tidak tampak dobel; label validator menyertakan IP perangkat; dan pesan PING Tahap 5 kini meminta pemain melakukan PING lagi setelah diperbaiki sebelum Periksa tahap.",
+  "title": "PING Tahap 5, Feed Live, & Label Bernomor",
+  "notes": "Tindak lanjut review: (1) status PING Guided kini DIBATALKAN saat topologi berubah (link diubah/hapus/tambah) sehingga Tahap 5 mewajibkan PING ulang, bukan lolos dengan PING lama; (2) entri 'Chaos selesai' kini di-prepend ke KEDUA feed (#log Terminal DAN #nf400Panel Log & Trafik) sehingga terlihat SEGERA tanpa reload; (3) penomoran bernomor diterapkan pada terminal PING, aria-label kabel, kartu insiden Chaos (chaosBreak), dan teks bantuan Guided Tahap 3.",
   "changes": [
-    "Log pemicu Chaos: timestamp berdetik + label perangkat bernomor (nf78UnifiedLabel)",
-    "Label validator menyertakan IP: 'Desktop PC 2 (192.168.10.11)'",
-    "Pesan PING Tahap 5 menambahkan instruksi 'lakukan PING lagi lalu Periksa tahap'",
-    "Catatan: gelembung & panel IGA memakai elemen #igaTalk yang sama; perbaikan prioritas narasi v0.80.16 berlaku untuk keduanya",
-    "Suite regresi qa-v0.80.0 kini 29 pemeriksaan"
+    "PING Guided batal saat graf/link berubah → Tahap 5 minta PING ulang",
+    "nf778LogChaosRepair prepend ke #log dan #nf400Panel sekaligus (tampil segera)",
+    "Terminal, aria-label kabel, chaosBreak, dan bantuan Tahap 3 memakai label bernomor (Router 1 / Desktop PC 1)",
+    "Suite regresi qa-v0.80.0 kini 30 pemeriksaan"
   ]
 }
