@@ -1,6 +1,6 @@
 /* === script:nf-release-metadata === */
 /* Version source for public app UI; module and export schema versions remain independent. */
-window.NETFORGE_RELEASE = Object.freeze({ version: "0.78.1", label: "v0.78.1", release: "Audit Round 2: DHCP Pool/Subnet & Device Numbering" });
+window.NETFORGE_RELEASE = Object.freeze({ version: "0.78.2", label: "v0.78.2", release: "Audit Round 3: Undo/Redo Mode Routing & Difficulty Budget" });
 
 window.NetForgeSyncTotalXP = function() {
   let cur = 0;
@@ -2573,9 +2573,17 @@ board.addEventListener('pointerdown',e=>{if(!panMode||e.target.closest('button,i
 board.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;x=clamp(drag.startX+e.clientX-drag.sx,-board.offsetWidth*.6,board.offsetWidth*.6);y=clamp(drag.startY+e.clientY-drag.sy,-board.offsetHeight*.6,board.offsetHeight*.6);apply()},true);
 function stop(e){if(drag&&e.pointerId===drag.id){drag=null;try{board.releasePointerCapture(e.pointerId)}catch{}}}board.addEventListener('pointerup',stop,true);board.addEventListener('pointercancel',stop,true);
 board.addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();setZoom(zoom+(e.deltaY<0?.1:-.1))},{passive:false});
-const history=window.NetForgeWorkspaceHistory;function updateHistory(){const h=history?.state?.()||{};$('nf364Undo').disabled=!h.undo;$('nf364Redo').disabled=!h.redo}updateHistory();window.addEventListener('netforge:history-state',updateHistory);
-$('nf364Undo').onclick=()=>history?.undo?.();$('nf364Redo').onclick=()=>history?.redo?.();
-document.addEventListener('keydown',e=>{if(!e.ctrlKey&&!e.metaKey)return;const t=e.target;if(t?.closest?.('input,textarea,select,[contenteditable="true"]'))return;if(e.key.toLowerCase()==='z'){e.preventDefault();if(e.shiftKey)history?.redo?.();else history?.undo?.()}else if(e.key.toLowerCase()==='y'){e.preventDefault();history?.redo?.()}});
+const history=window.NetForgeWorkspaceHistory;/* v0.78.2: status tombol harus mencerminkan history yang aktif (unified saat mixed), dan
+   ikut diperbarui saat history unified berubah. */
+function updateHistory(){const on=document.body.classList.contains('nf400-mixed');const h=(on?window.NetForgeUniversalInventory?.history?.():history?.state?.())||{};$('nf364Undo').disabled=!h.undo;$('nf364Redo').disabled=!h.redo}updateHistory();window.addEventListener('netforge:history-state',updateHistory);window.addEventListener('netforge:unified-history-state',updateHistory);
+/* v0.78.2: tombol toolbar harus mengikuti kanvas yang aktif. Sebelumnya selalu memanggil
+   history klasik walau kanvas unified aktif, sehingga tombol tampak tidak bereaksi. */
+const _histFor=()=>(document.body.classList.contains('nf400-mixed')?window.NetForgeUniversalInventory:null)||window.NetForgeWorkspaceHistory;
+$('nf364Undo').onclick=()=>_histFor()?.undo?.();$('nf364Redo').onclick=()=>_histFor()?.redo?.();
+/* v0.78.2: Ctrl+Z/Y di kanvas unified harus memakai history unified, bukan history klasik.
+   Handler ini terdaftar lebih dulu daripada handler unified, sehingga tanpa guard ini
+   ia menelan shortcut dan meng-undo state klasik yang tidak terlihat (no-op bagi user). */
+document.addEventListener('keydown',e=>{if(!e.ctrlKey&&!e.metaKey)return;if(document.body.classList.contains('nf400-mixed'))return;const t=e.target;if(t?.closest?.('input,textarea,select,[contenteditable="true"]'))return;if(e.key.toLowerCase()==='z'){e.preventDefault();if(e.shiftKey)history?.redo?.();else history?.undo?.()}else if(e.key.toLowerCase()==='y'){e.preventDefault();history?.redo?.()}});
 const chip=document.createElement('div');chip.id='nf364PlayerChip';chip.innerHTML='<span class="nf364-initials" id="nf364ChipInitials">G</span><img id="nf364ChipAvatar" alt="" hidden><span class="nf364-label" id="nf364ChipName">Guest Player</span>';
 const top=document.querySelector('.topbar .topstats')||document.querySelector('.topbar');if(top)top.prepend(chip);
 const menu=$('nf360MenuIdentity');if(menu){const pic=document.createElement('img');pic.id='nf364MenuAvatar';pic.alt='';pic.hidden=true;const initials=document.createElement('span');initials.id='nf364MenuInitials';initials.textContent='G';menu.prepend(initials,pic)}
@@ -3557,7 +3565,11 @@ const catalog=[
 const registry=Object.fromEntries(catalog.map(d=>[d.id,d]));let mode='basic',activeProfile='free',state={nodes:[],edges:[],nextId:1,spent:0},selected=null,source=null,drag=null,booted=false;
 // v0.40.72: budget Unified Canvas (mode tamu). Biaya dihitung dari state, jadi
 // konsisten setelah reload: perangkat + kabel ($10) + perbaikan chaos ($25).
+/* v0.78.2: budget awal kanvas unified dulu SELALU 1500, sehingga pilihan kesulitan
+   (easy 1000 / normal 750 / hard 600) diabaikan total di kanvas terpadu. Kini dibaca
+   dinamis dari label kesulitan saat budgetNow() dipanggil. */
 const NF4072_BUDGET_START=1500,NF4072_CABLE_COST=10;
+function nf4072BudgetStart(){try{const lbl=String(document.getElementById('difficultyLabel')?.textContent||'').toUpperCase();if(lbl.includes('HARD'))return 600;if(lbl.includes('NORMAL'))return 750;if(lbl.includes('EASY'))return 1000;}catch{}return NF4072_BUDGET_START}
 // v0.77.3: dana darurat anti soft-lock. Budget boleh minus sampai -$50 untuk
 // pembelian yang diperlukan agar misi bisa diselesaikan (kabel $10 dan repair
 // Chaos $25) — dicatat di log. Tanpa ini, pemain dengan sisa $5 dan tanpa
@@ -3576,7 +3588,7 @@ function emergencyNote(cost){return budgetNow()<0?' ⚠ Dana darurat dipakai: bu
  // −$50). Mis. budget −$45: sisa dana darurat $5, kabel $10
  // melewati batas. Bila sisa <= 0, "sudah habis" tetap akurat.
  function emergencyShort(cost,label){const rem=budgetNow()-NF4076_EMERGENCY_FLOOR;return rem>0?('Sisa dana darurat $'+rem.toLocaleString('en-US')+' — '+label+' $'+cost+' akan melewati batas −$50.'):'Dana darurat sudah habis (−$50).'}
-function budgetNow(){return NF4072_BUDGET_START-state.nodes.reduce((s,n)=>s+(registry[n.type]?.cost||0),0)-state.edges.length*NF4072_CABLE_COST-(state.spent||0)}
+function budgetNow(){return nf4072BudgetStart()-state.nodes.reduce((s,n)=>s+(registry[n.type]?.cost||0),0)-state.edges.length*NF4072_CABLE_COST-(state.spent||0)}
 function updateBudgetUI(){try{document.querySelectorAll('.nf4091-chaos-note').forEach(el=>el.remove());}catch{}if(mode!=='mixed')return;const el=document.getElementById('budget');if(el)el.textContent='$'+budgetNow().toLocaleString('en-US');const lab=document.querySelector('.budget-stat small');if(lab)lab.textContent=(window.NetForgeLab?.active?.())?'BUDGET LAB':'BUDGET CANVAS';/* v0.40.92: label mengikuti mode aktif — sebelumnya selalu 'BUDGET CANVAS', padahal persist() memanggil fungsi ini tiap pembelian di Lab sehingga label 'BUDGET LAB' dari updateStats() langsung tertimpa. Dana darurat terlihat (lihat updateStats). */try{const _bs=document.querySelector('.budget-stat');if(_bs){const _b=budgetNow();if(_b<0){_bs.title='Dana darurat aktif: budget minus $'+Math.abs(_b).toLocaleString('en-US')+' (batas −$50). Kabel ($10) dan perbaikan Chaos ($25) boleh memakai dana darurat; pembelian perangkat butuh budget cukup. Jual perangkat untuk memulihkan budget.';_bs.style.borderColor='#e8a13c'}else{_bs.title='Dana darurat: budget boleh minus sampai −$50 untuk kabel ($10) dan perbaikan Chaos ($25). Pembelian perangkat butuh budget cukup.';_bs.style.borderColor=''}} }catch{}}
 // v0.77.3: budgetNow/updateBudgetUI dipakai updateStats() klasik (skrip lain)
 // lewat guard typeof — tanpa diekspos ke window, guard itu selalu gagal dan

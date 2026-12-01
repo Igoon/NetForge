@@ -1,11 +1,12 @@
 {
-  "version": "0.78.1",
+  "version": "0.78.2",
   "releaseDate": "2026-12-01",
-  "title": "Audit Round 2: DHCP Pool/Subnet & Device Numbering",
-  "notes": "DHCP klasik kini menghormati poolStart/poolEnd dan subnet router (sebelumnya selalu 192.168.10.x mulai .101, sehingga klien dapat IP di luar pool/subnet). Penomoran perangkat kini satu sumber: nomor urut per tipe di render, dialog config, dropdown ping, dan kanvas unified.",
+  "title": "Audit Round 3: Undo/Redo Mode Routing & Difficulty Budget",
+  "notes": "Undo/Redo kini mengikuti kanvas yang aktif (tombol toolbar dan Ctrl+Z/Y tidak lagi menelan shortcut untuk state klasik yang tidak terlihat saat kanvas terpadu aktif). Budget awal kanvas terpadu kini mengikuti tingkat kesulitan (easy 1000 / normal 750 / hard 600) alih-alih selalu 1500.",
   "changes": [
-    "DHCP allocator respects the configured pool range and the router subnet",
-    "Device labels unified: per-type sequence in render, config dialog, ping dropdown and unified canvas",
-    "DHCP fallback: when the pool is exhausted or invalid, allocate inside the router subnet instead of a hardcoded 192.168.10.x"
+    "Toolbar Undo/Redo and Ctrl+Z/Y route to the active canvas history",
+    "Classic undo shortcuts no longer swallow keys while the unified canvas is active",
+    "Unified canvas starting budget follows the selected difficulty",
+    "History button disabled state tracks unified history events"
   ]
 }

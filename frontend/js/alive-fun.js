@@ -635,7 +635,7 @@
       const slot = document.createElement('div');
       slot.id = 'nf50MenuBadgeSlot';
       slot.className = 'nf50-menu-badge-slot';
-      slot.innerHTML = '<img src="./icons/badge-qa-v0.78.1.svg" alt="NET FORGE v0.78.1 - internally audited; browser acceptance pending">';
+      slot.innerHTML = '<img src="./icons/badge-qa-v0.78.2.svg" alt="NET FORGE v0.78.2 - internally audited; browser acceptance pending">';
       secRow.appendChild(slot);
     }
 
@@ -651,7 +651,7 @@
       const wrap = document.createElement('div');
       wrap.id = bid;
       wrap.className = 'nf50-intro-badge';
-      wrap.innerHTML = '<img src="./icons/badge-qa-v0.78.1.svg" alt="NET FORGE v0.78.1 - internally audited; browser acceptance pending">';
+      wrap.innerHTML = '<img src="./icons/badge-qa-v0.78.2.svg" alt="NET FORGE v0.78.2 - internally audited; browser acceptance pending">';
       host.appendChild(wrap);
     });
 
