@@ -1,13 +1,13 @@
 {
-  "version": "0.80.4",
+  "version": "0.80.5",
   "releaseDate": "2026-12-01",
-  "title": "Perbaikan: Escape Menutup Semua Modal Aktif",
-  "notes": "Menindaklanjuti uji browser: tombol Escape tidak menutup dialog Evaluasi Misi (#nf41VictoryModal) karena handler lama hanya menempel pada elemen dan butuh fokus di dalamnya, sementara modal statis ini tidak ter-wire dan fokus tetap di <body>. Kini ada handler Escape di level document yang menutup dialog aria-modal=true yang benar-benar tampil dan paling atas, memakai tombol tutup milik dialog agar cleanup tetap berjalan.",
+  "title": "Insiden Overheat Bertahan Setelah Reload",
+  "notes": "Menindaklanjuti uji browser: insiden kantor Overheat (dan Streaming 4K) hilang saat halaman di-reload keras, padahal Si Oyen tetap ada karena disimpan. Kini Overheat/Streaming dipersistensikan per profil (seperti Si Oyen) dan dipulihkan otomatis di perangkat yang sama setelah reload, dengan tombol tutup insiden di kanvas.",
   "changes": [
-    "Handler Escape document-level (capture) menutup modal aktif apa pun, termasuk #nf41VictoryModal (Evaluasi Misi) yang statis dan tidak ter-wire per-elemen",
-    "Memilih hanya dialog yang benar-benar tampil (bukan 0x0) dan paling atas berdasarkan z-index, lalu memicu tombol tutupnya",
-    "Kompatibel dengan handler per-elemen lama (tidak dobel karena preventDefault)",
-    "Verifikasi browser: membuka Evaluasi Misi lalu Escape menutupnya",
-    "Suite regresi tests/qa-v0.80.0.cjs diperluas menjadi 19 pemeriksaan"
+    "Insiden Overheat & Streaming 4K disimpan ke localStorage per profil (netforge.office.incident.v1)",
+    "Overlay insiden dipulihkan otomatis di perangkat yang sama setelah reload (interval + event misi/graf)",
+    "Resolusi insiden membersihkan simpanan; perangkat hilang membersihkan simpanan",
+    "Si Oyen (pick 0) tetap memakai persistensinya sendiri; insiden hanya satu pada satu waktu",
+    "Suite regresi tests/qa-v0.80.0.cjs kini 20 pemeriksaan"
   ]
 }

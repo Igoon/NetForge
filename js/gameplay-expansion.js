@@ -77,30 +77,36 @@
 
     const pick = typeof forceIdx === 'number' ? forceIdx % 3 : (incidentCursor++ % 3);
     if (pick === 0 && ALIVE()?.spawnCatChaos) {
-      // Use existing Si Oyen cat chaos and hook bonus XP into store
+      saveInc(null);
       const ok = ALIVE().spawnCatChaos();
       if (ok) {
         activeIncidentCount = 1;
         const catEl = canvas.querySelector('.nf41-cat-overlay');
-        if (catEl) {
-          catEl.addEventListener('click', () => {
-            activeIncidentCount = 0;
-            // Cat rescue itself owns the XP award.
-          }, { once: true });
-        }
+        if (catEl) catEl.addEventListener('click', () => { activeIncidentCount = 0; }, { once: true });
       }
       return ok;
     }
 
-    // Clear previous incident overlays
+    const target = nodeEls[Math.floor(Math.random() * nodeEls.length)];
+    const isOverheat = pick === 1;
+    return renderIncidentOverlay(target, isOverheat, false);
+  }
+
+  // ---- v0.80.5: insiden Overheat/Streaming kini BERTAHAN setelah reload ----
+  const INC_KEY = 'netforge.office.incident.v1';
+  const incProfile = () => API()?.getProfile?.() || 'basics';
+  const readIncs = () => { try { return JSON.parse(localStorage.getItem(INC_KEY) || '{}'); } catch { return {}; } };
+  function saveInc(v) { const all = readIncs(); if (v) all[incProfile()] = v; else delete all[incProfile()]; try { localStorage.setItem(INC_KEY, JSON.stringify(all)); } catch (_) {} }
+
+  function renderIncidentOverlay(target, isOverheat, restoring) {
+    const canvas = $('nf400Canvas');
+    if (!canvas || !target) return false;
     canvas.querySelectorAll('.nf41-cat-overlay').forEach(el => el.remove());
     canvas.querySelectorAll('.nf41-cat-hot').forEach(el => el.classList.remove('nf41-cat-hot'));
-
-    const target = nodeEls[Math.floor(Math.random() * nodeEls.length)];
     target.classList.add('nf41-cat-hot');
     activeIncidentCount = 1;
+    if (!restoring) saveInc({ type: isOverheat ? 'overheat' : 'stream', node: target.dataset.node });
 
-    const isOverheat = pick === 1;
     const wrap = document.createElement('div');
     wrap.className = 'nf41-cat-overlay ' + (isOverheat ? 'nf44-inc-overheat' : 'nf44-inc-stream');
     wrap.setAttribute('role', 'button');
@@ -114,31 +120,49 @@
       wrap.remove();
       target.classList.remove('nf41-cat-hot');
       activeIncidentCount = 0;
+      saveInc(null);
       addReward(25, 0);
-      ALIVE()?.SFX?.catPurrHappy?.(); try { const er = document.getElementById('nf775OfficeIncident'); if (er && (er.textContent.includes('Overheat') || er.textContent.includes('Streaming'))) (er.replaceChildren(), er.hidden=true); } catch (_) {}
+      ALIVE()?.SFX?.catPurrHappy?.();
+      try { const er = $('nf775OfficeIncident'); if (er && (er.textContent.includes('Overheat') || er.textContent.includes('Streaming'))) (er.replaceChildren(), er.hidden = true); } catch (_) {}
       ALIVE()?.igaReact?.(
         isOverheat
           ? 'Fiuuh! Kipas turbo menyala, suhu perangkat turun ke 34°C (+25 XP)!'
           : 'Mantap! QoS aktif, rekan kerja yang streaming 4K langsung kena limit bandwidth (+25 XP)!',
-        'celebrate',
-        true
+        'celebrate', true
       );
     };
     wrap.addEventListener('click', resolveInc);
     wrap.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') resolveInc(e); });
     target.appendChild(wrap);
 
-    try { const er = document.getElementById('nf775OfficeIncident'); if (er) { er.hidden=false; er.innerHTML = isOverheat ? '<div class="eventbox"><b>🔥 Overheat — Insiden Kantor</b><p>Perangkat terlalu panas (88°C)! Klik pil merah di kanvas untuk menyalakan kipas (+25 XP).</p></div>' : '<div class="eventbox"><b>📺 Streaming 4K — Insiden Kantor</b><p>Bandwidth penuh! Klik pil ungu di kanvas untuk aktifkan QoS (+25 XP).</p></div>'; } } catch (_) {}
-    ALIVE()?.SFX?.errorBonk?.();
+    try { const er = $('nf775OfficeIncident'); if (er) { er.hidden = false; er.innerHTML = isOverheat ? '<div class="eventbox"><b>🔥 Overheat — Insiden Kantor</b><p>Perangkat terlalu panas (88°C)! Klik pil merah di kanvas untuk menyalakan kipas (+25 XP).</p></div>' : '<div class="eventbox"><b>📺 Streaming 4K — Insiden Kantor</b><p>Bandwidth penuh! Klik pil ungu di kanvas untuk aktifkan QoS (+25 XP).</p></div>'; } } catch (_) {}
+    if (!restoring) ALIVE()?.SFX?.errorBonk?.();
     ALIVE()?.igaReact?.(
-      isOverheat
-        ? 'DARURAT SUHU! Perangkat kepanasan 88°C! Klik ikon api di kanvas untuk menyalakan kipas pendingin!'
-        : 'BANDWIDTH PENUH! Ada rekan kerja streaming 4K di jam kerja! Klik ikon TV di kanvas untuk aktifkan QoS!',
-      'panic',
-      true
+      restoring
+        ? (isOverheat ? 'Ingat! Perangkat masih overheat 88°C. Klik ikon api di kanvas untuk menyalakan kipas.' : 'Masih ada rekan yang streaming 4K. Klik ikon TV di kanvas untuk aktifkan QoS.')
+        : (isOverheat ? 'DARURAT SUHU! Perangkat kepanasan 88°C! Klik ikon api di kanvas untuk menyalakan kipas pendingin!' : 'BANDWIDTH PENUH! Ada rekan kerja streaming 4K di jam kerja! Klik ikon TV di kanvas untuk aktifkan QoS!'),
+      'panic', true
     );
     return true;
   }
+
+  function restoreOfficeIncidents() {
+    const canvas = $('nf400Canvas');
+    if (!canvas || canvas.hidden) return;
+    const saved = readIncs()[incProfile()];
+    if (!saved) return;
+    if (canvas.querySelector('.nf41-cat-overlay')) return;
+    const target = canvas.querySelector('[data-node="' + String(saved.node) + '"]');
+    if (!target) { saveInc(null); return; }
+    renderIncidentOverlay(target, saved.type === 'overheat', true);
+  }
+
+  /* v0.80.5: pulihkan insiden Overheat/Streaming yang belum diselesaikan setelah reload.
+     Ditempatkan pada scope yang sama dengan restoreOfficeIncidents(). */
+  setInterval(function () { if (!document.hidden) restoreOfficeIncidents(); }, 1500);
+  window.addEventListener('netforge:unified-mission-opened', function () { setTimeout(function(){ restoreOfficeIncidents(); }, 150); });
+  window.addEventListener('netforge:unified-graph-changed', function () { setTimeout(function(){ restoreOfficeIncidents(); }, 150); });
+  setTimeout(function(){ restoreOfficeIncidents(); }, 1900);
 
   // =========================================================================
   // 3. MODE DARURAT 60 DETIK (TROUBLESHOOTING KILAT)

@@ -45,7 +45,7 @@ try{
     setTimeout(()=>{try{location.reload()}catch(_e){}},60);
   })();
 }catch(_e){}
-window.NETFORGE_RELEASE = Object.freeze({ version: "0.80.4", label: "v0.80.4", release: "Perbaikan: Escape Menutup Semua Modal Aktif" });
+window.NETFORGE_RELEASE = Object.freeze({ version: "0.80.5", label: "v0.80.5", release: "Insiden Overheat Bertahan Setelah Reload" });
 
 window.NetForgeSyncTotalXP = function() {
   let cur = 0;
