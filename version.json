@@ -1,13 +1,13 @@
 {
-  "version": "0.77.8",
+  "version": "0.77.9",
   "releaseDate": "2026-12-01",
-  "title": "Cable Interaction & UI Consistency",
-  "notes": "QA candidate; browser acceptance pending. Historical score 9.6/10 applies to v0.77.1 only.",
+  "title": "Event Persistence & Interaction Fix",
+  "notes": "QA candidate; browser acceptance pending. Historical score 9.6/10 applies to v0.77.1 only. Device numbering not resolved.",
   "changes": [
-    "Clickable curved cable paths and short-link handles",
-    "Persist Chaos repair feed on both repair paths",
-    "Refresh IGA after device deletion",
-    "Dismiss stale cable tooltips",
-    "Display release title and notes in update dialogs"
+    "Dedicated persisted Chaos repair journal",
+    "Remove destructive repeated canvas cable clicks",
+    "Restore Si Oyen narration when no cable incident dominates",
+    "Auto-fit clipped newly added devices",
+    "Suppress misleading generic cat artwork in unified Chaos panel"
   ]
 }

@@ -313,7 +313,7 @@
     return true;
   }
 
-  function restoreCat(){const saved=readCats()[catProfile()];const canvas=$('nf400Canvas');if(!saved||!canvas)return;if(!canvas.querySelector('.nf41-cat-overlay'))spawnCatChaos(true);const target=canvas.querySelector('.nf41-cat-hot');if(target){const talk=$('igaTalk');const msg='AWAS! Si Oyen tidur di atas perangkat! Klik kucingnya untuk membujuk turun pakai ikan.';if(talk&&/^(Misi aktif|Iga: Misi aktif)/.test(talk.textContent))talk.textContent=msg;const er=$('nf775OfficeIncident');if(er&&!er.textContent.includes('Si Oyen')){er.hidden=false;er.textContent='🐱 Si Oyen — Insiden Kantor. Klik kucing di kanvas untuk mengatasi insiden (+25 XP).';}}}
+  function restoreCat(){const saved=readCats()[catProfile()];const canvas=$('nf400Canvas');if(!saved||!canvas||canvas.hidden)return;if(!canvas.querySelector('.nf41-cat-overlay'))spawnCatChaos(true);const target=canvas.querySelector('.nf41-cat-hot');if(target){const talk=$('igaTalk');const msg='AWAS! Si Oyen tidur di atas perangkat! Klik kucingnya untuk membujuk turun pakai ikan.';const feedback=window.NetForgeActionFeedback;const recent=feedback?.key!=null&&Date.now()<(feedback.until||0)&&feedback.active?.();if(talk&&!recent&&!window.NetForgeUniversalInventory?.chaosActive?.()&&talk.textContent!==msg&&!talk.textContent.includes('Si Oyen'))igaReact(msg,'panic',true);const er=$('nf775OfficeIncident');if(er&&!er.textContent.includes('Si Oyen')){er.hidden=false;er.textContent='🐱 Si Oyen — Insiden Kantor. Klik kucing di kanvas untuk mengatasi insiden (+25 XP).';}}}
   setInterval(restoreCat,1000);
   window.addEventListener('netforge:unified-mission-opened',()=>setTimeout(restoreCat,100));
   window.addEventListener('netforge:unified-graph-changed',()=>setTimeout(restoreCat,100));
@@ -635,7 +635,7 @@
       const slot = document.createElement('div');
       slot.id = 'nf50MenuBadgeSlot';
       slot.className = 'nf50-menu-badge-slot';
-      slot.innerHTML = '<img src="./icons/badge-qa-v0.77.8.svg" alt="NET FORGE v0.77.8 QA Candidate; historical QA score v0.77.1: 9.6/10 (reported)">';
+      slot.innerHTML = '<img src="./icons/badge-qa-v0.77.9.svg" alt="NET FORGE v0.77.9 QA Candidate; historical QA score v0.77.1: 9.6/10 (reported)">';
       secRow.appendChild(slot);
     }
 
@@ -651,7 +651,7 @@
       const wrap = document.createElement('div');
       wrap.id = bid;
       wrap.className = 'nf50-intro-badge';
-      wrap.innerHTML = '<img src="./icons/badge-qa-v0.77.8.svg" alt="NET FORGE v0.77.8 QA Candidate; historical QA score v0.77.1: 9.6/10 (reported)">';
+      wrap.innerHTML = '<img src="./icons/badge-qa-v0.77.9.svg" alt="NET FORGE v0.77.9 QA Candidate; historical QA score v0.77.1: 9.6/10 (reported)">';
       host.appendChild(wrap);
     });
 
