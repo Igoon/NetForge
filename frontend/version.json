@@ -1,11 +1,11 @@
 {
-  "version": "0.78.4",
+  "version": "0.78.5",
   "releaseDate": "2026-12-01",
-  "title": "Audit Round 5: XP Event Propagation & Deterministic Ping",
-  "notes": "Kelulusan misi klasik kini memberi XP lewat NetForgeAddXP sehingga level, lencana, dan dompet toko ikut sinkron. Latensi ping klasik menjadi deterministik (tidak lagi acak per klik) dan selaras dengan simulator unified.",
+  "title": "Audit Round 6: Sunk Cost Integrity on Canvas Reset",
+  "notes": "Mengosongkan kanvas atau reset canvas tidak lagi mengembalikan biaya perbaikan Chaos yang sudah dibayar. Sebelumnya state.spent di-reset ke 0 sehingga pemain bisa 'refund' biaya repair $25 secara gratis lewat Kosongkan Canvas, Ulang latihan, atau Kosongkan Lab.",
   "changes": [
-    "Classic mission completion routes XP through NetForgeAddXP and fires netforge:xp-changed",
-    "Fallback still writes canonical XP and emits the event if the API is unavailable",
-    "Classic ping latency is deterministic per path instead of Math.random"
+    "Clear Canvas keeps already-paid Chaos repair cost (state.spent preserved)",
+    "resetCanvas() preserves sunk cost instead of wiping spent to 0",
+    "Undo still reverts both topology and spent"
   ]
 }
