@@ -250,7 +250,7 @@
   const catProfile=()=>API()?.getProfile?.()||'basics';
   const readCats=()=>{try{return JSON.parse(localStorage.getItem(CAT_KEY)||'{}')}catch{return {}}};
   function saveCat(value){const all=readCats();if(value)all[catProfile()]=value;else delete all[catProfile()];try{localStorage.setItem(CAT_KEY,JSON.stringify(all))}catch{}}
-  function spawnCatChaos(restoring=false) {
+  function spawnCatChaos(restoring=false, silent=false) {
     const canvas = $('nf400Canvas');
     if (!canvas) return false;
     const nodeEls = [...canvas.querySelectorAll('[data-node]')];
@@ -308,12 +308,12 @@
 
     if(!restoring)SFX.catMeow();
     const devName = (target.querySelector('strong, .name, b')?.textContent || 'perangkat').trim();
-    igaReact('AWAS! Si Oyen naik dan tidur di atas ' + devName + '! Klik kucingnya untuk membujuknya turun pakai ikan sebelum overheat!', 'panic', true);
-      try { const er = document.getElementById('nf775OfficeIncident'); if (er) { er.hidden=false; er.innerHTML = '<div class="eventbox"><b>🐱 Si Oyen — Insiden Kantor</b><p>Si Oyen tidur di atas perangkat! Klik gambar Si Oyen di kanvas untuk mengusirnya (+25 XP).</p></div>'; } } catch (_) {}
+    if(!silent)igaReact('AWAS! Si Oyen naik dan tidur di atas ' + devName + '! Klik kucingnya untuk membujuknya turun pakai ikan sebelum overheat!', 'panic', true);
+      if(!silent)try { const er = document.getElementById('nf775OfficeIncident'); if (er) { er.hidden=false; er.innerHTML = '<div class="eventbox"><b>🐱 Si Oyen — Insiden Kantor</b><p>Si Oyen tidur di atas perangkat! Klik gambar Si Oyen di kanvas untuk mengusirnya (+25 XP).</p></div>'; } } catch (_) {}
     return true;
   }
 
-  function restoreCat(){const saved=readCats()[catProfile()];const canvas=$('nf400Canvas');if(!saved||!canvas||canvas.hidden)return;if(!canvas.querySelector('.nf41-cat-overlay'))spawnCatChaos(true);const target=canvas.querySelector('.nf41-cat-hot');if(target){const talk=$('igaTalk');const msg='AWAS! Si Oyen tidur di atas perangkat! Klik kucingnya untuk membujuk turun pakai ikan.';const feedback=window.NetForgeActionFeedback;/* v0.80.14: pakai jendela waktu (until) saja; active() gagal karena graph berubah/teks bubble beda, sehingga insiden menimpa narasi aksi. */const recent=!!(feedback&&Date.now()<(feedback.until||0));if(talk&&!recent&&!window.NetForgeUniversalInventory?.chaosActive?.()&&talk.textContent!==msg&&!talk.textContent.includes('Si Oyen'))igaReact(msg,'panic',true);const er=$('nf775OfficeIncident');if(er&&!er.textContent.includes('Si Oyen')){er.hidden=false;er.textContent='🐱 Si Oyen — Insiden Kantor. Klik kucing di kanvas untuk mengatasi insiden (+25 XP).';}}}
+  function restoreCat(){const saved=readCats()[catProfile()];const canvas=$('nf400Canvas');if(!saved||!canvas||canvas.hidden)return;const feedback=window.NetForgeActionFeedback;const recent=!!(feedback&&Date.now()<(feedback.until||0));if(!canvas.querySelector('.nf41-cat-overlay'))spawnCatChaos(true,recent);const target=canvas.querySelector('.nf41-cat-hot');if(target){const talk=$('igaTalk');const msg='AWAS! Si Oyen tidur di atas perangkat! Klik kucingnya untuk membujuk turun pakai ikan.';if(talk&&!recent&&!window.NetForgeUniversalInventory?.chaosActive?.()&&talk.textContent!==msg&&!talk.textContent.includes('Si Oyen'))igaReact(msg,'panic',true);const er=recent?null:$('nf775OfficeIncident');if(er&&!er.textContent.includes('Si Oyen')){er.hidden=false;er.textContent='🐱 Si Oyen — Insiden Kantor. Klik kucing di kanvas untuk mengatasi insiden (+25 XP).';}}}
   setInterval(restoreCat,1000);
   window.addEventListener('netforge:unified-mission-opened',()=>setTimeout(restoreCat,100));
   window.addEventListener('netforge:unified-graph-changed',()=>setTimeout(restoreCat,100));
@@ -635,7 +635,7 @@
       const slot = document.createElement('div');
       slot.id = 'nf50MenuBadgeSlot';
       slot.className = 'nf50-menu-badge-slot';
-      slot.innerHTML = '<img src="./icons/badge-qa-v0.80.14.svg" alt="NET FORGE v0.80.14 - internally audited; browser acceptance pending">';
+      slot.innerHTML = '<img src="./icons/badge-qa-v0.80.15.svg" alt="NET FORGE v0.80.15 - internally audited; browser acceptance pending">';
       secRow.appendChild(slot);
     }
 
@@ -651,7 +651,7 @@
       const wrap = document.createElement('div');
       wrap.id = bid;
       wrap.className = 'nf50-intro-badge';
-      wrap.innerHTML = '<img src="./icons/badge-qa-v0.80.14.svg" alt="NET FORGE v0.80.14 - internally audited; browser acceptance pending">';
+      wrap.innerHTML = '<img src="./icons/badge-qa-v0.80.15.svg" alt="NET FORGE v0.80.15 - internally audited; browser acceptance pending">';
       host.appendChild(wrap);
     });
 

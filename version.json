@@ -1,12 +1,15 @@
 {
-  "version": "0.80.14",
+  "version": "0.80.15",
   "releaseDate": "2026-12-01",
-  "title": "Narasi Aksi Tidak Tertutup Insiden",
-  "notes": "Menindaklanjuti audit: saat Si Oyen aktif, gelembung IGA terus menampilkan teks insiden dan menimpa narasi aksi (hapus perangkat/repair). Penyebabnya restoreCat memakai active() yang gagal karena graph berubah/teks bubble tidak persis sama, sehingga menimpa tiap 1 detik. Kini restoreCat memakai jendela waktu (until) dari NetForgeActionFeedback, dan repair Chaos memancarkan narasi ke bubble IGA.",
+  "title": "Narasi Aksi Benar-benar Teratasi + RADIO Port",
+  "notes": "Review menunjukkan v0.80.14 gagal di perbaikan intinya: saat Si Oyen aktif, hapus perangkat & repair kabel tidak menampilkan narasi di gelembung/panel IGA. Akar masalah ditemukan lewat instrumentasi: restoreCat memanggil spawnCatChaos(true) yang menembakkan ulang teks insiden (mengabaikan jendela aksi), menimpa narasi. Kini restoreCat membuat overlay dalam mode SENYAP saat jendela aksi NetForgeActionFeedback aktif; penulis insiden kabel juga menghormati jendela itu. Juga diperbaiki: MODE PORT menerima port RADIO (getPort), penomoran memakai nama katalog (Desktop PC 1), Ulang latihan mereset budget penuh, dan log Chaos memakai detik agar entri tidak tergabung.",
   "changes": [
-    "restoreCat: hentikan penimpaan berbasis active() yang rapuh; pakai window waktu until (4 dtk)",
-    "Repair Chaos kini mengirim narasi '✓ Chaos teratasi: ...' ke bubble IGA (semua jalur)",
-    "Hapus perangkat & aksi lain yang memakai NetForgeActionFeedback.say kini benar-benar tampil di bubble",
-    "Suite regresi qa-v0.80.0 kini 27 pemeriksaan"
+    "restoreCat membangun overlay Si Oyen secara SENYAP saat feedback.until aktif (tidak menimpa narasi hapus/repair)",
+    "Penulis teks insiden kabel menghormati feedback.until (bukan active() yang rapuh)",
+    "MODE PORT: getPort menerima RADIO untuk perangkat wifi (memperbaiki 'Port belum tersedia di katalog')",
+    "nf78UnifiedLabel memakai nama katalog per tipe: 'Desktop PC 1' (bukan 'PC-01 1')",
+    "resetCanvas(full) + 'Ulang latihan' mereset budget penuh ke $1500",
+    "Log Chaos memakai jam:menit:detik sehingga repair berulang tidak tergabung",
+    "Suite regresi qa-v0.80.0 kini 28 pemeriksaan"
   ]
 }
