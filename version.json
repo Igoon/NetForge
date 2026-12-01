@@ -1,12 +1,13 @@
 {
-  "version": "0.80.16",
+  "version": "0.80.17",
   "releaseDate": "2026-12-01",
-  "title": "Narasi Aksi Prioritas di Bubble IGA",
-  "notes": "Lanjutan: hapus perangkat tidak lagi menampilkan Si Oyen, tetapi narasi hapus masih bisa tertimpa pesan 'Semua objective selesai'. Kini fungsi say() memprioritaskan pesan aksi: selama jendela aksi (NetForgeActionFeedback.until) aktif, hanya pesan aksi tersebut yang boleh mengubah gelembung IGA; narasi insiden maupun celebration lain ditahan hingga jendela berakhir. Repair juga tetap tampil (terverifikasi).",
+  "title": "Feed Pemicu & Panduan Tahap 5",
+  "notes": "Tindak lanjut review: entri pemicu Chaos kini memakai jam:menit:detik dan label perangkat bernomor (Router 1 / Desktop PC 1) sehingga tidak tampak dobel; label validator menyertakan IP perangkat; dan pesan PING Tahap 5 kini meminta pemain melakukan PING lagi setelah diperbaiki sebelum Periksa tahap.",
   "changes": [
-    "say(): selama feedback.until aktif, hanya pesan aksi yang boleh mengubah #igaTalk; narasi lain ditahan",
-    "Menutup celah celebration 'Semua objective selesai' yang menimpa teks hapus",
-    "Repair Chaos tetap bernarasi dan bertahan",
+    "Log pemicu Chaos: timestamp berdetik + label perangkat bernomor (nf78UnifiedLabel)",
+    "Label validator menyertakan IP: 'Desktop PC 2 (192.168.10.11)'",
+    "Pesan PING Tahap 5 menambahkan instruksi 'lakukan PING lagi lalu Periksa tahap'",
+    "Catatan: gelembung & panel IGA memakai elemen #igaTalk yang sama; perbaikan prioritas narasi v0.80.16 berlaku untuk keduanya",
     "Suite regresi qa-v0.80.0 kini 29 pemeriksaan"
   ]
 }
