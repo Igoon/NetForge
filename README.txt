@@ -1,4 +1,4 @@
-NET FORGE v0.80.2 - Perbaikan Label Perangkat: Binding Global nf78UnifiedLabel
+NET FORGE v0.80.3 - Inspeksi Kabel Berfungsi di Mode Bezier
 Created by I GO ON (Igoon)
 
 The intro now appears by default on startup even if earlier versions had saved the skip preference. The skip checkbox will continue to work for future launches after the player explicitly opts in. The replay button still forces playback.
