@@ -1,12 +1,11 @@
 {
-  "version": "0.78.9",
+  "version": "0.79.0",
   "releaseDate": "2026-12-01",
-  "title": "Audit Round 10: Keyboard-Dismissable Core Modals",
-  "notes": "Modal konfigurasi perangkat, detail port, dan dialog mulai misi kini bisa ditutup dengan Escape dan dikenali pembaca layar (role=dialog, aria-modal). Sebelumnya tiga modal inti itu hanya bisa ditutup lewat tombol, sehingga pengguna keyboard bisa terjebak.",
+  "title": "Audit Round 11: Reduced Motion Across Themes & Touch Targets",
+  "notes": "Tiga stylesheet tema tidak menghormati prefers-reduced-motion, sehingga aliran kabel, kedip LED, dan pulse diagnostik tetap beranimasi meski pengguna meminta gerak dikurangi. Tombol port pada kartu perangkat juga hanya sekitar 14px sehingga sulit ditekan di layar sentuh.",
   "changes": [
-    "deviceConfigModal, portModal and startModal respond to Escape",
-    "The three modals expose role=dialog and aria-modal=true",
-    "Clicking the modal backdrop also closes them",
-    "Escape propagation avoids double-close when focus is inside the modal"
+    "cable-telemetry-led.css, smart-fault-diagnostics.css and theme-blocky-arcade.css now respect prefers-reduced-motion",
+    "All three also stop their animations under the app's own motion-off toggle",
+    "Port buttons enlarge to a 24px minimum target on coarse pointers and narrow screens"
   ]
 }

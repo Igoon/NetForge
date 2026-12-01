@@ -2118,3 +2118,20 @@ body.nf4037-focus .layout>.left{display:none!important}
 /* v0.77.6: independent office incident slot */
 #nf775OfficeIncident[hidden]{display:none!important}
 #nf775OfficeIncident:not([hidden]){min-height:0;flex-shrink:0;margin-top:5px}
+
+/* v0.79.0: target sentuh. .port-jack hanya ~14px tinggi (font 7px + padding 3px),
+   jauh di bawah minimum WCAG 2.2 (24px) dan sulit ditekan di ponsel. Pada perangkat
+   pointer kasar / layar sempit, jack diperbesar dan jaraknya dilegakan. Di desktop
+   ukuran tetap kompak supaya seluruh bank port masih muat di kartu perangkat. */
+@media (pointer: coarse), (max-width: 640px) {
+  .port-bank { gap: 8px; margin-top: 6px; }
+  .port-jack {
+    min-width: 30px;
+    min-height: 24px;
+    font-size: 9.5px;
+    padding: 5px 6px;
+    border-radius: 6px;
+  }
+}
+/* Jaminan minimum target untuk tombol kecil lain di kartu perangkat. */
+.port-jack { min-height: 14px; }

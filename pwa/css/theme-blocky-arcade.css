@@ -1812,3 +1812,13 @@ body.nf65-theme-blocky #nf400Inventory button.nf400-device.nf71-locked,
 body.nf65-theme-blocky #nf400List button.nf400-device.nf71-locked {
   display: none !important;
 }
+
+/* v0.79.0: aliran kabel Wi-Fi tema Blocky juga harus berhenti saat reduced-motion. */
+@media (prefers-reduced-motion: reduce) {
+  body.nf65-theme-blocky #nf400Wires line[data-medium="wifi"],
+  body.nf65-theme-blocky #nf49BezierWires path.nf49-cable-core[data-medium="wifi"],
+  body.nf65-theme-blocky #nf49BezierWires path.nf49-cable-glow[data-medium="wifi"] { animation: none !important; }
+}
+body.motion-off.nf65-theme-blocky #nf400Wires line[data-medium="wifi"],
+body.motion-off.nf65-theme-blocky #nf49BezierWires path.nf49-cable-core[data-medium="wifi"],
+body.motion-off.nf65-theme-blocky #nf49BezierWires path.nf49-cable-glow[data-medium="wifi"] { animation: none !important; }

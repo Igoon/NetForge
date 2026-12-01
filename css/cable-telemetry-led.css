@@ -200,3 +200,16 @@ body.nf4-hide-labels #nf4WireBadges {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 10px;
 }
+
+/* v0.79.0: hormati preferensi reduced-motion - animasi aliran kabel & kedip LED
+   tidak boleh berjalan paksa bagi pengguna yang meminta gerak dikurangi. */
+@media (prefers-reduced-motion: reduce) {
+  #wires .nf4-wire-tx,
+  #nf400Wires .nf4-wire-tx,
+  #nf49BezierWires .nf4-wire-tx,
+  .nf4-led.act-tx { animation: none !important; }
+}
+body.motion-off #wires .nf4-wire-tx,
+body.motion-off #nf400Wires .nf4-wire-tx,
+body.motion-off #nf49BezierWires .nf4-wire-tx,
+body.motion-off .nf4-led.act-tx { animation: none !important; }

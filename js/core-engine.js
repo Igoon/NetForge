@@ -1,6 +1,6 @@
 /* === script:nf-release-metadata === */
 /* Version source for public app UI; module and export schema versions remain independent. */
-window.NETFORGE_RELEASE = Object.freeze({ version: "0.78.9", label: "v0.78.9", release: "Audit Round 10: Keyboard-Dismissable Core Modals" });
+window.NETFORGE_RELEASE = Object.freeze({ version: "0.79.0", label: "v0.79.0", release: "Audit Round 11: Reduced Motion & Touch Targets" });
 
 window.NetForgeSyncTotalXP = function() {
   let cur = 0;

@@ -297,3 +297,9 @@ body.nf60-exam-active.nf60-exam-locked .nf5-fault-badge {
     max-height: 50dvh;
   }
 }
+
+/* v0.79.0: pulse tombol diagnostik dimatikan saat pengguna meminta gerak dikurangi. */
+@media (prefers-reduced-motion: reduce) {
+  .nf5-diag-btn.has-error { animation: none !important; }
+}
+body.motion-off .nf5-diag-btn.has-error { animation: none !important; }
