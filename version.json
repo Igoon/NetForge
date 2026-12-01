@@ -1,12 +1,11 @@
 {
-  "version": "0.78.3",
+  "version": "0.78.4",
   "releaseDate": "2026-12-01",
-  "title": "Audit Round 4: Validation Integrity & Prefix Handling",
-  "notes": "Validasi misi tidak lagi lolos dengan daftar objective kosong, cek subnet/DHCP/DNS memakai prefix router yang sebenarnya (bukan /24 hardcoded), prefixMask menerima /31 dan /32, dan semua label perangkat memakai penomoran per tipe tanpa id mentah.",
+  "title": "Audit Round 5: XP Event Propagation & Deterministic Ping",
+  "notes": "Kelulusan misi klasik kini memberi XP lewat NetForgeAddXP sehingga level, lencana, dan dompet toko ikut sinkron. Latensi ping klasik menjadi deterministik (tidak lagi acak per klik) dan selaras dengan simulator unified.",
   "changes": [
-    "Empty objective list no longer counts as a passed mission",
-    "Subnet/DHCP/DNS checks use the router's real prefix instead of hardcoded /24",
-    "prefixMask accepts /31 and /32 host prefixes",
-    "Remaining raw node-id labels replaced with per-type numbering"
+    "Classic mission completion routes XP through NetForgeAddXP and fires netforge:xp-changed",
+    "Fallback still writes canonical XP and emits the event if the API is unavailable",
+    "Classic ping latency is deterministic per path instead of Math.random"
   ]
 }

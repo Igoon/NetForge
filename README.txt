@@ -1,4 +1,4 @@
-NET FORGE v0.78.3 - Audit Round 4: Validation Integrity & Prefix Handling
+NET FORGE v0.78.4 - Audit Round 5: XP Events & Deterministic Ping
 Created by I GO ON (Igoon)
 
 The intro now appears by default on startup even if earlier versions had saved the skip preference. The skip checkbox will continue to work for future launches after the player explicitly opts in. The replay button still forces playback.
