@@ -1,4 +1,4 @@
-NET FORGE v0.80.13 - Pesan Sukses Wi-Fi Diperjelas
+NET FORGE v0.80.14 - Narasi Aksi Tidak Tertutup Insiden
 Created by I GO ON (Igoon)
 
 The intro now appears by default on startup even if earlier versions had saved the skip preference. The skip checkbox will continue to work for future launches after the player explicitly opts in. The replay button still forces playback.

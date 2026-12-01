@@ -1,10 +1,12 @@
 {
-  "version": "0.80.13",
+  "version": "0.80.14",
   "releaseDate": "2026-12-01",
-  "title": "Pesan Sukses Wi-Fi Diperjelas",
-  "notes": "Perbaikan kecil lanjutan: pesan kompatibilitas Wi-Fi kini membedakan sukses ('Kedua perangkat punya adaptor Wi-Fi.') dan gagal ('...membutuhkan adaptor Wi-Fi.'), sehingga toast sukses kabel Wi-Fi tidak lagi membingungkan.",
+  "title": "Narasi Aksi Tidak Tertutup Insiden",
+  "notes": "Menindaklanjuti audit: saat Si Oyen aktif, gelembung IGA terus menampilkan teks insiden dan menimpa narasi aksi (hapus perangkat/repair). Penyebabnya restoreCat memakai active() yang gagal karena graph berubah/teks bubble tidak persis sama, sehingga menimpa tiap 1 detik. Kini restoreCat memakai jendela waktu (until) dari NetForgeActionFeedback, dan repair Chaos memancarkan narasi ke bubble IGA.",
   "changes": [
-    "nf4031Compatible: alasan Wi-Fi berbeda untuk sukses vs gagal",
-    "Toast sukses kabel Wi-Fi menyampaikan pesan positif"
+    "restoreCat: hentikan penimpaan berbasis active() yang rapuh; pakai window waktu until (4 dtk)",
+    "Repair Chaos kini mengirim narasi '✓ Chaos teratasi: ...' ke bubble IGA (semua jalur)",
+    "Hapus perangkat & aksi lain yang memakai NetForgeActionFeedback.say kini benar-benar tampil di bubble",
+    "Suite regresi qa-v0.80.0 kini 27 pemeriksaan"
   ]
 }

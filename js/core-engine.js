@@ -45,7 +45,7 @@ try{
     setTimeout(()=>{try{location.reload()}catch(_e){}},60);
   })();
 }catch(_e){}
-window.NETFORGE_RELEASE = Object.freeze({ version: "0.80.13", label: "v0.80.13", release: "Pesan Sukses Wi-Fi Diperjelas" });
+window.NETFORGE_RELEASE = Object.freeze({ version: "0.80.14", label: "v0.80.14", release: "Narasi Aksi Tidak Tertutup Insiden" });
 
 window.NetForgeSyncTotalXP = function() {
   let cur = 0;
@@ -4221,6 +4221,7 @@ function nf4046LinkDetails(index){
 function nf778LogChaosRepair(e){
  /* v0.80.10: nomor per tipe agar kabel pada pasangan sama dapat dibedakan. */const _na=node(e.a),_nb=node(e.b);const _lbl=n=>{try{const _cat=window.NetForgeUniversalInventory&&window.NetForgeUniversalInventory.catalog||[];const _d=_cat.find(x=>x.id===n.type)||{name:n.type};return window.nf78UnifiedLabel(_d,n)}catch(_x){return n.name||'Perangkat'}};const a=_na?_lbl(_na):'Perangkat',b=_nb?_lbl(_nb):'Perangkat';
  const text=new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})+' · 🛠️ Chaos selesai: '+a+' ↔ '+b+' diperbaiki ($25).';
+ try{/* v0.80.14: narasi repair ke bubble IGA agar tidak tertutup insiden Si Oyen. */window.NetForgeActionFeedback?.say('\u2713 Chaos teratasi: '+a+' \u2194 '+b+' diperbaiki ($25).','success');}catch(_e){}
  const key='netforge.chaosLog.v1';
  try{const entries=JSON.parse(localStorage.getItem(key)||'[]');localStorage.setItem(key,JSON.stringify([text,...(Array.isArray(entries)?entries:[])].slice(0,100)));}catch(err){console.warn('Chaos feed storage failed',err);}
  /* v0.80.9: live feed pakai #log bila ada, jika tidak #nf400Panel (feeds panel) — dulu bila #log belum dibuat (panel Log tertutup) entri hanya muncul setelah reload. */const host=document.getElementById('log')||document.getElementById('nf400Panel');if(host){const row=document.createElement('div');row.textContent=text;host.prepend(row);}

@@ -1,5 +1,5 @@
-/* NET FORGE v0.80.13 — Offline-Safe Modular Cache & Network-First Auto-Update */
-const RELEASE = '0.80.13';
+/* NET FORGE v0.80.14 — Offline-Safe Modular Cache & Network-First Auto-Update */
+const RELEASE = '0.80.14';
 const CACHE = 'netforge-pwa-v' + RELEASE;
 const ASSETS = [
   './index.html',
@@ -41,7 +41,7 @@ const ASSETS = [
   './icons/iga-panic.svg',
   './icons/iga-think.svg',
   './icons/iga-fail.svg',
-  './icons/badge-qa-v0.80.13.svg',
+  './icons/badge-qa-v0.80.14.svg',
   './icons/iga-blocky.svg',
   './icons/blocky/ap.svg',
   './icons/blocky/camera.svg',
