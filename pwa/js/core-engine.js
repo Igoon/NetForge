@@ -1,6 +1,6 @@
 /* === script:nf-release-metadata === */
 /* Version source for public app UI; module and export schema versions remain independent. */
-window.NETFORGE_RELEASE = Object.freeze({ version: "0.78.7", label: "v0.78.7", release: "Audit Round 8: Unreachable Proxmox Objectives Guarded" });
+window.NETFORGE_RELEASE = Object.freeze({ version: "0.78.8", label: "v0.78.8", release: "Audit Round 9: XP Event Consistency & Version Fallbacks" });
 
 window.NetForgeSyncTotalXP = function() {
   let cur = 0;
@@ -1888,7 +1888,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 (()=>{'use strict';
  // Never derive installed version from remotely fetched version.json.
  // This constant is compiled into the RUNNING HTML shell.
- const current=window.NETFORGE_RELEASE?.version||'0.77.3';
+ const current=window.NETFORGE_RELEASE?.version||'unknown';
  const secure=location.protocol==='https:'||['localhost','127.0.0.1'].includes(location.hostname);
  let deferredInstall=null,reg=null,waiting=null,reloaded=false,remote=null,checking=false,activeNew=false;
  const $=id=>document.getElementById(id);
@@ -2442,7 +2442,7 @@ function boot(){
  $('nf362Diagnose')?.addEventListener('click',diagnose); $('nf350Logout').addEventListener('click',logout);
  if(read(localStorage,REFRESH)){status('Memulihkan sesi secara otomatis…');refresh();}render();
 }
-window.NetForgeAuth={accessToken,isSignedIn:()=>sessionVerified&&Boolean(access)&&Date.now()<deadline&&Boolean(player),getPlayer:()=>player?{name:String(player.name||''),picture:String(player.picture||'')}:null,logout,refresh,version:'0.77.3'};
+window.NetForgeAuth={accessToken,isSignedIn:()=>sessionVerified&&Boolean(access)&&Date.now()<deadline&&Boolean(player),getPlayer:()=>player?{name:String(player.name||''),picture:String(player.picture||'')}:null,logout,refresh,version:(window.NETFORGE_RELEASE?.version||'0')};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
 })();
 ;
@@ -4223,7 +4223,9 @@ function everCompleted(profile){try{const d=JSON.parse(localStorage.getItem(VKEY
 function markEverCompleted(profile){try{const d=JSON.parse(localStorage.getItem(VKEY)||'{}');d[profile]=true;localStorage.setItem(VKEY,JSON.stringify(d))}catch{}}
 function syncXP(){if(typeof window.NetForgeSyncTotalXP==='function'){window.NetForgeSyncTotalXP(0);return;}let xp=0;try{xp=Math.max(0,Math.min(999999,Number(localStorage.getItem(XP_KEY))||0))}catch{}const el=$('xp');if(el)el.textContent=xp+' XP';const lv=document.querySelector('.level-stat strong');if(lv)lv.textContent='Lv. '+(Math.floor(xp/100)+1);}
 function render(){const root=$('nf404Progress');if(!root)return;syncXP();root.querySelector('.nf404-grid').replaceChildren();let finished=0;for(const k of PROFILES){const v=memory[k]||{attempts:0,best:0,completed:false};if(v.completed)finished++;const card=document.createElement('div');card.className='nf404-card';const label=document.createElement('strong');label.textContent=NAMES[k];const detail=document.createElement('span');detail.textContent=(v.completed?'✓ Selesai':'Belum selesai')+' · Skor terbaik '+v.best+'/100 · '+v.attempts+' evaluasi';const time=document.createElement('span');time.textContent=v.firstCompleted?'Pertama lulus: '+new Date(v.firstCompleted).toLocaleString('id-ID'):'Belum ada kelulusan';card.append(label,detail,time);root.querySelector('.nf404-grid').append(card)}root.querySelector('.nf404-summary').textContent=finished+' / 3 misi pernah diselesaikan (catatan lokal, tanpa XP resmi)';root.querySelector('.nf404-storage').textContent=stored?'Riwayat tersimpan di browser ini.':'Penyimpanan browser tidak tersedia; riwayat hanya bertahan selama sesi aktif.';window.dispatchEvent(new CustomEvent('netforge:unified-local-update',{detail:snapshot()}))}
-function record(report){if(!report||!PROFILES.includes(report.profile)||!Array.isArray(report.results)||!report.results.length)return false;const k=report.profile;const counted=report.results.filter(r=>r&&!r.na);const total=counted.length,passes=counted.filter(r=>r&&r.ok===true).length;const score=total?Math.round(passes/total*100):0;const complete=total>0&&passes===total;const now=new Date().toISOString();const prev=memory[k]||{attempts:0,best:0,completed:false,firstCompleted:null,lastRun:null};const firstComplete=complete&&!prev.completed&&!everCompleted(k);memory[k]={attempts:Math.min(999999,prev.attempts+1),best:Math.max(prev.best,score),completed:prev.completed||complete,firstCompleted:prev.firstCompleted||(complete?now:null),lastRun:now};save();render();if(firstComplete){markEverCompleted(k);try{const xk='netforge.local.xp.v1';localStorage.setItem(xk,String(Math.max(0,Number(localStorage.getItem(xk))||0)+100));}catch{}}syncXP();return true}
+function record(report){if(!report||!PROFILES.includes(report.profile)||!Array.isArray(report.results)||!report.results.length)return false;const k=report.profile;const counted=report.results.filter(r=>r&&!r.na);const total=counted.length,passes=counted.filter(r=>r&&r.ok===true).length;const score=total?Math.round(passes/total*100):0;const complete=total>0&&passes===total;const now=new Date().toISOString();const prev=memory[k]||{attempts:0,best:0,completed:false,firstCompleted:null,lastRun:null};const firstComplete=complete&&!prev.completed&&!everCompleted(k);memory[k]={attempts:Math.min(999999,prev.attempts+1),best:Math.max(prev.best,score),completed:prev.completed||complete,firstCompleted:prev.firstCompleted||(complete?now:null),lastRun:now};save();render();if(firstComplete){markEverCompleted(k);/* v0.78.8: sama seperti completeClassicMission - lewat NetForgeAddXP agar
+   event netforge:xp-changed terpicu (level, lencana, dompet toko ikut sinkron).
+   Penulisan langsung hanya fallback bila API tidak tersedia. */let _ok=false;try{if(typeof window.NetForgeAddXP==='function'){window.NetForgeAddXP(100);_ok=true}}catch{}if(!_ok){try{const xk='netforge.local.xp.v1';localStorage.setItem(xk,String(Math.max(0,Number(localStorage.getItem(xk))||0)+100));}catch{}}}syncXP();return true}
 function exportProgress(){const data={format:'netforge-local-progress-v1',version:'0.40.31',exportedAt:new Date().toISOString(),official:false,profiles:snapshot()};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='netforge-unified-progress-v0.77.3.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
  // v0.77.3: "Hapus Catatan Lokal" dulunya hanya memanggil confirm() native
  // (sering auto-dismiss di browser uji sehingga tombol tampak tidak berfungsi)
@@ -4701,7 +4703,7 @@ function compact(){
  // Preserve the live mission label via observation, not by removing its source element.
  if(label&&!label.dataset.nf4036Watched){label.dataset.nf4036Watched='1';new MutationObserver(()=>{caption.textContent=label.textContent}).observe(label,{subtree:true,characterData:true,childList:true})}
  // Hide deprecated duplicate marketing/version badge while retaining the mission caption.
- const eye=head.querySelector('.eyebrow');if(eye)eye.textContent=window.NETFORGE_RELEASE?.label||'v0.77.3';
+ const eye=head.querySelector('.eyebrow');if(eye)eye.textContent=window.NETFORGE_RELEASE?.label||'NET FORGE';
 }
 function init(){compact();requestAnimationFrame(compact);setTimeout(compact,500);setTimeout(compact,1700)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
@@ -5215,7 +5217,7 @@ $('nf48RateNav')?.addEventListener('click',open);$('nf48Close').addEventListener
 modal.addEventListener('click',e=>{if(e.target===modal)close()});
 modal.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();close()}else if(e.key==='Tab'){const nodes=[...modal.querySelectorAll('button,select,textarea,a[href]')].filter(n=>!n.disabled);const first=nodes[0],last=nodes[nodes.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}});
 stars.forEach(button=>button.addEventListener('click',()=>{rating=Number(button.dataset.rating);update()}));
-$('nf48Save').addEventListener('click',()=>{if(rating<1||rating>5){status('Pilih 1–5 bintang dahulu.');return}const c=$('nf48Category');const data={schema:1,rating,category:c.value,categoryLabel:c.options[c.selectedIndex].text,comment:$('nf48Comment').value.trim().slice(0,600),createdAt:new Date().toISOString(),appVersion:window.NETFORGE_RELEASE?.version||'0.77.3',scope:'local'};try{localStorage.setItem(KEY,JSON.stringify(data));render();status('✓ Rating tersimpan pada browser ini. Belum dikirim ke server.') }catch{status('Gagal menyimpan. Periksa izin penyimpanan browser.')} });
+$('nf48Save').addEventListener('click',()=>{if(rating<1||rating>5){status('Pilih 1–5 bintang dahulu.');return}const c=$('nf48Category');const data={schema:1,rating,category:c.value,categoryLabel:c.options[c.selectedIndex].text,comment:$('nf48Comment').value.trim().slice(0,600),createdAt:new Date().toISOString(),appVersion:window.NETFORGE_RELEASE?.version||'unknown',scope:'local'};try{localStorage.setItem(KEY,JSON.stringify(data));render();status('✓ Rating tersimpan pada browser ini. Belum dikirim ke server.') }catch{status('Gagal menyimpan. Periksa izin penyimpanan browser.')} });
 $('nf48Export').addEventListener('click',()=>{const d=parse();if(!d){status('Belum ada rating untuk diekspor.');return}const blob=new Blob([JSON.stringify(d,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='netforge-rating-'+d.appVersion+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);status('Rating diekspor. Ekspor tidak mengirim data ke server.');});
 window.NetForgeRatings={open,read:parse};
 })();
@@ -5287,7 +5289,7 @@ window.NetForgeRatings={open,read:parse};
  function distribution(d){const root=$('nf50Distribution');root.replaceChildren();const total=d.count||0;for(let i=5;i>=1;i--){const n=Number(d.distribution?.[String(i)]??0);const line=document.createElement('div');line.className='nf50-dist';const label=document.createElement('span');label.textContent=i+' ★';const meter=document.createElement('div');meter.className='nf50-meter';const fill=document.createElement('span');fill.style.width=(total?Math.max(0,Math.min(100,100*n/total)):0)+'%';meter.append(fill);const val=document.createElement('span');val.textContent=String(n);line.append(label,meter,val);root.append(line)}}
  async function stats(){const button=$('nf50Reload');button.disabled=true;msg('nf50SummaryMessage','Mengambil ringkasan dari server…');try{const d=await request('/ratings/summary');if(!d||!Number.isFinite(Number(d.average))||!Number.isInteger(d.count)||d.count<0||Number(d.average)<0||Number(d.average)>5)throw Error('Format respons statistik tidak valid.');$('nf50Avg').textContent=Number(d.average).toFixed(2)+' / 5';$('nf50Count').textContent=d.count.toLocaleString('id-ID');$('nf50Online').textContent='Terhubung';distribution(d);msg('nf50SummaryMessage','Statistik berasal dari backend resmi NET FORGE.')}catch(e){$('nf50Avg').textContent='—';$('nf50Count').textContent='—';$('nf50Online').textContent='Offline';$('nf50Distribution').textContent='Belum ada data server.';msg('nf50SummaryMessage','Tidak dapat memuat statistik komunitas: '+e.message)}finally{button.disabled=false}}
  $('nf50Reload').addEventListener('click',stats);$('nf50OpenRating').addEventListener('click',()=>{close();window.NetForgeRatings?.open?.()});
- function readForm(){return {kind:$('nf50Kind').value,title:$('nf50Title').value.trim(),description:$('nf50Description').value.trim(),severity:$('nf50Severity').value,app_version:window.NETFORGE_RELEASE?.version||'0.77.3'}}
+ function readForm(){return {kind:$('nf50Kind').value,title:$('nf50Title').value.trim(),description:$('nf50Description').value.trim(),severity:$('nf50Severity').value,app_version:window.NETFORGE_RELEASE?.version||'unknown'}}
  function restoreDraft(){try{const d=JSON.parse(localStorage.getItem(DRAFT)||'null');if(!d)return;$('nf50Kind').value=d.kind||'other';$('nf50Title').value=d.title||'';$('nf50Description').value=d.description||'';$('nf50Severity').value=d.severity||'medium'}catch{}}
  function save(){try{localStorage.setItem(DRAFT,JSON.stringify(readForm()));msg('nf50ReportMessage','✓ Draf disimpan di browser ini; belum dikirim ke server.')}catch{msg('nf50ReportMessage','Tidak dapat menyimpan draf pada browser ini.')}}
  $('nf50Draft').addEventListener('click',save);
@@ -5360,7 +5362,7 @@ function invalidate(){compared=null;const el=$('nf53-diff');if(el)el.replaceChil
 function init(){const settings=document.querySelector('#nf30Overlay .nf30-body');if(!settings||$('nf52-panel'))return;const panel=document.createElement('section');panel.id='nf52-panel';panel.innerHTML='<h3>☁️ Player Cloud Save</h3><p>Sinkronisasi manual antarperangkat melalui akun resmi. Bandingkan lebih dahulu, lalu pilih unggah atau pulihkan. Tidak ada sinkronisasi otomatis. Endpoint /player-sync harus tersedia di backend.</p><span id="nf53-state" role="status" aria-live="polite">Memeriksa koneksi…</span><div class="nf52-actions"><button id="nf52-check" type="button">🔍 Bandingkan Progres</button><button id="nf52-upload" type="button">☁ Unggah Progres Lokal</button><button id="nf52-restore" type="button">⬇ Pulihkan dari Server</button></div><div id="nf53-diff" class="nf53-diff" aria-label="Perbedaan progres tiap kategori"></div><label><input id="nf53-allow" type="checkbox"> Saya sudah membandingkan data dan mengizinkan penggantian progres server yang berbeda saat mengunggah.</label><pre id="nf52-status" role="status" aria-live="polite">Progres tetap tersimpan secara lokal. Masuk dengan akun resmi untuk membandingkan data di server.</pre><p>Cadangkan progres sebelum berpindah perangkat. XP dan hasil resmi tetap harus diverifikasi backend. Jangan unggah token atau kata sandi.</p>';settings.append(panel);
  $('nf52-check').addEventListener('click',()=>run(compare));$('nf52-upload').addEventListener('click',()=>run(upload));$('nf52-restore').addEventListener('click',()=>run(restore));
  window.addEventListener('netforge:auth-change',()=>{server=null;verifiedAccount=null;invalidate();status('Akun berubah. Bandingkan ulang progres server.')});window.addEventListener('online',refreshConnection);window.addEventListener('offline',refreshConnection);window.addEventListener('storage',e=>{if(e.key&&KEYS.includes(e.key)){invalidate();state('conflict','Progres tab lain berubah');status('Progres lokal diubah dari tab lain. Bandingkan ulang sebelum sinkronisasi.')}});refreshConnection()}
-window.NetForgePlayerSync={version:'0.77.3',collect,keys:KEYS.slice()};
+window.NetForgePlayerSync={version:(window.NETFORGE_RELEASE?.version||'0'),collect,keys:KEYS.slice()};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
 ;
@@ -5431,7 +5433,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  function close(){$('nf57Overlay').hidden=true;}
  function draw(){const q=BANK[current][index];$('nf57Step').textContent=(current==='foundation'?'Network Fundamentals':'Troubleshooting & Routing')+' · Soal '+(index+1)+'/6';$('nf57Question').textContent=q[0];const root=$('nf57Options');root.replaceChildren();q[1].forEach((opt,i)=>{const label=document.createElement('label');const radio=document.createElement('input');radio.type='radio';radio.name='nf57Answer';radio.value=String(i);radio.checked=answers[index]===i;radio.addEventListener('change',()=>{answers[index]=i;$('nf57Next').disabled=false;$('nf57Answered').textContent='Jawaban dipilih'});label.append(radio,document.createTextNode(opt));root.append(label)});$('nf57Previous').disabled=index===0;$('nf57Next').disabled=!Number.isInteger(answers[index]);$('nf57Next').textContent=index===5?'Nilai Jawaban':'Berikutnya →';$('nf57Answered').textContent=Number.isInteger(answers[index])?'Jawaban dipilih':'Pilih satu jawaban';}
  function start(){current=document.querySelector('input[name="nf57Track"]:checked')?.value==='troubleshoot'?'troubleshoot':'foundation';index=0;answers=[];view('Quiz');draw()}
- function finish(){const data=BANK[current];const correct=data.reduce((n,q,i)=>n+(answers[i]===q[2]?1:0),0);const history=read();history.push({track:current,correct,total:6,date:new Date().toISOString(),version:'0.77.3'});try{localStorage.setItem(KEY,JSON.stringify(history.slice(-30)))}catch{$('nf57Advice').textContent='Penyimpanan browser tidak tersedia. Hasil hanya berlaku untuk sesi ini.'}
+ function finish(){const data=BANK[current];const correct=data.reduce((n,q,i)=>n+(answers[i]===q[2]?1:0),0);const history=read();history.push({track:current,correct,total:6,date:new Date().toISOString(),version:(window.NETFORGE_RELEASE?.version||'0')});try{localStorage.setItem(KEY,JSON.stringify(history.slice(-30)))}catch{$('nf57Advice').textContent='Penyimpanan browser tidak tersedia. Hasil hanya berlaku untuk sesi ini.'}
  $('nf57Score').textContent=(correct>=5?'✓ Lulus latihan':'Perlu latihan ulang')+' · '+correct+'/6 ('+Math.round(correct/6*100)+'%)';$('nf57Advice').textContent=correct>=5?'Iga: Bagus! Kamu memahami sebagian besar konsep pada tantangan ini. Terapkan lagi pada topologi dan misi nyata dalam game.':'Iga: Pelajari penjelasan pada jawaban yang belum tepat, lalu praktikkan konsepnya di Lab sebelum mengulang.';const root=$('nf57Details');root.replaceChildren();data.forEach((q,i)=>{const item=document.createElement('div');item.className='nf57-result-item'+(answers[i]!==q[2]?' bad':'');const strong=document.createElement('strong');strong.textContent=(answers[i]===q[2]?'✓ ':'✕ ')+(i+1)+'. '+q[4];const desc=document.createElement('div');desc.textContent=q[3]+' Jawaban benar: '+q[1][q[2]]+'.';item.append(strong,desc);root.append(item)});summary();view('Results');$('nf57Results').scrollIntoView({block:'nearest'});window.dispatchEvent(new CustomEvent('netforge:assessment-complete',{detail:{track:current,correct,total:6,passed:correct>=5}}));}
  function init(){if(!$('nf57Open'))return;$('nf57Open').addEventListener('click',open);$('nf57Exit').addEventListener('click',close);$('nf57Overlay').addEventListener('click',e=>{if(e.target===$('nf57Overlay'))close()});$('nf57Start').addEventListener('click',start);$('nf57Previous').addEventListener('click',()=>{if(index>0){index--;draw()}});$('nf57Next').addEventListener('click',()=>{if(!Number.isInteger(answers[index]))return;if(index<5){index++;draw()}else finish()});$('nf57Retry').addEventListener('click',start);$('nf57Back').addEventListener('click',()=>{summary();view('Picker')});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('nf57Overlay').hidden)close()});window.addEventListener('storage',e=>{if(e.key===KEY)summary()});summary();}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
@@ -5479,7 +5481,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     try{document.getElementById('board')?.scrollIntoView({behavior:'smooth',block:'center'})}catch{};
   });
   $('nf58Check').addEventListener('click',render);
-  $('nf58Finish').addEventListener('click',()=>{if(!started||recorded)return;const r=render();const score=r.ok.filter(Boolean).length;const entry={at:new Date().toISOString(),score,passed:score===5,checks:r.ok,version:'0.77.3'};
+  $('nf58Finish').addEventListener('click',()=>{if(!started||recorded)return;const r=render();const score=r.ok.filter(Boolean).length;const entry={at:new Date().toISOString(),score,passed:score===5,checks:r.ok,version:(window.NETFORGE_RELEASE?.version||'0')};
     try{const h=history();h.unshift(entry);localStorage.setItem(KEY,JSON.stringify(h.slice(0,30)))}catch{$('nf58Status').textContent='Tidak dapat menyimpan riwayat: penyimpanan browser dibatasi.';return}
     recorded=true;started=false;$('nf58Status').textContent=`Hasil disimpan: ${score}/5. ${entry.passed?'Lulus! Iga menyarankan lanjut ke latihan routing.':'Iga menyarankan memperbaiki langkah yang belum terpenuhi dan mencoba kembali.'}`;render();showHistory();
   });
@@ -5526,7 +5528,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     window.NetForgeLab.enter('challenge');window.NetForgeLab.template('broken');started=true;recorded=false;pingProof=null;session++;baseline=stamp(labData());close();window.dispatchEvent(new CustomEvent('netforge:troubleshooting-start',{detail:{session}}));try{$('board')?.scrollIntoView({block:'center',behavior:'smooth'})}catch{}
   });
   $('nf59Check').addEventListener('click',render);
-  $('nf59Save').addEventListener('click',()=>{if(!started||recorded)return;const r=render();const score=r.ok.filter(Boolean).length;const entry={at:new Date().toISOString(),version:'0.77.3',score,passed:score===5,checks:r.ok,challenge:'broken-link-and-subnet'};
+  $('nf59Save').addEventListener('click',()=>{if(!started||recorded)return;const r=render();const score=r.ok.filter(Boolean).length;const entry={at:new Date().toISOString(),version:(window.NETFORGE_RELEASE?.version||'0'),score,passed:score===5,checks:r.ok,challenge:'broken-link-and-subnet'};
     try{const h=history();h.unshift(entry);localStorage.setItem(KEY,JSON.stringify(h.slice(0,40)))}catch{$('nf59Status').textContent='Penyimpanan riwayat tidak tersedia.';return}recorded=true;started=false;$('nf59Status').textContent=`Hasil tersimpan: ${score}/5 — ${entry.passed?'LULUS':'PERLU PERBAIKAN'}.`;renderHistory();render();
   });
   window.addEventListener('netforge:network-test',e=>{if(!started||!e.detail?.ok||e.detail?.trace)return;const d=labData();if(!d)return;const pcs=new Set(d.nodes.filter(n=>n.type==='pc').map(n=>String(n.id))),ids=[String(e.detail.source),String(e.detail.target)];if(ids[0]===ids[1]||!ids.every(id=>pcs.has(id)))return;const g=grade();if(!g.ok.slice(0,4).every(Boolean))return;pingProof={hash:stamp(d),session};if(!$('nf59Overlay').hidden)render()});
@@ -5574,7 +5576,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  try{window.NetForgeLab.import(d)}catch(e){$('nf60Status').textContent='Tidak dapat memuat skenario: '+e.message;return}active=true;saved=false;ping=null;session++;hintIndex=0;close();try{$('board')?.scrollIntoView({block:'center',behavior:'smooth'})}catch{}
  });
  $('nf60Check').addEventListener('click',render);$('nf60Hint').addEventListener('click',()=>{const hints=defs[scenario].hints;$('nf60Iga').textContent='Iga · Petunjuk '+(Math.min(hintIndex+1,hints.length))+'/'+hints.length+': '+hints[Math.min(hintIndex++,hints.length-1)]});
- $('nf60Save').addEventListener('click',()=>{if(!active||saved)return;const z=grade();const entry={at:new Date().toISOString(),version:'0.77.3',scenario,title:defs[scenario].title,score:z.score,passed:z.score===4,checks:z.checks};try{const h=history();h.unshift(entry);localStorage.setItem(KEY,JSON.stringify(h.slice(0,50)))}catch{$('nf60Status').textContent='Penyimpanan lokal gagal.';return}saved=true;active=false;showHistory();render();$('nf60Status').textContent=`Tersimpan: ${entry.score}/4 — ${entry.passed?'LULUS':'PERLU PERBAIKAN'}`});
+ $('nf60Save').addEventListener('click',()=>{if(!active||saved)return;const z=grade();const entry={at:new Date().toISOString(),version:(window.NETFORGE_RELEASE?.version||'0'),scenario,title:defs[scenario].title,score:z.score,passed:z.score===4,checks:z.checks};try{const h=history();h.unshift(entry);localStorage.setItem(KEY,JSON.stringify(h.slice(0,50)))}catch{$('nf60Status').textContent='Penyimpanan lokal gagal.';return}saved=true;active=false;showHistory();render();$('nf60Status').textContent=`Tersimpan: ${entry.score}/4 — ${entry.passed?'LULUS':'PERLU PERBAIKAN'}`});
  window.addEventListener('netforge:network-test',e=>{if(!active||!e.detail?.ok||e.detail?.trace)return;const d=lab();if(!d)return;const pcs=new Set(d.nodes.filter(n=>n.type==='pc').map(n=>String(n.id))),src=String(e.detail.source),dst=String(e.detail.target);if(src===dst||!pcs.has(src)||!pcs.has(dst))return;const g=grade();if(!g.checks.slice(0,3).every(Boolean))return;ping={session,sig:sig(d)};if(!$('nf60Overlay').hidden)render()});
  window.addEventListener('netforge:mission-changed',()=>{if(active&&!lab()){active=false;ping=null;if(!$('nf60Overlay').hidden)render()}});showHistory();render();
  }
@@ -5669,7 +5671,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
      note.textContent='Google Login memerlukan backend yang menyediakan /api/v1/auth/config, /auth/google, /me, dan refresh session. ZIP PWA saja tidak menyediakan API tersebut. Bila tombol login gagal, jalankan Diagnostik Google Login di panel ini.';
      auth.insertBefore(note,auth.children[2]||null);
    }
-   window.NetForgeAccountUI={open:openAccount,version:'0.77.3'};
+   window.NetForgeAccountUI={open:openAccount,version:(window.NETFORGE_RELEASE?.version||'0')};
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
 })();
@@ -5705,7 +5707,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   setTimeout(()=>observer.disconnect(),10000);
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
- window.NetForgeAccountLayout={version:'0.77.3',refresh:arrange};
+ window.NetForgeAccountLayout={version:(window.NETFORGE_RELEASE?.version||'0'),refresh:arrange};
 })();
 ;
 
@@ -5725,7 +5727,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  }
  const start=()=>{if(boot())return;let attempts=0;const timer=setInterval(()=>{if(boot()||++attempts>=20)clearInterval(timer)},150)};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
- window.NetForgeWorkspaceStability={version:'0.77.3'};
+ window.NetForgeWorkspaceStability={version:(window.NETFORGE_RELEASE?.version||'0')};
 })();
 ;
 
@@ -5767,7 +5769,7 @@ $('nf69Steps').innerHTML=steps.join('');$('nf69Status').textContent=steps.some(s
 function init(){if(!$('nf69Overlay')||!$('nf61Open'))return;const btn=document.createElement('button');btn.type='button';btn.id='nf69Open';btn.className=$('nf61Open').className;btn.textContent='📡 Frame Lab';$('nf61Open').insertAdjacentElement('afterend',btn);
 const open=()=>{focus=document.activeElement;$('nf69Overlay').hidden=false;refresh();$('nf69Close').focus();},close=()=>{$('nf69Overlay').hidden=true;focus?.focus?.();};btn.addEventListener('click',open);$('nf69Close').addEventListener('click',close);$('nf69Overlay').addEventListener('click',e=>{if(e.target===$('nf69Overlay'))close();});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('nf69Overlay').hidden)close();});$('nf69Refresh').addEventListener('click',refresh);$('nf69Run').addEventListener('click',run);$('nf69Clear').addEventListener('click',()=>{arpCache.clear();macTables.clear();$('nf69Steps').innerHTML='';$('nf69Status').textContent='Cache simulasi dibersihkan.';renderTables();});
 }
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();window.NetForgeFrameLab={version:'0.77.3',reset(){arpCache.clear();macTables.clear();lastKey=null;}};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();window.NetForgeFrameLab={version:(window.NETFORGE_RELEASE?.version||'0'),reset(){arpCache.clear();macTables.clear();lastKey=null;}};
 })();
 ;
 
@@ -5821,12 +5823,12 @@ saySegment(running,0);raf=requestAnimationFrame(frame);
 }
 function init(){if(!$('nf70Play')||!$('nf70Stop'))return;$('nf70Play').addEventListener('click',play);$('nf70Stop').addEventListener('click',()=>stop());window.addEventListener('pagehide',()=>stop());document.addEventListener('keydown',e=>{if(e.key==='Escape'&&running)stop();});}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
-window.NetForgePacketFlow={version:'0.77.3',stop,isRunning:()=>!!running};
+window.NetForgePacketFlow={version:(window.NETFORGE_RELEASE?.version||'0'),stop,isRunning:()=>!!running};
 })();
 ;
 
 /* === script:nf71-version-label-fix === */
-(()=>{'use strict';function sync(){const label=window.NETFORGE_RELEASE?.label||'v0.77.3';document.querySelectorAll('[data-nf-intro-version]').forEach(el=>{if(el.textContent!==label)el.textContent=label})}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',sync,{once:true});else sync();window.NetForgeReleaseLabels={sync};})();
+(()=>{'use strict';function sync(){const label=window.NETFORGE_RELEASE?.label||'NET FORGE';document.querySelectorAll('[data-nf-intro-version]').forEach(el=>{if(el.textContent!==label)el.textContent=label})}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',sync,{once:true});else sync();window.NetForgeReleaseLabels={sync};})();
 ;
 
 /* === script:nf4074-fab-cluster === */
