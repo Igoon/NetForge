@@ -1,11 +1,11 @@
 {
-  "version": "0.78.5",
+  "version": "0.78.6",
   "releaseDate": "2026-12-01",
-  "title": "Audit Round 6: Sunk Cost Integrity on Canvas Reset",
-  "notes": "Mengosongkan kanvas atau reset canvas tidak lagi mengembalikan biaya perbaikan Chaos yang sudah dibayar. Sebelumnya state.spent di-reset ke 0 sehingga pemain bisa 'refund' biaya repair $25 secara gratis lewat Kosongkan Canvas, Ulang latihan, atau Kosongkan Lab.",
+  "title": "Audit Round 7: VLAN/Trunk Editor for Unified Canvas",
+  "notes": "Misi 06 (VLAN Separation) kini dapat diselesaikan di kanvas terpadu: panel konfigurasi perangkat menambahkan editor VLAN per perangkat dan VLAN + mode Trunk untuk Switch, sehingga syarat yang dibaca validator (vlan 10/20 dan iface trunk) benar-benar bisa diisi.",
   "changes": [
-    "Clear Canvas keeps already-paid Chaos repair cost (state.spent preserved)",
-    "resetCanvas() preserves sunk cost instead of wiping spent to 0",
-    "Undo still reverts both topology and spent"
+    "Unified inspector adds a VLAN field for every device",
+    "Switch inspector adds an allowed-VLAN list and Access/Trunk mode selector",
+    "Values persist through sanitizeGraph and classicView, so mission 6 validation can pass"
   ]
 }

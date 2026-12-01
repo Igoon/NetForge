@@ -1,6 +1,6 @@
 /* === script:nf-release-metadata === */
 /* Version source for public app UI; module and export schema versions remain independent. */
-window.NETFORGE_RELEASE = Object.freeze({ version: "0.78.5", label: "v0.78.5", release: "Audit Round 6: Sunk Cost Integrity on Canvas Reset" });
+window.NETFORGE_RELEASE = Object.freeze({ version: "0.78.6", label: "v0.78.6", release: "Audit Round 7: VLAN/Trunk Editor for Unified Canvas" });
 
 window.NetForgeSyncTotalXP = function() {
   let cur = 0;
@@ -3768,6 +3768,22 @@ function inspector(){const el=$('nf400Inspector');if(!el)return;el.replaceChildr
   const help=document.createElement('p');help.textContent='IP utama di atas adalah alamat default router. Tambahkan IP pada port lain untuk menghubungkan subnet berbeda. Port yang tidak diisi menggunakan IP utama hanya pada port pertama.';interfaces.append(help);
   const connectedPorts=registry.router.ports;
   for(const port of connectedPorts){const label=document.createElement('label');label.textContent=port+' ';const field=document.createElement('input');field.placeholder='contoh 192.168.20.1/24';field.value=n.interfaces?.[port]||'';field.setAttribute('aria-label','IPv4 interface '+port);field.addEventListener('change',()=>{const value=field.value.trim();if(value&&!parseInterface(value)){msg('Iga: Gunakan format IPv4/prefix (contoh 192.168.20.1/24).');return}n.interfaces={...(n.interfaces||{})};if(value)n.interfaces[port]=value;else delete n.interfaces[port];persist();msg('✓ Interface '+port+' diperbarui.');});label.append(field);interfaces.append(label)}cfg.append(interfaces);
+  /* v0.78.6: Kanvas unified sebelumnya TIDAK punya field VLAN/Trunk sama sekali,
+     sehingga Misi 06 'VLAN Separation' mustahil diselesaikan (validasi membaca
+     n.config.vlan / n.config.iface yang tak pernah bisa diisi). Blok ini
+     menambahkan editor VLAN per perangkat dan VLAN+mode Trunk untuk Switch. */
+  if(n.type==='switch'){
+    const fs1=document.createElement('fieldset');fs1.className='nf401-settings';const lg=document.createElement('legend');lg.textContent='\u2699\uFE0F VLAN & Trunk (Switch)';fs1.append(lg);
+    const hint=document.createElement('p');hint.textContent='Isi daftar VLAN yang diizinkan (contoh 10,20) dan pilih mode antarmuka. Mode trunk dibutuhkan untuk membawa banyak VLAN antar switch/router.';fs1.append(hint);
+    const vlanLabel=document.createElement('label');vlanLabel.textContent='VLAN diizinkan ';const vlanInput=document.createElement('input');vlanInput.placeholder='10,20';vlanInput.value=n.vlan||'';vlanInput.setAttribute('aria-label','Daftar VLAN yang diizinkan');vlanInput.addEventListener('change',()=>{const raw=vlanInput.value.trim();if(raw){const bad=raw.split(',').map(s=>s.trim()).filter(s=>s&&(!/^\d{1,4}$/.test(s)||Number(s)<1||Number(s)>4094));if(bad.length){msg('Iga: VLAN harus angka 1-4094, pisahkan dengan koma (contoh 10,20).');return}}n.vlan=raw.replace(/\s+/g,'');persist();inspector();msg('\u2705 VLAN switch: '+(n.vlan||'kosong')+'.')});vlanLabel.append(vlanInput);fs1.append(vlanLabel);
+    const ifaceLabel=document.createElement('label');ifaceLabel.textContent='Mode antarmuka ';const sel=document.createElement('select');for(const [v,label] of [['access','Access (satu VLAN)'],['trunk','Trunk (banyak VLAN)']]){const o=document.createElement('option');o.value=v;o.textContent=label;sel.append(o)}sel.value=String(n.iface||'access').toLowerCase()==='trunk'?'trunk':'access';sel.addEventListener('change',()=>{n.iface=sel.value;persist();inspector();msg('\u2705 Mode antarmuka: '+sel.value+'.')});ifaceLabel.append(sel);fs1.append(ifaceLabel);
+    cfg.append(fs1);
+  } else {
+    const fs2=document.createElement('fieldset');fs2.className='nf401-settings';const lg2=document.createElement('legend');lg2.textContent='\u2699\uFE0F VLAN Perangkat';fs2.append(lg2);
+    const hint2=document.createElement('p');hint2.textContent='VLAN menentukan kelompok jaringan perangkat ini (mis. 10 untuk Admin, 20 untuk Staff).';fs2.append(hint2);
+    const vlanLabel2=document.createElement('label');vlanLabel2.textContent='VLAN ';const vlanInput2=document.createElement('input');vlanInput2.placeholder='10';vlanInput2.value=n.vlan||'';vlanInput2.setAttribute('aria-label','VLAN perangkat');vlanInput2.addEventListener('change',()=>{const raw=vlanInput2.value.trim();if(raw&&(!/^\d{1,4}$/.test(raw)||Number(raw)<1||Number(raw)>4094)){msg('Iga: VLAN harus angka 1-4094.');return}n.vlan=raw;persist();msg('\u2705 VLAN perangkat: '+(raw||'kosong')+'.')});vlanLabel2.append(vlanInput2);fs2.append(vlanLabel2);
+    cfg.append(fs2);
+  }
   const routes=document.createElement('fieldset');routes.className='nf401-settings';const caption=document.createElement('legend');caption.textContent='🧭 Static Routing';routes.append(caption);
   const hint=document.createElement('p');hint.textContent='Destination IPv4/CIDR dan next-hop harus berada pada subnet interface router yang aktif. Metric lebih rendah diprioritaskan untuk prefix sama.';routes.append(hint);
   const entries=document.createElement('div');routes.append(entries);

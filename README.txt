@@ -1,4 +1,4 @@
-NET FORGE v0.78.5 - Audit Round 6: Sunk Cost Integrity
+NET FORGE v0.78.6 - Audit Round 7: VLAN/Trunk Editor
 Created by I GO ON (Igoon)
 
 The intro now appears by default on startup even if earlier versions had saved the skip preference. The skip checkbox will continue to work for future launches after the player explicitly opts in. The replay button still forces playback.
