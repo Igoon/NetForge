@@ -45,7 +45,7 @@ try{
     setTimeout(()=>{try{location.reload()}catch(_e){}},60);
   })();
 }catch(_e){}
-window.NETFORGE_RELEASE = Object.freeze({ version: "0.80.18", label: "v0.80.18", release: "PING Tahap 5, Feed Live, & Label Bernomor" });
+window.NETFORGE_RELEASE = Object.freeze({ version: "0.80.19", label: "v0.80.19", release: "Label Kabel Grafik Bernomor" });
 
 window.NetForgeSyncTotalXP = function() {
   let cur = 0;
@@ -4206,7 +4206,7 @@ function nf4044ConnectPorts(aId,pa,bId,pb,medium){
  // tanpa pemeriksaan. Pesan sama persis dengan jalur connect().
  if(!canAfford(NF4072_CABLE_COST))return {ok:false,reason:'Budget tidak cukup untuk kabel ($'+NF4072_CABLE_COST+'). Sisa budget $'+budgetNow().toLocaleString('en-US')+'. '+emergencyShort(NF4072_CABLE_COST,'kabel')+' Jual perangkat untuk memulihkan budget.'};
  state.edges.push({uid:nf4092EdgeUid(),a:a.id,b:b.id,medium,portA:pa,portB:pb});
- const _em=emergencyNote(NF4072_CABLE_COST);persist();draw();msg('✓ Kabel '+a.name+':'+pa+' ↔ '+b.name+':'+pb+' · '+medium.toUpperCase()+'. '+c.reason+(_em||(' Sisa budget $'+budgetNow().toLocaleString('en-US')+'.')));
+ const _em=emergencyNote(NF4072_CABLE_COST);persist();draw();msg('✓ Kabel '+(function(nd){try{return window.nf78UnifiedLabel(registry[nd.type]||{name:nd.type},nd)}catch(_e){return nd.name||nd.type}})(a)+':'+pa+' ↔ '+(function(nd){try{return window.nf78UnifiedLabel(registry[nd.type]||{name:nd.type},nd)}catch(_e){return nd.name||nd.type}})(b)+':'+pb+' · '+medium.toUpperCase()+'. '+c.reason+(_em||(' Sisa budget $'+budgetNow().toLocaleString('en-US')+'.')));
  window.dispatchEvent(new CustomEvent('netforge:link-created',{detail:{from:a.id,to:b.id,portA:pa,portB:pb,medium}}));
  return {ok:true,reason:c.reason};
 }
@@ -5232,7 +5232,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    const infoA=nodePort(a,edge.portA),infoB=nodePort(b,edge.portB);
    const down=!api().isLinkActive?.(edge),speed=Math.min(infoA.speed,infoB.speed);
    line.classList.toggle('nf4045-down',down);line.classList.toggle('nf4045-fiber',edge.medium==='fiber');line.classList.toggle('nf4045-poe',edge.medium==='poe');line.classList.toggle('nf4045-good',!down);
-   const desc=(a.name||a.type)+' '+(edge.portA||'auto')+' ↔ '+(b.name||b.type)+' '+(edge.portB||'auto')+' · '+(edge.medium||'ethernet').toUpperCase()+' · '+(down?'LINK DOWN':edge.medium==='wifi'?'Wireless (simulasi)':speed+' Mbps (simulasi)');
+   const _dn=nd=>{try{const d=(window.NetForgeUniversalInventory.catalog||[]).find(x=>x.id===nd.type)||{name:nd.type};return window.nf78UnifiedLabel(d,nd)}catch(_e){return nd.name||nd.type}};const desc=_dn(a)+' '+(edge.portA||'auto')+' ↔ '+_dn(b)+' '+(edge.portB||'auto')+' · '+(edge.medium||'ethernet').toUpperCase()+' · '+(down?'LINK DOWN':edge.medium==='wifi'?'Wireless (simulasi)':speed+' Mbps (simulasi)');
    let title=line.querySelector('title');if(!title){title=document.createElementNS('http://www.w3.org/2000/svg','title');line.appendChild(title)}if(title.textContent!==desc)title.textContent=desc;
    /* v0.40.92: label deskriptif + geometri klik PINDAH ke hit-line — sebelumnya label "Laptop ETH0 ↔ Switch LAN3 · ..." (role=button) menempel di garis TERLIHAT (pointer-events:none) sementara yang bisa diklik adalah hit-line transparan (label generik, tanpa role), sehingga klik lewat referensi ditolak "covered". Garis terlihat kini hanya membawa <title> (tooltip hover). Hit-line juga disejajarkan ke geometri jack yang sama dengan garis terlihat (inset 28px layar agar tidak menutupi chip jack) — sebelumnya hit-line memakai geometri pusat node + inset 72px dari draw(), sehingga titik tengah garis terlihat bisa meleset dari area klik. */
    line.removeAttribute('aria-label');

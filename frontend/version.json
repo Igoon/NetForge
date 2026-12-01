@@ -1,12 +1,11 @@
 {
-  "version": "0.80.18",
+  "version": "0.80.19",
   "releaseDate": "2026-12-01",
-  "title": "PING Tahap 5, Feed Live, & Label Bernomor",
-  "notes": "Tindak lanjut review: (1) status PING Guided kini DIBATALKAN saat topologi berubah (link diubah/hapus/tambah) sehingga Tahap 5 mewajibkan PING ulang, bukan lolos dengan PING lama; (2) entri 'Chaos selesai' kini di-prepend ke KEDUA feed (#log Terminal DAN #nf400Panel Log & Trafik) sehingga terlihat SEGERA tanpa reload; (3) penomoran bernomor diterapkan pada terminal PING, aria-label kabel, kartu insiden Chaos (chaosBreak), dan teks bantuan Guided Tahap 3.",
+  "title": "Label Kabel Grafik Bernomor",
+  "notes": "Melengkapi konsistensi penomoran: label/title grafik kabel (yang muncul saat hover/telemetri) kini memakai nama bernomor 'Router 1 LAN1 ↔ Desktop PC 1 ETH0', dan toast sambung kabel juga memakai label bernomor.",
   "changes": [
-    "PING Guided batal saat graf/link berubah → Tahap 5 minta PING ulang",
-    "nf778LogChaosRepair prepend ke #log dan #nf400Panel sekaligus (tampil segera)",
-    "Terminal, aria-label kabel, chaosBreak, dan bantuan Tahap 3 memakai label bernomor (Router 1 / Desktop PC 1)",
-    "Suite regresi qa-v0.80.0 kini 30 pemeriksaan"
+    "Title/aria-label grafik kabel (nf4045) memakai nf78UnifiedLabel bernomor",
+    "Toast 'Kabel tersambung' memakai label bernomor",
+    "Menuntaskan sisa label template 'Router-01/PC-01' pada grafik kabel baru"
   ]
 }
