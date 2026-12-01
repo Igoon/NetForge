@@ -1,12 +1,12 @@
 {
-  "version": "0.78.2",
+  "version": "0.78.3",
   "releaseDate": "2026-12-01",
-  "title": "Audit Round 3: Undo/Redo Mode Routing & Difficulty Budget",
-  "notes": "Undo/Redo kini mengikuti kanvas yang aktif (tombol toolbar dan Ctrl+Z/Y tidak lagi menelan shortcut untuk state klasik yang tidak terlihat saat kanvas terpadu aktif). Budget awal kanvas terpadu kini mengikuti tingkat kesulitan (easy 1000 / normal 750 / hard 600) alih-alih selalu 1500.",
+  "title": "Audit Round 4: Validation Integrity & Prefix Handling",
+  "notes": "Validasi misi tidak lagi lolos dengan daftar objective kosong, cek subnet/DHCP/DNS memakai prefix router yang sebenarnya (bukan /24 hardcoded), prefixMask menerima /31 dan /32, dan semua label perangkat memakai penomoran per tipe tanpa id mentah.",
   "changes": [
-    "Toolbar Undo/Redo and Ctrl+Z/Y route to the active canvas history",
-    "Classic undo shortcuts no longer swallow keys while the unified canvas is active",
-    "Unified canvas starting budget follows the selected difficulty",
-    "History button disabled state tracks unified history events"
+    "Empty objective list no longer counts as a passed mission",
+    "Subnet/DHCP/DNS checks use the router's real prefix instead of hardcoded /24",
+    "prefixMask accepts /31 and /32 host prefixes",
+    "Remaining raw node-id labels replaced with per-type numbering"
   ]
 }
