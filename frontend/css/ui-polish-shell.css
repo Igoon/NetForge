@@ -1314,7 +1314,6 @@ body.nf400-mixed #nf32Hud {
 /* 3. Streamline Iga Coach Card: keep only the 2 clearest action buttons (Petunjuk & Tunjukkan) */
 #nf4034Coach .nf4034-actions #nf4042Tutorial,
 #nf4034Coach .nf4034-actions #nf4043Guide,
-#nf4034Coach .nf4034-actions #nf4044Connect,
 #nf4034Coach .nf4034-actions button[data-action="explain"],
 #nf4034Coach .nf4034-actions #nf4034Explain {
   display: none !important;

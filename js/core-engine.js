@@ -45,7 +45,7 @@ try{
     setTimeout(()=>{try{location.reload()}catch(_e){}},60);
   })();
 }catch(_e){}
-window.NETFORGE_RELEASE = Object.freeze({ version: "0.80.5", label: "v0.80.5", release: "Insiden Overheat Bertahan Setelah Reload" });
+window.NETFORGE_RELEASE = Object.freeze({ version: "0.80.6", label: "v0.80.6", release: "MODE PORT & Pemilih Kesulitan Terjangkau" });
 
 window.NetForgeSyncTotalXP = function() {
   let cur = 0;
@@ -6076,4 +6076,48 @@ if(window.MutationObserver){var mo=new MutationObserver(function(){collect()});t
   e.stopPropagation();
   closeEl(el);
  },true);
+})();
+
+/* === script:nf805-difficulty === */
+/* v0.80.6: pemilih kesulitan (EASY/NORMAL/HARDCORE) dulu terkurung di #startModal
+   legacy yang tak terjangkau pada alur unified. Kartu Kesulitan ditambahkan ke
+   Pengaturan (#nf30Overlay) dan memakai tombol [data-diff] tersembunyi agar logika
+   internal (variabel diff) tetap konsisten; pilihan disimpan dan diterapkan ulang. */
+(function nf805Difficulty(){
+ 'use strict';
+ var KEY='netforge.difficulty.v1';
+ var MAP={easy:{t:'\uD83D\uDFE2 EASY',l:'EASY'},normal:{t:'\uD83D\uDFE0 NORMAL',l:'NORMAL'},hard:{t:'\uD83D\uDD34 HARDCORE',l:'HARDCORE'}};
+ function apply(v){
+  try{var hb=document.querySelector('.difficulty [data-diff="'+v+'"]'); if(hb&&!hb.classList.contains('active'))hb.click();}catch(_e){}
+  var d=document.getElementById('difficultyLabel'); if(d)d.textContent=(MAP[v]||{}).l||'EASY';
+  try{window.updateBudgetUI&&window.updateBudgetUI();}catch(_e){}
+  try{window.NetForgeVisualFX&&window.NetForgeVisualFX.syncHardwareMicroFx&&window.NetForgeVisualFX.syncHardwareMicroFx();}catch(_e){}
+ }
+ function currentSel(){try{var a=document.querySelector('.difficulty [data-diff].active');return a?a.getAttribute('data-diff'):'easy';}catch(_e){return 'easy';}}
+ function paint(){
+  var card=document.getElementById('nf805DiffCard'); if(!card)return;
+  var cur=currentSel();
+  var btns=card.querySelectorAll('button[data-diff2]');
+  for(var i=0;i<btns.length;i++){var b=btns[i];var on=b.getAttribute('data-diff2')===cur;b.setAttribute('aria-pressed',on?'true':'false');b.style.outline=on?'2px solid #39eaff':'none';}
+ }
+ function build(){
+  var body=document.querySelector('#nf30Overlay .nf30-body');
+  if(!body)return false;
+  if(document.getElementById('nf805DiffCard'))return true;
+  var card=document.createElement('section');card.className='nf30-card';card.id='nf805DiffCard';
+  card.innerHTML='<h3 style="margin:0 0 8px">Kesulitan</h3><p style="margin:0 0 8px;opacity:.8;font-size:12px">Mempengaruhi anggaran & tingkat bantuan misi. Free Lab tetap $1.500.</p><div id="nf805DiffRow" style="display:flex;gap:6px;flex-wrap:wrap"></div>';
+  var row=card.querySelector('#nf805DiffRow');
+  var keys=['easy','normal','hard'];
+  for(var i=0;i<keys.length;i++){(function(v){
+    var b=document.createElement('button');b.type='button';b.setAttribute('data-diff2',v);b.textContent=MAP[v].t;
+    b.addEventListener('click',function(){apply(v);try{localStorage.setItem(KEY,JSON.stringify(v));}catch(_e){}paint();});
+    row.appendChild(b);
+  })(keys[i]);}
+  body.insertBefore(card,body.firstChild);
+  paint();
+  return true;
+ }
+ try{var sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv&&MAP[sv]){setTimeout(function(){apply(sv);paint();},700);}}catch(_e){}
+ var tries=0,iv=setInterval(function(){if(build()||++tries>40)clearInterval(iv);},300);
+ document.addEventListener('click',function(e){try{if(e.target&&e.target.closest&&e.target.closest('a[href="#nf30Overlay"]')){setTimeout(build,50);setTimeout(paint,90);}}catch(_e){}},true);
 })();
