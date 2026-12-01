@@ -1,6 +1,6 @@
 /* === script:nf-release-metadata === */
 /* Version source for public app UI; module and export schema versions remain independent. */
-window.NETFORGE_RELEASE = Object.freeze({ version: "0.78.8", label: "v0.78.8", release: "Audit Round 9: XP Event Consistency & Version Fallbacks" });
+window.NETFORGE_RELEASE = Object.freeze({ version: "0.78.9", label: "v0.78.9", release: "Audit Round 10: Keyboard-Dismissable Core Modals" });
 
 window.NetForgeSyncTotalXP = function() {
   let cur = 0;
@@ -698,6 +698,55 @@ window.NetForgeLab={
 };
 
 function reset(){startCampaignMission(mission||1);try{xp=Math.max(0,Number(localStorage.getItem('netforge.local.xp.v1'))||0)}catch{xp=0}updateStats();log('Misi diulang dari awal.');}
+
+/* v0.78.9: beberapa modal inti (konfigurasi perangkat, detail port, start/misi) tidak
+   bisa ditutup dengan Escape, dan sebagian tidak punya role=dialog/aria-modal sehingga
+   pembaca layar tidak mengenalinya sebagai dialog. Helper kecil ini melengkapinya
+   tanpa mengubah alur buka/tutup yang sudah ada. */
+(function nf789ModalA11y(){
+  const spec=[
+    { id:'deviceConfigModal', close:()=>{try{closeDeviceConfig()}catch(_e){document.getElementById('deviceConfigModal')?.classList.remove('open')}} },
+    { id:'portModal', close:()=>document.getElementById('portModal')?.classList.remove('open') },
+    { id:'startModal', close:()=>document.getElementById('startModal')?.classList.remove('open') }
+  ];
+  function isOpen(el){
+    if(!el)return false;
+    if(el.hasAttribute('hidden'))return false;
+    if(el.classList.contains('open'))return true;
+    try{const cs=getComputedStyle(el);return cs.display!=='none'&&cs.visibility!=='hidden'}catch(_e){return false}
+  }
+  const seen=new Set();
+  function wire(){
+    for(const item of spec){
+      const el=document.getElementById(item.id);
+      if(!el||seen.has(item.id))continue;
+      seen.add(item.id);
+      if(!el.hasAttribute('role'))el.setAttribute('role','dialog');
+      if(!el.hasAttribute('aria-modal'))el.setAttribute('aria-modal','true');
+      if(!el.hasAttribute('tabindex'))el.tabIndex=-1;
+      el.addEventListener('keydown',e=>{
+        if(e.key!=='Escape'||!isOpen(el))return;
+        e.preventDefault();
+        e.stopPropagation();
+        item.close();
+      });
+      el.addEventListener('pointerdown',e=>{if(e.target===el){item.close()}});
+    }
+  }
+  wire();
+  document.addEventListener('keydown',e=>{
+    if(e.key!=='Escape'||e.defaultPrevented)return;
+    for(const item of spec){
+      const el=document.getElementById(item.id);
+      if(el&&isOpen(el)&&el.dataset.nf789Handled!=='1'){
+        /* Hanya jalan bila fokus tidak berada di dalam modal (event handler modal
+           sudah menangani). Ini mencegah double-close. */
+        if(el.contains(document.activeElement))return;
+        e.preventDefault();item.close();return;
+      }
+    }
+  },true);
+})();
 
 document.querySelectorAll('.device').forEach(el=>el.addEventListener('click',()=>{let type=el.dataset.type;let idx=nodes.length;let spots=[[20,28],[50,25],[80,28],[25,70],[50,72],[78,70],[38,48],[65,50]];let p=spots[idx%spots.length];addNode(type,p[0],p[1])}));$('#connectBtn').onclick=()=>{connectMode=!connectMode;selected=null;pendingPort=null;$('#connectBtn').classList.toggle('good',connectMode);$('#connectBtn').textContent=connectMode?'✋ Exit connect mode':'🔌 Hubungkan kabel';$('#modeHint').textContent=connectMode?'Klik port LAN/ETH sumber, lalu port tujuan.':'Pilih perangkat dari inventory untuk mulai.';toast(connectMode?'Mode koneksi port aktif. Pilih port sumber.':'Mode koneksi selesai.');render()};$('#pingBtn').onclick=()=>runNetworkTest(false);$('#traceBtn').onclick=()=>runNetworkTest(true);$('#validateBtn').onclick=()=>{if(!missionConfig){toast('Mulai misi terlebih dahulu.');say('Klik Start Mission untuk memulai kontrak.');return}toast('Memeriksa objective jaringan...');validate()};$('#removeBtn').onclick=()=>{if(!selected){toast('Pilih perangkat di workspace terlebih dahulu.');return}nf364Checkpoint();let id=selected;nodes=nodes.filter(n=>n.id!==id);links=links.filter(l=>l.a!==id&&l.b!==id);selected=null;render();log('Perangkat dihapus dari workspace.');say('Perangkat dilepas. Kabel yang terhubung ikut terhapus.');};$('#resetBtn').onclick=()=>{if(confirm('Reset seluruh perangkat dan mulai ulang misi?'))reset()};$('#chaosBtn').onclick=triggerChaos;
 $('#motionToggle').onclick=()=>{const off=document.body.classList.toggle('motion-off');$('#motionToggle').textContent=off?'⏸️ Animasi: Nonaktif':'✨ Animasi: Aktif';$('#motionToggle').setAttribute('aria-pressed',String(!off));toast(off?'Animasi dinonaktifkan':'Animasi diaktifkan')};$('#upsBtn').onclick=()=>{if(upsInstalled)return;if(budget<150){toast('Dana tidak cukup untuk membeli UPS.');return}budget-=150;upsInstalled=true;updateStats();log('UPS dipasang. Sistem memiliki cadangan daya sementara.');say('UPS terpasang! Saat listrik padam, kita punya waktu untuk recovery.');toast('UPS INSTALLED!')};$('#cableBtn').onclick=()=>{if(cableProtected)return;if(budget<100){toast('Dana tidak cukup untuk cable protector.');return}budget-=100;cableProtected=true;updateStats();log('Cable protector dipasang. Risiko kerusakan kabel oleh hewan berkurang.');say('Kabel sekarang lebih terlindungi. Semoga tikus mencari camilan lain.');toast('CABLE PROTECTION ACTIVE!')};$('#hostBtn').onclick=()=>{if(hostInstalled)return;if(budget<250){toast('Dana tidak cukup untuk host Proxmox.');return}budget-=250;hostInstalled=true;updateStats();render();log('Proxmox VE berhasil dipasang pada physical server.');say('Proxmox aktif! Sekarang kita bisa membuat VM dan LXC.');toast('PROXMOX HOST ONLINE!')};$('#vmBtn').onclick=()=>deployGuest('vm');$('#lxcBtn').onclick=()=>deployGuest('lxc');$('#dockerBtn').onclick=()=>deployGuest('docker');$('#acBtn').onclick=()=>{if(acInstalled){toast('AC sudah terpasang.');return}if(budget<220){toast('Dana tidak cukup untuk memasang AC.');return}budget-=220;acInstalled=true;temp=Math.max(24,temp-5);updateStats();log('AC ruang server dipasang. Temperatur mulai terkendali.');say('Akhirnya server room adem. Server juga butuh lingkungan yang nyaman!');toast('SERVER AC INSTALLED!')};

@@ -1,11 +1,12 @@
 {
-  "version": "0.78.8",
+  "version": "0.78.9",
   "releaseDate": "2026-12-01",
-  "title": "Audit Round 9: XP Event Consistency & Version Fallbacks",
-  "notes": "Bonus XP kelulusan validator kini lewat NetForgeAddXP sehingga level, lencana, dan dompet toko ikut tersinkron seperti kelulusan misi klasik. Semua fallback versi hardcoded 0.77.3 dihapus agar laporan bug dan label modul tidak pernah mengaku versi lama.",
+  "title": "Audit Round 10: Keyboard-Dismissable Core Modals",
+  "notes": "Modal konfigurasi perangkat, detail port, dan dialog mulai misi kini bisa ditutup dengan Escape dan dikenali pembaca layar (role=dialog, aria-modal). Sebelumnya tiga modal inti itu hanya bisa ditutup lewat tombol, sehingga pengguna keyboard bisa terjebak.",
   "changes": [
-    "Validator first-completion XP goes through NetForgeAddXP and fires netforge:xp-changed",
-    "Removed stale '0.77.3' fallbacks in version labels and bug-report payload",
-    "Module API version fields now derive from NETFORGE_RELEASE"
+    "deviceConfigModal, portModal and startModal respond to Escape",
+    "The three modals expose role=dialog and aria-modal=true",
+    "Clicking the modal backdrop also closes them",
+    "Escape propagation avoids double-close when focus is inside the modal"
   ]
 }
