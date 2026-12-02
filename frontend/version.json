@@ -1,12 +1,11 @@
 {
-  "version": "0.80.38",
+  "version": "0.80.39",
   "releaseDate": "2026-12-02",
-  "title": "Fit dari BBox Terukur (0.5-1.5) + Auto-Fit",
-  "notes": "Mengikuti spesifikasi reviewer: Fit menghitung dari getBoundingClientRect container yang terlihat dan bounding box semua perangkat, zoom = min(W/bW,H/bH)*0.9 dengan clamp 0.5..1.5 (boleh zoom-in, tidak dikunci 100%), lalu memusatkan. Auto-Fit dipanggil via double requestAnimationFrame setelah menambah perangkat, memuat template, dan berpindah workspace. Tersedia log debug Fit (window.__NF_FIT_DEBUG).",
+  "title": "Satu Accessor Objective + Konteks Metrik",
+  "notes": "Menambahkan window.NetForgeGetActiveObjectives() sebagai satu sumber pembacaan objective per konteks (Misi / Lab / Guided Lab) beserta nama metrik, dan menambahkan konteks metrik pada label progres ('X / 5 objectives · Misi 01') serta status IGA ('Misi · X / Y'). Denominator misi tetap tetap 5 per misi; perbedaan angka antar tampilan kini berlabel jelas. Logika kelulusan misi tidak diubah.",
   "changes": [
-    "center(): bbox terukur + *0.9 + clamp 0.5..1.5 + pusatkan",
-    "window.NetForgeFit diekspos",
-    "Auto-Fit double-rAF setelah add() dan switch/reload profil",
-    "Log debug Fit opsional (window.__NF_FIT_DEBUG)"
+    "window.NetForgeGetActiveObjectives(): {name,done,total,complete,mode}",
+    "Label progres misi menyertakan '· Misi NN'",
+    "Status IGA misi berawalan 'Misi ·'"
   ]
 }

@@ -45,7 +45,7 @@ try{
     setTimeout(()=>{try{location.reload()}catch(_e){}},60);
   })();
 }catch(_e){}
-window.NETFORGE_RELEASE = Object.freeze({ version: "0.80.38", label: "v0.80.38", release: "Fit dari BBox Terukur (0.5-1.5) + Auto-Fit" });
+window.NETFORGE_RELEASE = Object.freeze({ version: "0.80.39", label: "v0.80.39", release: "Satu Accessor Objective + Konteks Metrik" });
 
 window.NetForgeSyncTotalXP = function() {
   let cur = 0;
@@ -419,12 +419,14 @@ function updateObjectives(){
   labels=['Install Proxmox','Konfigurasi management network dan vmbr0',`Deploy ${missionConfig.vms} VM`,`Deploy ${missionConfig.lxcs} LXC`,`Deploy ${missionConfig.dockers} Docker`,'RAM guest dalam batas'];
  }
  $('#objectives').innerHTML=checks.map((v,i)=>`<div class="objective"><span>${v?'✓':'○'}</span><span style="color:${v?'#8de5bb':'#d1deee'}">${labels[i]}</span></div>`).join('');
- let done=checks.filter(Boolean).length;$('#progressBar').style.width=done/checks.length*100+'%';$('#progressText').textContent=done+' / '+checks.length+' objectives';
+ let done=checks.filter(Boolean).length;$('#progressBar').style.width=done/checks.length*100+'%';$('#progressText').textContent=done+' / '+checks.length+' objectives · Misi '+String((missionConfig&&missionConfig.id)||'').padStart(2,'0');
  // v0.77.3: di Unified Canvas tombol validasi klasik dialihkan ke validator unified,
  // jadi misi klasik diselesaikan otomatis begitu semua objective terpenuhi.
  if(document.body.classList.contains('nf400-mixed')&&missionConfig&&Array.isArray(checks)&&checks.length&&checks.every(Boolean))completeClassicMission();
  return checks;
 }
+/* v0.80.39: satu accessor objective per konteks (nama metrik jelas) untuk dipakai tampilan mana pun. */
+window.NetForgeGetActiveObjectives=function(){try{if(window.NetForgeLab&&window.NetForgeLab.active&&window.NetForgeLab.active()){var m=window.NetForgeLab.mode&&window.NetForgeLab.mode();if(m==='guided'){var g=window.NetForgeGuidedProgress&&window.NetForgeGuidedProgress();var d=g?(g.index||0):0;return {name:'Guided Lab',done:d,total:5,complete:!!(g&&(g.finished||d>=5)),mode:'guided'};}var gg=window.NetForgeGuidedProgress&&window.NetForgeGuidedProgress();return {name:'Lab',done:(gg&&gg.done)||0,total:(gg&&gg.total)||4,complete:false,mode:'lab'};}var rows=[].slice.call(document.querySelectorAll('#objectives .objective'));if(rows.length){var dn=rows.filter(function(r){return /\u2713/.test(r.textContent);}).length;return {name:'Misi',done:dn,total:rows.length,complete:dn===rows.length,mode:'mission'};}}catch(_e){}return {name:'Misi',done:0,total:5,complete:false,mode:'mission'};};
 function startCampaignMission(next){
  // Mulai misi sebagai sesi baru: reset state JavaScript DAN elemen visual yang dibuat dinamis.
  mission=next;missionConfig=generateContract(next);won=false;
@@ -4845,7 +4847,7 @@ function init(){
   const newStage=!s.started?'SIAP BERMAIN':s.complete?(s.lab?'LATIHAN SELESAI':'MISI TUNTAS'):(s.lab?'TAHAP BERIKUTNYA':'OBJECTIVE BERIKUTNYA');
   get('nf4034Stage').textContent=newStage;
   get('nf4034Step').textContent=!s.started?'Pilih kesulitan untuk memulai':s.complete?(s.lab?(s.labMode==='guided'?'Latihan selesai! Semua 5 tahap berhasil.':'Semua pemeriksaan dasar Lab lulus!'):'Semua objective terpenuhi!'):s.goal||'Persiapan misi';
-  get('nf4034Status').textContent=s.labLabel||`${s.done} / ${s.total} objective selesai`;
+  get('nf4034Status').textContent=s.labLabel||`Misi · ${s.done} / ${s.total} objective selesai`;
   get('nf4034Presence').textContent=s.complete?(s.lab?'● LATIHAN SELESAI':'● MISI TUNTAS'):'● SIAP MEMBANTU';
   get('nf4034Foot').textContent=s.complete?(s.lab?(s.labMode==='guided'?'Latihan selesai — skor tersimpan di browser ini':'Pemeriksaan dasar Lab lulus — lanjutkan eksperimen.'):'Periksa validasi, lalu lanjutkan misi'):'Klik Petunjuk untuk bantuan bertingkat';
   coach.classList.toggle('nf4034-complete',s.complete);
