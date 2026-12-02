@@ -1,11 +1,11 @@
 {
-  "version": "0.80.39",
+  "version": "0.80.40",
   "releaseDate": "2026-12-02",
-  "title": "Satu Accessor Objective + Konteks Metrik",
-  "notes": "Menambahkan window.NetForgeGetActiveObjectives() sebagai satu sumber pembacaan objective per konteks (Misi / Lab / Guided Lab) beserta nama metrik, dan menambahkan konteks metrik pada label progres ('X / 5 objectives · Misi 01') serta status IGA ('Misi · X / Y'). Denominator misi tetap tetap 5 per misi; perbedaan angka antar tampilan kini berlabel jelas. Logika kelulusan misi tidak diubah.",
+  "title": "Validator Tak Menimpa Objective Misi",
+  "notes": "Akar lonjakan denominator (0/5 vs 4/4): validator unified menulis ke #objectives/#progressBar/#progressText — elemen yang sama dengan objective misi — sehingga menimpa 5 objective misi dengan 4 pemeriksaan konektivitas. Kini saat misi klasik aktif, validator TIDAK menulis ke panel itu (panel milik objective misi); tanpa misi (Free) validator tetap boleh menampilkannya. Logika kelulusan misi tidak berubah.",
   "changes": [
-    "window.NetForgeGetActiveObjectives(): {name,done,total,complete,mode}",
-    "Label progres misi menyertakan '· Misi NN'",
-    "Status IGA misi berawalan 'Misi ·'"
+    "Validator tidak menulis #objectives/#progressText saat misi aktif",
+    "Objective misi tetap denominator 5 dan label '· Misi NN'",
+    "Free/validator tetap menampilkan pemeriksaan konektivitas"
   ]
 }

@@ -45,7 +45,7 @@ try{
     setTimeout(()=>{try{location.reload()}catch(_e){}},60);
   })();
 }catch(_e){}
-window.NETFORGE_RELEASE = Object.freeze({ version: "0.80.39", label: "v0.80.39", release: "Satu Accessor Objective + Konteks Metrik" });
+window.NETFORGE_RELEASE = Object.freeze({ version: "0.80.40", label: "v0.80.40", release: "Validator Tak Menimpa Objective Misi" });
 
 window.NetForgeSyncTotalXP = function() {
   let cur = 0;
@@ -4379,9 +4379,10 @@ function render(commit=false,viaChange=false){const select=$('nf402Mission'),out
    }
   }else{
    const targets=$('objectives'),progress=$('progressBar'),label=$('progressText');
-   if(targets){targets.replaceChildren();for(const item of report.results){const line=document.createElement('div');line.className='objective';const sign=document.createElement('span');sign.textContent=item.na?'–':item.ok?'✓':'○';const text=document.createElement('span');text.textContent=item.label;line.append(sign,text);targets.append(line)}}
-   if(progress)progress.style.width=(displayComplete?100:(100*report.passed/Math.max(1,report.total)))+'%';
-   if(label)/* v0.80.35: bedakan validator konektivitas dari objective misi agar denominator berbeda tidak tampak kontradiktif. */label.textContent=report.passed+' / '+report.total+' pemeriksaan konektivitas'+(displayComplete?(latched?' · LULUS (terkunci)':' · LULUS'):'');
+   /* v0.80.40: saat misi klasik aktif, panel #objectives/#progressText MILIK objective misi; validator tidak boleh menimpanya (penyebab denominator berubah 4 vs 5). */var _mc=!!(window.NetForgeClassicMission&&window.NetForgeClassicMission.active&&window.NetForgeClassicMission.active());
+   if(targets&&!_mc){targets.replaceChildren();for(const item of report.results){const line=document.createElement('div');line.className='objective';const sign=document.createElement('span');sign.textContent=item.na?'–':item.ok?'✓':'○';const text=document.createElement('span');text.textContent=item.label;line.append(sign,text);targets.append(line)}}
+   if(progress&&!_mc)progress.style.width=(displayComplete?100:(100*report.passed/Math.max(1,report.total)))+'%';
+   if(label&&!_mc)label.textContent=report.passed+' / '+report.total+' pemeriksaan konektivitas'+(displayComplete?(latched?' · LULUS (terkunci)':' · LULUS'):'');
   }
  }
  if(commit===true){window.NetForgeMissionProgress?.record?.(report);autoRecorded[report.profile]=true;}
