@@ -1,12 +1,12 @@
 {
-  "version": "0.80.43",
-  "releaseDate": "2026-12-02",
-  "title": "Ledger Transaksi Budget",
-  "notes": "Menambahkan state.ledger[] berisi {t,type,amount,balanceAfter,label} untuk pembelian perangkat, kabel, refund perangkat/kabel, perbaikan Chaos, dan reset. Entri beli/refund/repair juga ditampilkan di feed Log & Trafik (kabel dicatat tanpa feed agar tidak spam). Ledger dipertahankan melewati reload (sanitizeGraph). Tersedia window.NetForgeGetLedger() untuk audit.",
+  "version": "0.80.7",
+  "releaseDate": "2026-12-01",
+  "title": "MODE PORT Tidak Lagi Dipangkas",
+  "notes": "Perbaikan lanjutan: ternyata tombol 'Sambung port' (MODE PORT) disembunyikan oleh fungsi pruneRedundantUI di ui-shell.js (inline display:none setiap klik), bukan hanya CSS. Kondisi pemangkasan untuk 'sambung port' dihapus sehingga bar MODE PORT dapat dibuka lewat tombolnya.",
   "changes": [
-    "state.ledger[] + nfLedger()",
-    "Entri feed '💸 ... sisa $...' untuk beli/refund/repair",
-    "Ledger disimpan & dipulihkan (sanitizeGraph)",
-    "window.NetForgeGetLedger()"
+    "ui-shell.js: pruneRedundantUI tidak lagi menyembunyikan tombol ber-teks 'sambung port'",
+    "Tetap memangkas tombol 'jelaskan' dan 'panduan' yang benar-benar redundan",
+    "Tombol '🔗 Sambung port' kini tampil di baris aksi IGA dan membuka bar MODE PORT",
+    "Suite regresi qa-v0.80.0 memeriksa ui-shell tidak memangkas 'sambung port'"
   ]
 }

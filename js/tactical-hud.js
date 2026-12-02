@@ -807,7 +807,7 @@
         }
       }
       setWasteMode(false);
-      if (deleted){let _nm=target?.name||id;try{const _c=(window.NetForgeUniversalInventory&&window.NetForgeUniversalInventory.catalog)||[];const _d=_c.find(x=>x.id===(target&&target.type));if(_d&&window.nf78UnifiedLabel)_nm=window.nf78UnifiedLabel(_d,target);}catch(_e){}showToast('Perangkat ' + _nm + ' dihapus 🗑️');}
+      if (deleted) showToast('Perangkat ' + (target?.name || id) + ' dihapus 🗑️');
     }
   }
   document.addEventListener('pointerdown', handleWasteTrigger, true);
