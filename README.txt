@@ -1,4 +1,4 @@
-NET FORGE v0.80.36 - Arbiter Prioritas IGA Tunggal
+NET FORGE v0.80.37 - Fit Setelah Layout (rAF)
 Created by I GO ON (Igoon)
 
 The intro now appears by default on startup even if earlier versions had saved the skip preference. The skip checkbox will continue to work for future launches after the player explicitly opts in. The replay button still forces playback.

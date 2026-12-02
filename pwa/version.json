@@ -1,11 +1,10 @@
 {
-  "version": "0.80.36",
+  "version": "0.80.37",
   "releaseDate": "2026-12-02",
-  "title": "Arbiter Prioritas IGA Tunggal",
-  "notes": "Menambahkan satu arbiter teks IGA dengan urutan prioritas tetap: Overheat > Streaming > Chaos kabel > Si Oyen > misi. Ticker menegakkan pesan insiden berprioritas tertinggi (tidak menimpa narasi aksi selama jendela NetForgeActionFeedback), sehingga dua penulis tidak lagi saling menimpa bergantung urutan render.",
+  "title": "Fit Setelah Layout (rAF)",
+  "notes": "Sesuai saran reviewer: Fit dipanggil lewat requestAnimationFrame agar dihitung setelah kanvas punya ukuran/layout selesai (mencegah Fit 'tidak berefek' bila dipanggil terlalu dini). Auto-Fit template juga menunggu tick layout.",
   "changes": [
-    "window.NetForgeIgaPriority(): Overheat > Streaming > Chaos > Si Oyen",
-    "Ticker 900ms menegakkan prioritas; menghormati jendela aksi",
-    "Tidak mengubah penulis lama (risiko rendah) — arbiter menimpa teks insiden ke prioritas tertinggi"
+    "Tombol Fit memanggil center() via requestAnimationFrame",
+    "Auto-Fit template menunggu tick layout"
   ]
 }
