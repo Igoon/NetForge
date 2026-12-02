@@ -1,10 +1,11 @@
 {
-  "version": "0.80.25",
+  "version": "0.80.26",
   "releaseDate": "2026-12-02",
-  "title": "Bantuan & Peringatan Chaos Konsisten",
-  "notes": "B1: saat PING dibatalkan karena topologi berubah, panel Bantuan Interaktif (#nf361IgaContext) kini ikut menulis 'Topologi berubah — lakukan PING ulang' (tidak lagi bertentangan). B7: peringatan Chaos lintas-workspace tidak lagi bergantung pada banner sehingga juga berlaku untuk Chaos yang dipicu di Free Lab.",
+  "title": "Tambah Perangkat Terlihat & Narasi Bernomor",
+  "notes": "Perangkat yang ditambah manual kini ditempatkan pada pita terlihat (y<=64%, seperti template) sehingga tidak lagi mendarat di bawah lipatan/terpotong dan Fit membingkaukan dengan benar. Narasi hapus perangkat (pesan, gelembung, dan toast Hapus Cepat) memakai label bernomor (Desktop PC 3), bukan PC-03. Sub-baris 'Iga menjelaskan' ikut diperbarui saat PING dibatalkan.",
   "changes": [
-    "B1: teks bantuan Terminal/IGA ikut diperbarui saat PING dibatalkan",
-    "B7: hint Chaos lintas-workspace tanpa syarat banner (mencakup Free Lab)"
+    "Slot tambah manual dibatasi y<=64% (terlihat)",
+    "Narasi hapus + toast memakai nf78UnifiedLabel bernomor",
+    "B1: #nf361IgaDiagnostic diperbarui saat PING batal"
   ]
 }
