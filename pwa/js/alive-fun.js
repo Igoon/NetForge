@@ -250,6 +250,7 @@
   const catProfile=()=>API()?.getProfile?.()||'basics';
   const readCats=()=>{try{return JSON.parse(localStorage.getItem(CAT_KEY)||'{}')}catch{return {}}};
   function saveCat(value){const all=readCats();if(value)all[catProfile()]=value;else delete all[catProfile()];try{localStorage.setItem(CAT_KEY,JSON.stringify(all))}catch{}}
+  window.NetForgeOfficeCatClear=function(){try{saveCat(null)}catch(_e){}try{const er=document.getElementById('nf775OfficeIncident');if(er&&/Si Oyen/.test(er.textContent)){er.replaceChildren();er.hidden=true;}}catch(_e){}};
   function spawnCatChaos(restoring=false) {
     const canvas = $('nf400Canvas');
     if (!canvas) return false;
@@ -266,7 +267,7 @@
     const saved=readCats()[catProfile()];
     if(saved&&!restoring)restoring=true;
     const target = restoring?nodeEls.find(el=>el.dataset.node===String(saved?.node)):nodeEls[Math.floor(Math.random() * nodeEls.length)];
-    if(!target)return false;
+    if(!target){saveCat(null);try{const _er=document.getElementById('nf775OfficeIncident');if(_er&&/Si Oyen/.test(_er.textContent)){_er.replaceChildren();_er.hidden=true;}}catch(_e){}return false;}
     saveCat({node:target.dataset.node});
     catActiveNode = target;
     target.classList.add('nf41-cat-hot');
@@ -635,7 +636,7 @@
       const slot = document.createElement('div');
       slot.id = 'nf50MenuBadgeSlot';
       slot.className = 'nf50-menu-badge-slot';
-      slot.innerHTML = '<img src="./icons/badge-qa-v0.80.7.28.svg" alt="NET FORGE v0.80.7.28 - internally audited; browser acceptance pending">';
+      slot.innerHTML = '<img src="./icons/badge-qa-v0.80.7.29.svg" alt="NET FORGE v0.80.7.29 - internally audited; browser acceptance pending">';
       secRow.appendChild(slot);
     }
 
@@ -651,7 +652,7 @@
       const wrap = document.createElement('div');
       wrap.id = bid;
       wrap.className = 'nf50-intro-badge';
-      wrap.innerHTML = '<img src="./icons/badge-qa-v0.80.7.28.svg" alt="NET FORGE v0.80.7.28 - internally audited; browser acceptance pending">';
+      wrap.innerHTML = '<img src="./icons/badge-qa-v0.80.7.29.svg" alt="NET FORGE v0.80.7.29 - internally audited; browser acceptance pending">';
       host.appendChild(wrap);
     });
 
