@@ -45,7 +45,7 @@ try{
     setTimeout(()=>{try{location.reload()}catch(_e){}},60);
   })();
 }catch(_e){}
-window.NETFORGE_RELEASE = Object.freeze({ version: "0.80.7.18", label: "v0.80.7.18", release: "Patch Stabil: RADIO, Nama, Budget Lab, Konfirmasi Kosongkan" });
+window.NETFORGE_RELEASE = Object.freeze({ version: "0.80.7.19", label: "v0.80.7.19", release: "Patch Stabil: RADIO, Nama, Budget Lab, Konfirmasi Kosongkan" });
 
 window.NetForgeSyncTotalXP = function() {
   let cur = 0;
@@ -3246,7 +3246,7 @@ function connect(a,b,medium){
  else{const proposal=window.NetForgeNetworkGraph?.validateSmartLink?.(current,a,b,medium);finish(proposal?.ok?{portA:proposal.portA,portB:proposal.portB}:null);}
 }
 function disconnect(a,b){const before=state.links.length;state.links=state.links.filter(l=>!((l.a===a&&l.b===b)||(l.a===b&&l.b===a)));if(state.links.length!==before){store();render();status('Koneksi '+a+'–'+b+' dilepas.')}else status('Tidak ada koneksi pada pasangan tersebut.');}
-function refreshLinks(){const svg=$('nf380Links');if(!svg)return;let lines='';for(const l of state.links){if(!state.nodes.includes(l.a)||!state.nodes.includes(l.b))continue;const a=nodePos(l.a),b=nodePos(l.b);if(!a||!b)continue;lines+=`<line class="${l.medium==='wifi'?'wifi':'wired'}" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"><title>${l.a} ↔ ${l.b}: ${l.medium}</title></line>`;}svg.innerHTML=lines;}
+function refreshLinks(){const svg=$('nf380Links');if(!svg)return;let lines='';for(const l of state.links){if(!state.nodes.includes(l.a)||!state.nodes.includes(l.b))continue;const a=nodePos(l.a),b=nodePos(l.b);if(!a||!b)continue;lines+=`<line class="${l.medium==='wifi'?'wifi':'wired'}" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"><title>${(spec[l.a]&&spec[l.a][1])||l.a} ↔ ${(spec[l.b]&&spec[l.b][1])||l.b}: ${l.medium}</title></line>`;}svg.innerHTML=lines;}
 function render(){if(!ready)return;for(const id of all){const n=id==='switch'?$('nf380_switch'):$('nf377_'+id);if(!n)continue;n.hidden=!state.nodes.includes(id);n.classList.toggle('nf380-selected',id===selected||id===connectionStart)}const sb=$('nf380_switch');if(sb){sb.style.left=state.switchPos[0]+'%';sb.style.top=state.switchPos[1]+'%'}
  $('nf380ModeGuided').setAttribute('aria-pressed',String(state.mode==='guided'));$('nf380ModeChallenge').setAttribute('aria-pressed',String(state.mode==='challenge'));
  for(const b of document.querySelectorAll('[data-nf380-add]')){b.disabled=state.nodes.includes(b.dataset.nf380Add);b.querySelector('small').textContent=b.disabled?'Terpasang':'Pasang'}
