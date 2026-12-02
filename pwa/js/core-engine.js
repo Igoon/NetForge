@@ -45,7 +45,7 @@ try{
     setTimeout(()=>{try{location.reload()}catch(_e){}},60);
   })();
 }catch(_e){}
-window.NETFORGE_RELEASE = Object.freeze({ version: "0.80.23", label: "v0.80.23", release: "Fit Deterministik, Tutup Simpan, Toast Non-Blok" });
+window.NETFORGE_RELEASE = Object.freeze({ version: "0.80.24", label: "v0.80.24", release: "Tutup Konfigurasi Setelah Simpan" });
 
 window.NetForgeSyncTotalXP = function() {
   let cur = 0;
@@ -3968,7 +3968,7 @@ function inspector(){const el=$('nf400Inspector');if(!el)return;el.replaceChildr
     cfg.append(fs2);
   }
  const effective=document.createElement('p');effective.textContent='IPv4 efektif: '+(effectiveIP(n)||'belum tersedia')+' · '+(modeSelect.value==='dhcp'?'DHCP':'IP statis');cfg.append(effective);
- const save=document.createElement('button');save.type='button';save.textContent='Simpan Konfigurasi';save.addEventListener('click',()=>{const chosen=modeSelect.value,ip=(ipInput.value||'').trim(),gw=gwInput.value.trim(),mask=maskInput.value.trim();if(chosen==='static'&&!validIP(ip))return msg('Iga: Isi alamat IPv4 statis yang valid.');if(!validMask(mask))return msg('Iga: Subnet mask harus berupa mask IPv4 kontigu.');if(gw&&!validIP(gw))return msg('Iga: Gateway tidak valid.');if(chosen==='static'&&gw&&!sameSubnet(ip,gw,mask))return msg('Iga: Gateway harus berada pada subnet IPv4 perangkat.');n.ipMode=chosen;n.ip=chosen==='static'?ip:'';n.mask=mask;n.gateway=gw;persist();draw();msg('✓ Konfigurasi tersimpan. Jalankan Uji Konektivitas untuk memeriksa jalur.');try{inspectorVisible=false;var _ip=document.getElementById('nf400Inspector');if(_ip){_ip.hidden=true;_ip.classList.remove('nf4014-open');_ip.style.display='none';}}catch(_e){}});cfg.append(save);el.append(cfg);
+ const save=document.createElement('button');save.type='button';save.textContent='Simpan Konfigurasi';save.addEventListener('click',()=>{const chosen=modeSelect.value,ip=(ipInput.value||'').trim(),gw=gwInput.value.trim(),mask=maskInput.value.trim();if(chosen==='static'&&!validIP(ip))return msg('Iga: Isi alamat IPv4 statis yang valid.');if(!validMask(mask))return msg('Iga: Subnet mask harus berupa mask IPv4 kontigu.');if(gw&&!validIP(gw))return msg('Iga: Gateway tidak valid.');if(chosen==='static'&&gw&&!sameSubnet(ip,gw,mask))return msg('Iga: Gateway harus berada pada subnet IPv4 perangkat.');n.ipMode=chosen;n.ip=chosen==='static'?ip:'';n.mask=mask;n.gateway=gw;persist();draw();msg('✓ Konfigurasi tersimpan. Jalankan Uji Konektivitas untuk memeriksa jalur.');try{var _cb=document.getElementById('nf4014CloseInspector');if(_cb&&typeof _cb.click==='function')_cb.click();else{inspectorVisible=false;}}catch(_e){}});cfg.append(save);el.append(cfg);
  if(hasWifi(n)||n.type==='pc'){
  const wifi=document.createElement('fieldset');wifi.className='nf4013-wifi';const legend=document.createElement('legend');legend.textContent='📶 Pengaturan Wi-Fi '+(n.type==='router'||n.type==='ap'?'(Access Point)':'(Klien)');wifi.append(legend);
  if(n.type==='pc'){const adapter=document.createElement('label');const check=document.createElement('input');check.type='checkbox';check.checked=!!n.wifiAdapter;adapter.append(check,document.createTextNode(' Pasang adaptor Wi-Fi pada Desktop PC'));wifi.append(adapter);check.addEventListener('change',()=>{n.wifiAdapter=check.checked;persist();draw();msg(check.checked?'✓ Adaptor Wi-Fi PC aktif.':'Adaptor Wi-Fi PC dilepas.')})}

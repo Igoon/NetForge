@@ -1,13 +1,10 @@
 {
-  "version": "0.80.23",
+  "version": "0.80.24",
   "releaseDate": "2026-12-02",
-  "title": "Fit Deterministik, Tutup Simpan, Toast Non-Blok",
-  "notes": "Menindaklanjuti review: Fit/auto-Fit kini DIHITUNG dari koordinat state (x/y %) dengan ukuran kartu nyata dan TIDAK pernah zoom-in >100%, sehingga template & perangkat baru langsung terbingkai tanpa terpotong tepi. Panel konfigurasi menutup setelah 'Simpan Konfigurasi'. Penolakan repair juga ditampilkan di gelembung IGA. Status/toast tidak lagi memblokir klik kanvas.",
+  "title": "Tutup Konfigurasi Setelah Simpan",
+  "notes": "Memperbaiki B9: panel konfigurasi perangkat tidak menutup setelah 'Simpan Konfigurasi' karena CSS !important menimpa hide manual. Kini penutupan memakai tombol tutup (✕) milik panel yang sudah terbukti bekerja.",
   "changes": [
-    "center(): Fit deterministik dari koordinat state, cap zoom ≤100% (tak terpotong, tak zoom-in)",
-    "Template auto-Fit memakai center() baru → perangkat terbingkai",
-    "Tutup panel konfigurasi otomatis setelah Simpan",
-    "Penolakan repair ($25) dinarasikan ke gelembung IGA",
-    "CSS: status toast (#toast/#nf45ToastStack/#nf75Toast) pointer-events:none"
+    "Simpan Konfigurasi menutup panel lewat tombol tutup (#nf4014CloseInspector)",
+    "Menghindari konflik display:block!important pada CSS panel"
   ]
 }
