@@ -1,11 +1,11 @@
 {
-  "version": "0.80.40",
+  "version": "0.80.41",
   "releaseDate": "2026-12-02",
-  "title": "Validator Tak Menimpa Objective Misi",
-  "notes": "Akar lonjakan denominator (0/5 vs 4/4): validator unified menulis ke #objectives/#progressBar/#progressText — elemen yang sama dengan objective misi — sehingga menimpa 5 objective misi dengan 4 pemeriksaan konektivitas. Kini saat misi klasik aktif, validator TIDAK menulis ke panel itu (panel milik objective misi); tanpa misi (Free) validator tetap boleh menampilkannya. Logika kelulusan misi tidak berubah.",
+  "title": "Pesan Penolakan Repair Seragam",
+  "notes": "Menyatukan pesan penolakan repair menjadi satu fungsi nfRepairRefusalText() sehingga panel Chaos, dialog kabel, dan gelembung IGA menampilkan teks identik (termasuk angka budget & dana darurat). Menghilangkan kemungkinan format berbeda antar jalur.",
   "changes": [
-    "Validator tidak menulis #objectives/#progressText saat misi aktif",
-    "Objective misi tetap denominator 5 dan label '· Misi NN'",
-    "Free/validator tetap menampilkan pemeriksaan konektivitas"
+    "nfRepairRefusalText(): satu sumber pesan penolakan repair",
+    "manageLink (dialog kabel) & chaosRepair (panel/API) memakai fungsi yang sama",
+    "IGA menerima teks yang sama"
   ]
 }
