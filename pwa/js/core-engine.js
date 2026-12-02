@@ -3747,7 +3747,7 @@ const registry=Object.fromEntries(catalog.map(d=>[d.id,d]));let mode='basic',act
    (easy 1000 / normal 750 / hard 600) diabaikan total di kanvas terpadu. Kini dibaca
    dinamis dari label kesulitan saat budgetNow() dipanggil. */
 const NF4072_BUDGET_START=1500,NF4072_CABLE_COST=10;
-function nf4072BudgetStart(){/* v0.80.1: Free/Sandbox harus selalu $1500. Dulu label kesulitan EASY dari skenario ikut terpakai sehingga Free Lab tampil $1000. */try{if(window.NetForgeUniversalInventory?.getProfile?.()==='free')return NF4072_BUDGET_START;}catch(_e){}try{const lbl=String(document.getElementById('difficultyLabel')?.textContent||'').toUpperCase();if(lbl.includes('HARD'))return 600;if(lbl.includes('NORMAL'))return 750;if(lbl.includes('EASY'))return 1000;}catch{}return NF4072_BUDGET_START}
+function nf4072BudgetStart(){/* v0.80.1: Free/Sandbox harus selalu $1500. Dulu label kesulitan EASY dari skenario ikut terpakai sehingga Free Lab tampil $1000. */try{if(window.NetForgeUniversalInventory?.getProfile?.()==='free')return NF4072_BUDGET_START;}catch(_e){}/* Lab (Guided/Free/Challenge) selalu anggaran dasar 1500, bukan label EASY 1000. */try{if(window.NetForgeLab&&window.NetForgeLab.active&&window.NetForgeLab.active())return NF4072_BUDGET_START;}catch(_e){}try{const lbl=String(document.getElementById('difficultyLabel')?.textContent||'').toUpperCase();if(lbl.includes('HARD'))return 600;if(lbl.includes('NORMAL'))return 750;if(lbl.includes('EASY'))return 1000;}catch{}return NF4072_BUDGET_START}
 // v0.77.3: dana darurat anti soft-lock. Budget boleh minus sampai -$50 untuk
 // pembelian yang diperlukan agar misi bisa diselesaikan (kabel $10 dan repair
 // Chaos $25) — dicatat di log. Tanpa ini, pemain dengan sisa $5 dan tanpa
