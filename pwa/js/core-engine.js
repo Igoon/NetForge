@@ -45,7 +45,7 @@ try{
     setTimeout(()=>{try{location.reload()}catch(_e){}},60);
   })();
 }catch(_e){}
-window.NETFORGE_RELEASE = Object.freeze({ version: "0.80.7.13", label: "v0.80.7.13", release: "Patch Stabil: RADIO, Nama, Budget Lab, Konfirmasi Kosongkan" });
+window.NETFORGE_RELEASE = Object.freeze({ version: "0.80.7.14", label: "v0.80.7.14", release: "Patch Stabil: RADIO, Nama, Budget Lab, Konfirmasi Kosongkan" });
 
 window.NetForgeSyncTotalXP = function() {
   let cur = 0;
@@ -191,7 +191,7 @@ function openDeviceConfig(n){
  editingNodeId=n.id;
  const d=defs[n.type],c=n.config||{};
  $('#deviceConfigTitle').textContent=nf78DeviceLabel(n);
- $('#cfgName').value=c.name||((n.type==='pc'?'pc':n.type)+n.id);
+ $('#cfgName').value=c.name||nf78DeviceLabel(n);
  $('#cfgIP').value=c.ip||'';
  $('#cfgPrefix').value=c.prefix||'24';
  const _rg=n.type==='router'?null:nodes.find(x=>x.type==='router');const _rip=_rg&&_rg.config&&_rg.config.ip;$('#cfgGateway').value=c.gateway||(n.type==='router'?((c.ip&&c.ip!=='DHCP'&&c.ip.split('.').length===4)?c.ip:'192.168.10.1'):((_rip&&_rip!=='DHCP'&&_rip.split('.').length===4)?_rip:'192.168.10.1'));/* v0.40.92: gateway Router diisi IP-nya sendiri sebagai nilai. */
@@ -214,7 +214,7 @@ function saveDeviceConfig(){
  if(vlan&&(Number(vlan)<1||Number(vlan)>4094)){ $('#cfgFeedback').textContent='ID VLAN harus berada di antara 1–4094.';say('ID VLAN di luar rentang yang diperbolehkan.', 'confused');return}
  const dhcp=$('#cfgDHCP').value==='on',poolStart=$('#cfgPoolStart').value.trim(),poolEnd=$('#cfgPoolEnd').value.trim();
  if(n.type==='router'&&dhcp&&(!ipv4Parts(poolStart)||!ipv4Parts(poolEnd))){$('#cfgFeedback').textContent='Rentang DHCP harus menggunakan alamat IPv4 yang valid.';say('Rentang IP DHCP belum valid. Periksa alamat awal dan akhirnya.', 'confused');return}
- nf364Checkpoint();n.config={name:$('#cfgName').value.trim(),ip:mode==='dhcp'?'DHCP':ip,prefix,gateway:$('#cfgGateway').value.trim(),dns:$('#cfgDNS').value.trim(),mode,vlan,iface:$('#cfgInterface').value.trim(),dhcp,poolStart,poolEnd};
+ nf364Checkpoint();const _entered=$('#cfgName').value.trim();const _auto=nf78DeviceLabel({type:n.type,id:n.id,config:{name:''}});n.config={name:_entered===_auto?'':_entered,ip:mode==='dhcp'?'DHCP':ip,prefix,gateway:$('#cfgGateway').value.trim(),dns:$('#cfgDNS').value.trim(),mode,vlan,iface:$('#cfgInterface').value.trim(),dhcp,poolStart,poolEnd};
  if(mode==='dhcp'&&n.type!=='router'&&n.type!=='switch'&&dhcp){const router=nodes.find(x=>x.type==='router'&&x.config&&x.config.dhcp&&x.config.ip);if(router&&router.config){/* v0.78.0: alokasi DHCP klasik HARUS menghormati rentang pool dan subnet router yang dikonfigurasi guru. Versi sebelumnya memakai '192.168.10.'+offset dengan offset mulai 101, sehingga klien mendapat IP di luar pool (mis. pool .200-.210) dan di luar subnet router (mis. 10.0.0.1/24). Kini: ambil poolStart/poolEnd router; jika tidak valid, jatuh ke net+100..net+199 dari subnet router; lewati alamat yang sudah dipakai (statis, IP router, .1/.255) dan juga klien DHCP lain agar lease unik. */const _parts=p=>{const a=String(p||'').trim().split('.');if(a.length!==4||a.some(x=>!/^\d{1,3}$/.test(x)||Number(x)>255))return null;return a.map(Number)};const _num=a=>((a[0]*16777216)+(a[1]<<16)+(a[2]<<8)+a[3])>>>0;const _str=v=>[(v>>>24)&255,(v>>>16)&255,(v>>>8)&255,v&255].join('.');const _rp=_parts(router.config.ip);if(_rp){const _pfx=Math.max(1,Math.min(30,Number(router.config.prefix)||24));const _mask=(0xffffffff<<(32-_pfx))>>>0;const _net=(_num(_rp)&_mask)>>>0;const _bc=(_net|(~_mask>>>0))>>>0;let _from=_net+100,_to=Math.min(_bc-1,_net+199);const _ps=_parts(router.config.poolStart),_pe=_parts(router.config.poolEnd);if(_ps&&_pe){const _a=_num(_ps),_b=_num(_pe);if(_a<=_b&&(_a&_mask)===(_net&_mask)&&(_b&_mask)===(_net&_mask)){_from=Math.max(_a,_net+1);_to=Math.min(_b,_bc-1)}}const _used=new Set(nodes.filter(x=>x!==n&&x.config&&x.config.ip).map(x=>x.config.ip));_used.add(router.config.ip);let _pick='';for(let _o=_from;_o<=_to;_o++){const _c=_str(_o);if(!_used.has(_c)){_pick=_c;break}}if(!_pick){for(let _o=_net+1;_o<=_bc-1;_o++){const _c=_str(_o);if(_c!==router.config.ip&&!_used.has(_c)){_pick=_c;break}}}if(_pick){n.config.ip=_pick;n.config.prefix=String(_pfx);n.config.gateway=router.config.ip;n.config.dns=router.config.dns||'1.1.1.1'}}}}
  if(n.type==='switch'&&String(n.config.iface).toLowerCase()==='trunk'&&String(n.config.vlan).includes(',')){say('Mode trunk disimpan. Pastikan VLAN yang diizinkan sudah benar.', 'success')}
  nfGameplaySound('config');log('Konfigurasi '+(n.config.name||defs[n.type].name)+' disimpan'+(n.config.ip?' · '+n.config.ip+'/'+n.config.prefix:'')+'.');
@@ -678,7 +678,7 @@ function nf26Template(kind){
       Kini, bila kanvas terpadu aktif, template juga diimpor ke graf unified. */
    const _unified=(()=>{try{return document.body.classList.contains('nf400-mixed')&&window.NetForgeUniversalInventory?.getMode?.()==='mixed'}catch(_e){return false}})();
    if(_unified&&window.NetForgeUniversalInventory?.importGraph){
-     const _nodes=nd.map(n=>({id:n.id,type:n.type,x:n.x,y:Math.min(72,Math.max(12,n.y)),name:(n.config&&n.config.name)||n.type,
+     const _nodes=nd.map(n=>({id:n.id,type:n.type,x:n.x,y:Math.min(72,Math.max(12,n.y)),name:(n.config&&n.config.name)||'',
        ip:(n.config&&n.config.mode==='static')?(n.config.ip||''):'',ipMode:'static',mask:'255.255.255.0',
        gateway:n.type==='router'?'':((n.config&&n.config.gateway)||''),dns:(n.config&&n.config.dns)||''}));
      const _edges=lk.map(e=>({uid:'tpl'+e.a+'-'+e.b,a:e.a,b:e.b,medium:'ethernet',portA:e.portA||'LAN1',portB:e.portB||'ETH0',disabled:!!e.broken}));
