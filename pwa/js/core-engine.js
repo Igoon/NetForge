@@ -45,7 +45,7 @@ try{
     setTimeout(()=>{try{location.reload()}catch(_e){}},60);
   })();
 }catch(_e){}
-window.NETFORGE_RELEASE = Object.freeze({ version: "0.80.7.8", label: "v0.80.7.8", release: "Patch Stabil: RADIO, Nama, Budget Lab, Konfirmasi Kosongkan" });
+window.NETFORGE_RELEASE = Object.freeze({ version: "0.80.7.9", label: "v0.80.7.9", release: "Patch Stabil: RADIO, Nama, Budget Lab, Konfirmasi Kosongkan" });
 
 window.NetForgeSyncTotalXP = function() {
   let cur = 0;
@@ -4207,13 +4207,14 @@ function nf4044ConnectPorts(aId,pa,bId,pb,medium){
 }
 
 // v0.77.3: controlled link maintenance; mutations use normal persistence/history.
+function nfLinkLabel(nd){try{var api=window.NetForgeUniversalInventory;var g=api&&api.getState?api.getState():null;var list=g&&g.nodes?g.nodes.filter(function(x){return x.type===nd.type}):[];var idx=list.findIndex(function(x){return String(x.id)===String(nd.id)});var d=((api&&api.catalog)||[]).find(function(x){return x.id===nd.type})||{name:nd&&nd.type};return d.name+' '+(idx>=0?idx+1:list.length+1);}catch(_e){return (nd&&(nd.name||nd.type))||'Perangkat'}}
 function nf4046LinkDetails(index){
  const e=state.edges[Number(index)];if(!e)return null;
  const a=node(e.a),b=node(e.b);if(!a||!b)return null;
  const reason=linkReason(e);
  const pa=nf4031Port(a,e.portA),pb=nf4031Port(b,e.portB);
  const speed=(pa.kind==='wifi'||pb.kind==='wifi')?null:Math.min(pa.speed,pb.speed);
- return {index:Number(index),aId:a.id,bId:b.id,aName:a.name||registry[a.type]?.name||a.type,bName:b.name||registry[b.type]?.name||b.type,
+ return {index:Number(index),aId:a.id,bId:b.id,aName:nfLinkLabel(a),bName:nfLinkLabel(b),
   portA:e.portA||'AUTO',portB:e.portB||'AUTO',medium:e.medium||'ethernet',disabled:!!e.disabled,repairCost:e.disabled&&(e.chaos||chaosEdgeKey(e)===chaosBrokenKey)?25:0,
   up:!reason,reason:reason||'Port dan media kompatibel; link aktif menurut simulator.',speedMbps:speed};
 }
