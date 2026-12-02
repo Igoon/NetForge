@@ -45,7 +45,7 @@ try{
     setTimeout(()=>{try{location.reload()}catch(_e){}},60);
   })();
 }catch(_e){}
-window.NETFORGE_RELEASE = Object.freeze({ version: "0.80.33", label: "v0.80.33", release: "Hydrating Guard (Anti Tulis Saat Load)" });
+window.NETFORGE_RELEASE = Object.freeze({ version: "0.80.34", label: "v0.80.34", release: "Satu Skema v2 + Pensiun Jalur Paralel" });
 
 window.NetForgeSyncTotalXP = function() {
   let cur = 0;
@@ -884,6 +884,7 @@ function nf365SaveWithRotation(key,backupKey,encoded){try{const prev=localStorag
 function nf31Save(){
  if(nf31Paused)return;
  if(window.__nfHydrating)return;
+ try{if(window.NetForgeUniversalInventory&&window.NetForgeUniversalInventory.getMode&&window.NetForgeUniversalInventory.getMode()==='mixed')return;}catch(_e){}
  let failed=false;
  try{
    const m=nf31SnapshotMission();
@@ -3794,6 +3795,8 @@ let inspectorVisible=false,lastClickId=null,lastClickAt=0;
 const PROFILE_PREFIX='netforge.universal.mission.v2.';
 const emptyGraph=()=>({nodes:[],edges:[],nextId:1,spent:0});
 const profileKey=p=>PROFILE_PREFIX+p;
+/* v0.80.34 (#3): satu skema. Saring/buang data lama tanpa v2, dan migrasi SEKALI menghapus jalur paralel. */
+(function nf834Migrate(){try{var _ks=[];for(var i=0;i<localStorage.length;i++)_ks.push(localStorage.key(i));for(var j=0;j<_ks.length;j++){var k=_ks[j];if(k&&k.indexOf('netforge.universal.mission.v2.')===0){try{var d=JSON.parse(localStorage.getItem(k));if(!d||d.v!==2)localStorage.removeItem(k);}catch(_e){localStorage.removeItem(k);}}}if(localStorage.getItem('netforge.migration.v2.done')!=='1'){['netforge.universal.free.v1','netforge.graph.v1','netforge.mission.autosave.v031','netforge.lab.autosave.v031','netforge.mission.previous.v0365','netforge.lab.previous.v0365','netforge.lab.mission-snapshot.v1','netforge.universal.lab.v1'].forEach(function(kk){try{localStorage.removeItem(kk)}catch(_e){}});localStorage.setItem('netforge.migration.v2.done','1');}}catch(_e){}})();
 const sanitizeGraph=raw=>{
  if(!raw||!Array.isArray(raw.nodes)||!Array.isArray(raw.edges))return emptyGraph();
  // v0.77.3: clamp posisi saat muat — simpanan lama bisa menyimpan node di
@@ -3816,8 +3819,9 @@ function loadProfile(profile){
   }
   if(saved===null)return emptyGraph();
   var _parsed=JSON.parse(saved);
-  /* v0.80.32: tolak data milik workspace lain (cegah state tertukar saat reload). */
-  if(_parsed&&_parsed.profile&&_parsed.profile!==profile)return emptyGraph();
+  /* v0.80.34: hanya terima skema v2; tolak data tanpa v2 atau beda workspace id. */
+  if(!_parsed||_parsed.v!==2)return emptyGraph();
+  if(_parsed.profile&&_parsed.profile!==profile)return emptyGraph();
   return sanitizeGraph(_parsed);
  }catch{return emptyGraph()}
 }
@@ -3840,12 +3844,12 @@ function nodeHasActiveLink(n){return state.edges.some(e=>(e.a===n.id||e.b===n.id
 function spreadNodes(exceptId,anchorId){let changed=false;for(let pass=0;pass<8;pass++){let moved=false;for(let i=0;i<state.nodes.length;i++){const a=state.nodes[i];for(let j=i+1;j<state.nodes.length;j++){const b=state.nodes[j];if(a.id===exceptId||b.id===exceptId)continue;if(Math.abs(a.x-b.x)<15&&Math.abs(a.y-b.y)<24){let t;if(a.id===anchorId)t=b;else if(b.id===anchorId)t=a;else t=b;t.x=t.x+16>92?9:t.x+16;if(Math.abs(a.x-b.x)<15&&Math.abs(a.y-b.y)<24)t.y=t.y+25>84?14:t.y+25;moved=true;changed=true}}}if(!moved)break}return changed}
 const parse=()=>{activeProfile='basics';state=loadProfile('basics');spreadNodes();nf4023ResetHistory();};
 let isHydrating=false;/* v0.80.33: true selama load/switch agar autosave tidak menulis state setengah jadi. */
-const persist=()=>{const client=state.nodes.find(n=>n.type!=='router'&&n.type!=='switch'&&addressMode(n)==='dhcp'&&dhcpRouter(n));if(client)dhcpLease(client);const now=JSON.stringify(state);if(!nf4023Restoring&&nf4023Baseline!==null&&now!==nf4023Baseline){nf4023Undo.push(nf4023Baseline);if(nf4023Undo.length>80)nf4023Undo.shift();nf4023Redo.length=0;nf4023HistoryEvent();}nf4023Baseline=now;const _labActive=(()=>{try{return !!window.NetForgeLab?.active?.()}catch{return false}})();/* v0.80.32: sertakan ID workspace di dalam data agar tidak bisa dimuat ke workspace lain. */var _tagged=now;try{var _so=JSON.parse(now);_so.profile=activeProfile;_tagged=JSON.stringify(_so);}catch(_e){_tagged=now}if(!isHydrating){try{if(_labActive&&activeProfile!=='free'){localStorage.setItem('netforge.universal.lab.v1',_tagged)}else{localStorage.setItem(profileKey(activeProfile),_tagged)}}catch(_e){}};updateBudgetUI();notifyGraphChange()};
+const persist=()=>{const client=state.nodes.find(n=>n.type!=='router'&&n.type!=='switch'&&addressMode(n)==='dhcp'&&dhcpRouter(n));if(client)dhcpLease(client);const now=JSON.stringify(state);if(!nf4023Restoring&&nf4023Baseline!==null&&now!==nf4023Baseline){nf4023Undo.push(nf4023Baseline);if(nf4023Undo.length>80)nf4023Undo.shift();nf4023Redo.length=0;nf4023HistoryEvent();}nf4023Baseline=now;const _labActive=(()=>{try{return !!window.NetForgeLab?.active?.()}catch{return false}})();/* v0.80.32: sertakan ID workspace di dalam data agar tidak bisa dimuat ke workspace lain. */var _tagged=now;try{var _so=JSON.parse(now);_so.profile=activeProfile;_so.v=2;_tagged=JSON.stringify(_so);}catch(_e){_tagged=now}if(!isHydrating){try{if(_labActive&&activeProfile!=='free'){localStorage.setItem('netforge.universal.lab.v1',_tagged)}else{localStorage.setItem(profileKey(activeProfile),_tagged)}}catch(_e){}};updateBudgetUI();notifyGraphChange()};
 function nf4023Travel(kind){if(kind==='undo'&&chaosEdge()){msg('⚠ Perbaiki atau selesaikan insiden Chaos aktif sebelum Undo.');try{say('Perbaiki insiden Chaos aktif terlebih dahulu sebelum Undo.','confused');}catch{}return false;}const from=kind==='undo'?nf4023Undo:nf4023Redo,to=kind==='undo'?nf4023Redo:nf4023Undo;if(!from.length){msg('Tidak ada perubahan yang dapat '+(kind==='undo'?'dibatalkan.':'diulangi.'));return false}const prev=from.pop();to.push(JSON.stringify(state));nf4023Restoring=true;try{state=sanitizeGraph(JSON.parse(prev));spreadNodes();selected=null;source=null;inspectorVisible=false;rebindChaosFromEdges();persist();draw();msg(kind==='undo'?'↶ Perubahan Unified Canvas dibatalkan.':'↷ Perubahan Unified Canvas diulangi.');return true}finally{nf4023Restoring=false;nf4023HistoryEvent()}}
 function switchProfile(profile){
  if(activeProfile===profile){if(spreadNodes()){persist();draw()}return false;}
  // Preserve the prior mission exactly before loading a different mission.
- try{var _sp2=Object.assign({},state,{profile:activeProfile});localStorage.setItem(profileKey(activeProfile),JSON.stringify(_sp2))}catch{}
+ try{var _sp2=Object.assign({},state,{profile:activeProfile,v:2});localStorage.setItem(profileKey(activeProfile),JSON.stringify(_sp2))}catch{}
  isHydrating=true;try{window.__nfHydrating=true;}catch(_e){}state=loadProfile(profile);activeProfile=profile;spreadNodes();try{localStorage.setItem('netforge.universal.active-profile.v1',profile)}catch{}nf4023ResetHistory();chaosBrokenKey=null;rebindChaosFromEdges();/* v0.40.92: profil yang dimuat bisa membawa insiden Chaos tersimpan (flag e.chaos di kabelnya) — sebelumnya kunci selalu dikosongkan di sini, sehingga insiden hilang saat pindah misi bolak-balik (audit live v0.40.90 butir 1). */
  selected=null;source=null;drag=null;inspectorVisible=false;
  const tool=$('nf400Tool');if(tool)tool.value='move';
@@ -4163,7 +4167,7 @@ state={nodes:[],edges:[],nextId:1,spent:Math.max(0,Number(state.spent)||0)};sele
  // snapshot misi atau profil misi berisi perangkat, boot kembali
  // ke misi terakhir — bukan Lab kosong (regresi ronde lalu: hard
  // reload berhenti di Lab kosong dengan "Lanjut Bermain" mati).
- let _bootProfile=_savedProfile;if(_savedProfile==='free'){try{const _snap=localStorage.getItem('netforge.lab.mission-snapshot.v1');if(_snap){const _g=JSON.parse(_snap);const _own=_g&&(_g.profile||_g.mission);if(_own&&['basics','smart','office'].includes(_own)&&_g.nodes&&_g.nodes.length)_bootProfile=_own;else if(_g&&_g.nodes&&_g.nodes.length)_bootProfile='basics'}if(_bootProfile==='free'){for(const _p of['basics','smart','office']){const _v=JSON.parse(localStorage.getItem('netforge.universal.mission.v2.'+_p)||'null');if(_v&&Array.isArray(_v.nodes)&&_v.nodes.length){_bootProfile=_p;break}}}}catch(_e){}}openMission(_bootProfile);/* v0.40.92: segarkan header budget setelah canvas mixed aktif — updateStats klasik sebelumnya hanya jalan sebelum kelas mixed ditambahkan, sehingga header tertahan di $1.000. */try{if(typeof window.updateStats==='function')window.updateStats()}catch{}
+ /* v0.80.34: boot deterministik — pulihkan PERSIS profil aktif tersimpan (tidak memutar profil). */let _bootProfile=_savedProfile;openMission(_bootProfile);/* v0.40.92: segarkan header budget setelah canvas mixed aktif — updateStats klasik sebelumnya hanya jalan sebelum kelas mixed ditambahkan, sehingga header tertahan di $1.000. */try{if(typeof window.updateStats==='function')window.updateStats()}catch{}
  const cfg=$('nf400Inspector'),cv=$('nf400Canvas');if(cfg&&cv){
  const oldDock=$('nf4015Workspace');if(oldDock){oldDock.parentNode.insertBefore(cv,oldDock);oldDock.remove();}
  const overlay=document.createElement('div');overlay.id='nf4016Modal';overlay.hidden=true;overlay.setAttribute('role','presentation');
