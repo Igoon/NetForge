@@ -1,5 +1,5 @@
 {
-  "version": "0.80.7.10",
+  "version": "0.80.7.11",
   "releaseDate": "2026-12-02",
   "title": "Patch Stabil: RADIO, Nama, Budget Lab, Konfirmasi Kosongkan",
   "notes": "Rilis patch dari baseline v0.80.7 (satu bug per langkah): (1) perangkat Wi-Fi selalu punya tombol port RADIO; (2) nama perangkat tak lagi menyimpan gaya lama/tanpa nomor - field Nama menampilkan label bernomor; (3) Lab (Guided/Free/Challenge) memakai anggaran dasar $1500 setelah Ulang latihan; (4) Periksa saat Kosongkan belum dikonfirmasi menampilkan pengingat, bukan hasil lama.",
