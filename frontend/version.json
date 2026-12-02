@@ -1,11 +1,11 @@
 {
-  "version": "0.80.41",
+  "version": "0.80.42",
   "releaseDate": "2026-12-02",
-  "title": "Pesan Penolakan Repair Seragam",
-  "notes": "Menyatukan pesan penolakan repair menjadi satu fungsi nfRepairRefusalText() sehingga panel Chaos, dialog kabel, dan gelembung IGA menampilkan teks identik (termasuk angka budget & dana darurat). Menghilangkan kemungkinan format berbeda antar jalur.",
+  "title": "Ulang Latihan Reset Kanvas+Budget Lab",
+  "notes": "Memperbaiki regresi: 'Ulang latihan' tidak menghapus kunci eksperimen Lab unified (netforge.universal.lab.v1) yang diperkenalkan v0.80.30, sehingga topologi/budget Lab lama dipulihkan. Kini nf27Restart dan clearProgress ikut menghapus kunci itu; setelah reset kanvas kosong dan budget Lab kembali $1500.",
   "changes": [
-    "nfRepairRefusalText(): satu sumber pesan penolakan repair",
-    "manageLink (dialog kabel) & chaosRepair (panel/API) memakai fungsi yang sama",
-    "IGA menerima teks yang sama"
+    "nf27Restart & clearProgress menghapus netforge.universal.lab.v1",
+    "Ulang latihan => kanvas kosong + budget $1500",
+    "Badge Guided kembali 'Tahap 1 / 5'"
   ]
 }
