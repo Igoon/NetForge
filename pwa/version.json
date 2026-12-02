@@ -1,10 +1,11 @@
 {
-  "version": "0.80.21",
+  "version": "0.80.22",
   "releaseDate": "2026-12-01",
-  "title": "Penempatan Card-Aware (Anti-Tumpuk)",
-  "notes": "Menyempurnakan anti-tumpuk: slot penempatan perangkat baru kini dihitung dari ukuran kartu & kanvas sebenarnya (card-aware), dengan baris bergeser (stagger) agar perangkat tidak saling menutupi tombol port.",
+  "title": "Template Auto-Fit & Chaos Lintas-Workspace",
+  "notes": "Meningkatkan playability: template Lab otomatis memanggil Fit setelah dimuat sehingga perangkat langsung terbingkai (tidak perlu scroll); dan saat berpindah workspace dengan Chaos aktif di workspace lain, gelembung/panel IGA kini memberi peringatan 'Insiden Chaos ada di workspace lain (…) — kembali ke workspace itu' alih-alih hanya teks misi.",
   "changes": [
-    "add(): slot bebas dihitung dari ukuran kartu/kanvas (px->%), baris bergeser, minim tumpang tindih",
-    "Menggantikan grid tetap 22%/27% yang masih bisa bertumpuk"
+    "Template Lab auto-Fit setelah import (perangkat terbingkai, tanpa scroll)",
+    "IGA memperingatkan Chaos lintas-workspace saat pindah mission",
+    "Listener dibungkus try/catch agar aman di lingkungan uji tanpa window"
   ]
 }

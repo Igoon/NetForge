@@ -45,7 +45,7 @@ try{
     setTimeout(()=>{try{location.reload()}catch(_e){}},60);
   })();
 }catch(_e){}
-window.NETFORGE_RELEASE = Object.freeze({ version: "0.80.21", label: "v0.80.21", release: "Penempatan Card-Aware (Anti-Tumpuk)" });
+window.NETFORGE_RELEASE = Object.freeze({ version: "0.80.22", label: "v0.80.22", release: "Template Auto-Fit & Chaos Lintas-Workspace" });
 
 window.NetForgeSyncTotalXP = function() {
   let cur = 0;
@@ -521,6 +521,8 @@ function chaosRepairNote(reason){try{const box=document.querySelector('#eventRig
 function nf775GraphKey(){const a=window.NetForgeUniversalInventory;const g=a?.getState?.();return JSON.stringify([a?.getProfile?.(),!!window.NetForgeLab?.active?.(),g?.nodes?.map(n=>n.id),g?.edges?.map(e=>[e.a,e.b,e.portA,e.portB,e.medium,!!e.disabled])]);}
 window.NetForgeActionFeedback={key:null,message:null,say(message,mood='talk'){this.key=nf775GraphKey();this.message=message;this.until=Date.now()+4000;window.netforgeIgaSay?.(message,mood);},active(){return this.key!==null&&this.key===nf775GraphKey()&&document.getElementById('igaTalk')?.textContent===this.message;}};
 function nf776OtherChaos(profile,storage){const results=[];try{for(let i=0;i<storage.length;i++){const k=storage.key(i);const prefix='netforge.universal.mission.v2.';if(!k?.startsWith(prefix)||k===prefix+profile)continue;const g=JSON.parse(storage.getItem(k)||'null');if(g?.edges?.some(e=>e.chaos&&e.disabled))results.push(k.slice(prefix.length));}}catch(_e){}return results;}
+/* v0.80.22: bila ada Chaos di workspace LAIN, IGA memberi peringatan saat berpindah workspace (banner tetap, IGA tidak lagi hanya teks misi). */
+(function nfChaosCrossWorkspace(){function hint(){try{if(!document.body.classList.contains('nf400-mixed'))return;const inv=window.NetForgeUniversalInventory;if(!inv||(inv.chaosActive&&inv.chaosActive()))return;const banner=document.getElementById('nf772ChaosBanner');if(!banner||banner.hidden)return;const prof=inv.getProfile&&inv.getProfile();const others=(typeof nf776OtherChaos==='function'&&prof)?nf776OtherChaos(prof,localStorage):[];if(!others||!others.length)return;window.NetForgeActionFeedback&&window.NetForgeActionFeedback.say&&window.NetForgeActionFeedback.say('\u26a0 Insiden Chaos ada di workspace lain ('+others.join(', ')+'). Kembali ke workspace itu untuk memperbaiki kabel.','confused');}catch(_e){}}try{window.addEventListener('netforge:unified-mission-opened',function(){setTimeout(hint,160);});window.addEventListener('netforge:mission-changed',function(){setTimeout(hint,160);});}catch(_e){}})();
 function refreshChaosStatus(){
  const right=document.getElementById('eventRightContent'),btn=document.getElementById('chaosBtn');
  if(!right||!btn)return;
@@ -682,7 +684,7 @@ function nf26Template(kind){
        ip:(n.config&&n.config.mode==='static')?(n.config.ip||''):'',ipMode:'static',mask:'255.255.255.0',
        gateway:n.type==='router'?'':((n.config&&n.config.gateway)||''),dns:(n.config&&n.config.dns)||''}));
      const _edges=lk.map(e=>({uid:'tpl'+e.a+'-'+e.b,a:e.a,b:e.b,medium:'ethernet',portA:e.portA||'LAN1',portB:e.portB||'ETH0',disabled:!!e.broken}));
-     window.NetForgeUniversalInventory.importGraph({nodes:_nodes,edges:_edges,nextId:Math.max(...nd.map(n=>n.id))+1,spent:0});
+     window.NetForgeUniversalInventory.importGraph({nodes:_nodes,edges:_edges,nextId:Math.max(...nd.map(n=>n.id))+1,spent:0});try{/* v0.80.22: bingkai template agar tidak perlu scroll. */setTimeout(function(){var _fb=document.getElementById('nf364Fit');if(_fb)_fb.click();},90);}catch(_e){}
    }
    nodes=nd;links=lk;nextId=Math.max(...nodes.map(n=>n.id))+1;selected=null;pendingPort=null;
    render();updateStats();log('Lab memuat template '+kind+'.');
