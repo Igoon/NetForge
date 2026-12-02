@@ -1,10 +1,12 @@
 {
-  "version": "0.80.37",
+  "version": "0.80.38",
   "releaseDate": "2026-12-02",
-  "title": "Fit Setelah Layout (rAF)",
-  "notes": "Sesuai saran reviewer: Fit dipanggil lewat requestAnimationFrame agar dihitung setelah kanvas punya ukuran/layout selesai (mencegah Fit 'tidak berefek' bila dipanggil terlalu dini). Auto-Fit template juga menunggu tick layout.",
+  "title": "Fit dari BBox Terukur (0.5-1.5) + Auto-Fit",
+  "notes": "Mengikuti spesifikasi reviewer: Fit menghitung dari getBoundingClientRect container yang terlihat dan bounding box semua perangkat, zoom = min(W/bW,H/bH)*0.9 dengan clamp 0.5..1.5 (boleh zoom-in, tidak dikunci 100%), lalu memusatkan. Auto-Fit dipanggil via double requestAnimationFrame setelah menambah perangkat, memuat template, dan berpindah workspace. Tersedia log debug Fit (window.__NF_FIT_DEBUG).",
   "changes": [
-    "Tombol Fit memanggil center() via requestAnimationFrame",
-    "Auto-Fit template menunggu tick layout"
+    "center(): bbox terukur + *0.9 + clamp 0.5..1.5 + pusatkan",
+    "window.NetForgeFit diekspos",
+    "Auto-Fit double-rAF setelah add() dan switch/reload profil",
+    "Log debug Fit opsional (window.__NF_FIT_DEBUG)"
   ]
 }
