@@ -1,4 +1,4 @@
-NET FORGE v0.80.28 - Prioritas Chaos di IGA
+NET FORGE v0.80.29 - Keluar Lab Memulihkan Misi (Anti-Bocor)
 Created by I GO ON (Igoon)
 
 The intro now appears by default on startup even if earlier versions had saved the skip preference. The skip checkbox will continue to work for future launches after the player explicitly opts in. The replay button still forces playback.

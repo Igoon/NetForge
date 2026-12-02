@@ -1,10 +1,11 @@
 {
-  "version": "0.80.28",
+  "version": "0.80.29",
   "releaseDate": "2026-12-02",
-  "title": "Prioritas Chaos di IGA",
-  "notes": "Saat Chaos kabel dan Si Oyen (insiden kantor) aktif bersamaan, Si Oyen tidak lagi menimpa peringatan Chaos di gelembung/panel IGA: spawn Si Oyen dibuat senyap saat Chaos kabel aktif sehingga peringatan Chaos yang diprioritaskan.",
+  "title": "Keluar Lab Memulihkan Misi (Anti-Bocor)",
+  "notes": "Memperbaiki akar B7b yang tereproduksi: jalur UI 'Kembali ke Misi' (NetForgeLabLeaveUI) memulihkan dari snapshot localStorage kosong, sehingga topologi & Chaos Lab tertinggal di memori lalu menimpa kunci profil misi. Karena selama Lab persist sengaja di-skip (kunci misi utuh), kini keluar Lab memuat ulang profil misi dari kunci yang utuh (reloadProfile) sebelum refresh UI.",
   "changes": [
-    "spawnCatChaos senyap saat chaosActive (cable chaos) true",
-    "Peringatan Chaos tidak lagi ditimpa teks Si Oyen"
+    "Tambah NetForgeUniversalInventory.reloadProfile(profile)",
+    "leave() memuat ulang profil misi (bukan free) dari kunci utuh sebelum dispatch UI",
+    "Topologi/Chaos Lab tidak lagi bocor ke workspace misi"
   ]
 }
