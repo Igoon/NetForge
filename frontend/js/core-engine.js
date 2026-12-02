@@ -45,7 +45,7 @@ try{
     setTimeout(()=>{try{location.reload()}catch(_e){}},60);
   })();
 }catch(_e){}
-window.NETFORGE_RELEASE = Object.freeze({ version: "0.80.27", label: "v0.80.27", release: "Persistensi Zoom & UX Dialog Kabel" });
+window.NETFORGE_RELEASE = Object.freeze({ version: "0.80.28", label: "v0.80.28", release: "Prioritas Chaos di IGA" });
 
 window.NetForgeSyncTotalXP = function() {
   let cur = 0;

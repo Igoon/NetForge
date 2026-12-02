@@ -1,12 +1,10 @@
 {
-  "version": "0.80.27",
+  "version": "0.80.28",
   "releaseDate": "2026-12-02",
-  "title": "Persistensi Zoom & UX Dialog Kabel",
-  "notes": "Perbaikan lanjutan: zoom/posisi kanvas kini dipersistensikan dan dipulihkan saat reload (tidak lagi 86→96→100% acak). Pesan gagal Tahap 5 tidak lagi menyebut 'Tahap 2 belum terpenuhi' (B8). Penolakan repair kini juga tampil di teks dialog kabel, dan dialog menutup otomatis setelah repair Chaos berhasil lewat 'Aktifkan Link'.",
+  "title": "Prioritas Chaos di IGA",
+  "notes": "Saat Chaos kabel dan Si Oyen (insiden kantor) aktif bersamaan, Si Oyen tidak lagi menimpa peringatan Chaos di gelembung/panel IGA: spawn Si Oyen dibuat senyap saat Chaos kabel aktif sehingga peringatan Chaos yang diprioritaskan.",
   "changes": [
-    "Persistensi & pemulihan zoom/pan kanvas (netforge.viewport.v1)",
-    "B8: pesan Tahap 5 tanpa prefiks 'Tahap N' yang membingungkan",
-    "Penolakan repair tampil di dialog kabel (tips), bukan hanya panel/IGA",
-    "Dialog kabel menutup otomatis setelah repair berhasil"
+    "spawnCatChaos senyap saat chaosActive (cable chaos) true",
+    "Peringatan Chaos tidak lagi ditimpa teks Si Oyen"
   ]
 }

@@ -253,6 +253,8 @@
   function spawnCatChaos(restoring=false, silent=false) {
     const canvas = $('nf400Canvas');
     if (!canvas) return false;
+    /* v0.80.28: saat Chaos kabel aktif, jangan narasikan Si Oyen (prioritas Chaos di IGA). */
+    if(!silent){try{if(window.NetForgeUniversalInventory&&window.NetForgeUniversalInventory.chaosActive&&window.NetForgeUniversalInventory.chaosActive())silent=true;}catch(_e){}}
     const nodeEls = [...canvas.querySelectorAll('[data-node]')];
     if (!nodeEls.length) {
       igaReact('Si Oyen mau tidur di atas perangkat, tapi kanvas masih kosong! Tambah Router atau PC dulu ya.', 'confused', true);
@@ -635,7 +637,7 @@
       const slot = document.createElement('div');
       slot.id = 'nf50MenuBadgeSlot';
       slot.className = 'nf50-menu-badge-slot';
-      slot.innerHTML = '<img src="./icons/badge-qa-v0.80.27.svg" alt="NET FORGE v0.80.27 - internally audited; browser acceptance pending">';
+      slot.innerHTML = '<img src="./icons/badge-qa-v0.80.28.svg" alt="NET FORGE v0.80.28 - internally audited; browser acceptance pending">';
       secRow.appendChild(slot);
     }
 
@@ -651,7 +653,7 @@
       const wrap = document.createElement('div');
       wrap.id = bid;
       wrap.className = 'nf50-intro-badge';
-      wrap.innerHTML = '<img src="./icons/badge-qa-v0.80.27.svg" alt="NET FORGE v0.80.27 - internally audited; browser acceptance pending">';
+      wrap.innerHTML = '<img src="./icons/badge-qa-v0.80.28.svg" alt="NET FORGE v0.80.28 - internally audited; browser acceptance pending">';
       host.appendChild(wrap);
     });
 
