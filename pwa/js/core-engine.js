@@ -45,7 +45,7 @@ try{
     setTimeout(()=>{try{location.reload()}catch(_e){}},60);
   })();
 }catch(_e){}
-window.NETFORGE_RELEASE = Object.freeze({ version: "0.80.7.27", label: "v0.80.7.27", release: "Patch Stabil: RADIO, Nama, Budget Lab, Konfirmasi Kosongkan" });
+window.NETFORGE_RELEASE = Object.freeze({ version: "0.80.7.28", label: "v0.80.7.28", release: "Patch Stabil: RADIO, Nama, Budget Lab, Konfirmasi Kosongkan" });
 
 window.NetForgeSyncTotalXP = function() {
   let cur = 0;

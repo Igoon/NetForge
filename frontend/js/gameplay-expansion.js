@@ -121,7 +121,7 @@
       target.classList.remove('nf41-cat-hot');
       activeIncidentCount = 0;
       saveInc(null);
-      addReward(25, 0);
+      addReward(25, 0);try{window.NetForgeChaosStatus?.refresh?.();}catch(_e){}
       ALIVE()?.SFX?.catPurrHappy?.();
       try { const er = $('nf775OfficeIncident'); if (er && (er.textContent.includes('Overheat') || er.textContent.includes('Streaming'))) (er.replaceChildren(), er.hidden = true); } catch (_) {}
       if(!window.NetForgeUniversalInventory?.chaosActive?.())ALIVE()?.igaReact?.(
