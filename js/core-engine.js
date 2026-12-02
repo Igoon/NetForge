@@ -45,7 +45,7 @@ try{
     setTimeout(()=>{try{location.reload()}catch(_e){}},60);
   })();
 }catch(_e){}
-window.NETFORGE_RELEASE = Object.freeze({ version: "0.80.7.36", label: "v0.80.7.36", release: "Patch Stabil: RADIO, Nama, Budget Lab, Konfirmasi Kosongkan" });
+window.NETFORGE_RELEASE = Object.freeze({ version: "0.80.7.37", label: "v0.80.7.37", release: "Patch Stabil: RADIO, Nama, Budget Lab, Konfirmasi Kosongkan" });
 
 window.NetForgeSyncTotalXP = function() {
   let cur = 0;
@@ -3836,7 +3836,7 @@ const parse=()=>{activeProfile='basics';state=loadProfile('basics');spreadNodes(
 const persist=()=>{const client=state.nodes.find(n=>n.type!=='router'&&n.type!=='switch'&&addressMode(n)==='dhcp'&&dhcpRouter(n));if(client)dhcpLease(client);const now=JSON.stringify(state);if(!nf4023Restoring&&nf4023Baseline!==null&&now!==nf4023Baseline){nf4023Undo.push(nf4023Baseline);if(nf4023Undo.length>80)nf4023Undo.shift();nf4023Redo.length=0;nf4023HistoryEvent();}nf4023Baseline=now;const _labActive=(()=>{try{return !!window.NetForgeLab?.active?.()}catch{return false}})();if(!_labActive){try{localStorage.setItem(profileKey(activeProfile),now)}catch{}};updateBudgetUI();notifyGraphChange()};
 function nf4023Travel(kind){if(kind==='undo'&&chaosEdge()){msg('⚠ Perbaiki atau selesaikan insiden Chaos aktif sebelum Undo.');try{say('Perbaiki insiden Chaos aktif terlebih dahulu sebelum Undo.','confused');}catch{}return false;}const from=kind==='undo'?nf4023Undo:nf4023Redo,to=kind==='undo'?nf4023Redo:nf4023Undo;if(!from.length){msg('Tidak ada perubahan yang dapat '+(kind==='undo'?'dibatalkan.':'diulangi.'));return false}const prev=from.pop();to.push(JSON.stringify(state));nf4023Restoring=true;try{state=sanitizeGraph(JSON.parse(prev));spreadNodes();selected=null;source=null;inspectorVisible=false;rebindChaosFromEdges();persist();draw();msg(kind==='undo'?'↶ Perubahan Unified Canvas dibatalkan.':'↷ Perubahan Unified Canvas diulangi.');return true}finally{nf4023Restoring=false;nf4023HistoryEvent()}}
 function switchProfile(profile){
- if(activeProfile===profile){if(spreadNodes()){persist();draw()}return false;}
+ if(activeProfile===profile){const _labA=(()=>{try{return !!window.NetForgeLab?.active?.()}catch(_e){return false}})();if(!_labA){try{const stored=localStorage.getItem(profileKey(profile));if(stored!==null){const fresh=sanitizeGraph(JSON.parse(stored));const cur=JSON.stringify({nodes:state.nodes,edges:state.edges});const nxt=JSON.stringify({nodes:fresh.nodes,edges:fresh.edges});if(cur!==nxt){state=fresh;selected=null;source=null;drag=null;inspectorVisible=false;nf4023ResetHistory();chaosBrokenKey=null;rebindChaosFromEdges();draw();notifyGraphChange();return true;}}}catch(_e){}}if(spreadNodes()){persist();draw()}return false;}
  // Preserve the prior mission exactly before loading a different mission.
  try{localStorage.setItem(profileKey(activeProfile),JSON.stringify(state))}catch{}
  state=loadProfile(profile);activeProfile=profile;spreadNodes();try{localStorage.setItem('netforge.universal.active-profile.v1',profile)}catch{}nf4023ResetHistory();chaosBrokenKey=null;rebindChaosFromEdges();/* v0.40.92: profil yang dimuat bisa membawa insiden Chaos tersimpan (flag e.chaos di kabelnya) — sebelumnya kunci selalu dikosongkan di sini, sehingga insiden hilang saat pindah misi bolak-balik (audit live v0.40.90 butir 1). */
