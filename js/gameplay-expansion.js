@@ -135,9 +135,9 @@
     wrap.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') resolveInc(e); });
     target.appendChild(wrap);
 
-    try { const er = $('nf775OfficeIncident'); if (er) { er.hidden = false; er.innerHTML = isOverheat ? '<div class="eventbox"><b>🔥 Overheat — Insiden Kantor</b><p>Perangkat terlalu panas (88°C)! Klik pil merah di kanvas untuk menyalakan kipas (+25 XP).</p></div>' : '<div class="eventbox"><b>📺 Streaming 4K — Insiden Kantor</b><p>Bandwidth penuh! Klik pil ungu di kanvas untuk aktifkan QoS (+25 XP).</p></div>'; } } catch (_) {}
+    try { const er = $('nf775OfficeIncident'); if (er && !window.NetForgeUniversalInventory?.chaosActive?.()) { er.hidden = false; er.innerHTML = isOverheat ? '<div class="eventbox"><b>🔥 Overheat — Insiden Kantor</b><p>Perangkat terlalu panas (88°C)! Klik pil merah di kanvas untuk menyalakan kipas (+25 XP).</p></div>' : '<div class="eventbox"><b>📺 Streaming 4K — Insiden Kantor</b><p>Bandwidth penuh! Klik pil ungu di kanvas untuk aktifkan QoS (+25 XP).</p></div>'; } } catch (_) {}
     if (!restoring) ALIVE()?.SFX?.errorBonk?.();
-    ALIVE()?.igaReact?.(
+    if(!window.NetForgeUniversalInventory?.chaosActive?.())ALIVE()?.igaReact?.(
       restoring
         ? (isOverheat ? 'Ingat! Perangkat masih overheat 88°C. Klik ikon api di kanvas untuk menyalakan kipas.' : 'Masih ada rekan yang streaming 4K. Klik ikon TV di kanvas untuk aktifkan QoS.')
         : (isOverheat ? 'DARURAT SUHU! Perangkat kepanasan 88°C! Klik ikon api di kanvas untuk menyalakan kipas pendingin!' : 'BANDWIDTH PENUH! Ada rekan kerja streaming 4K di jam kerja! Klik ikon TV di kanvas untuk aktifkan QoS!'),
