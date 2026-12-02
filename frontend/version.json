@@ -1,13 +1,11 @@
 {
-  "version": "0.80.31",
+  "version": "0.80.32",
   "releaseDate": "2026-12-02",
-  "title": "Budget Model Transaksi (Auditable)",
-  "notes": "Mengganti model budget turunan (start - sum nilai aset - kabel - spent) yang membuat angka antar-workspace tampak melompat dengan model transaksi: budgetNow = start - spent, di mana spent ditambah saat membeli perangkat/membuat kabel dan dikurangi (refund) saat menghapus perangkat/kabel atau mengosongkan kanvas. Angka kini konsisten, stabil antar workspace/reload, dan dapat diaudit.",
+  "title": "Integritas ID Workspace (Anti-Tertukar)",
+  "notes": "Menangani Bug baru 1 (state workspace tertukar saat hard reload): setiap state unified kini menyertakan ID workspace di dalam datanya (profile). Saat memuat, blob yang ID-nya tidak cocok dengan profil yang diminta DITOLAK (jadi tidak mungkin menampilkan topologi Guided di Free atau Free di Basics). Ini satu perubahan fokus pada akar persistensi; data lama tanpa ID tetap diterima untuk kompatibilitas, jadi uji dengan penyimpanan dikosongkan.",
   "changes": [
-    "budgetNow = start - spent (sumber tunggal)",
-    "add() menagih harga perangkat; kabel menagih $10",
-    "Hapus perangkat me-refund harga perangkat + kabel terkait; hapus kabel me-refund $10",
-    "Kosongkan/Ulang latihan me-refund penuh (spent=0)",
-    "Template menagih nilai aset agar budget tetap mencerminkan peralatan"
+    "persist & switchProfile menulis {profile:<id>} di dalam state",
+    "loadProfile menolak blob bila profile tidak cocok dengan profil target",
+    "Mencegah state antar-workspace tertukar saat reload"
   ]
 }

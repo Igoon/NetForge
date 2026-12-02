@@ -45,7 +45,7 @@ try{
     setTimeout(()=>{try{location.reload()}catch(_e){}},60);
   })();
 }catch(_e){}
-window.NETFORGE_RELEASE = Object.freeze({ version: "0.80.31", label: "v0.80.31", release: "Budget Model Transaksi (Auditable)" });
+window.NETFORGE_RELEASE = Object.freeze({ version: "0.80.32", label: "v0.80.32", release: "Integritas ID Workspace (Anti-Tertukar)" });
 
 window.NetForgeSyncTotalXP = function() {
   let cur = 0;
@@ -3813,7 +3813,11 @@ function loadProfile(profile){
    const legacy=localStorage.getItem(KEY);
    if(legacy!==null){saved=legacy;localStorage.setItem(profileKey('basics'),legacy)}
   }
-  return sanitizeGraph(saved===null?null:JSON.parse(saved));
+  if(saved===null)return emptyGraph();
+  var _parsed=JSON.parse(saved);
+  /* v0.80.32: tolak data milik workspace lain (cegah state tertukar saat reload). */
+  if(_parsed&&_parsed.profile&&_parsed.profile!==profile)return emptyGraph();
+  return sanitizeGraph(_parsed);
  }catch{return emptyGraph()}
 }
 const nf4023Undo=[],nf4023Redo=[];let nf4023Baseline=null,nf4023Restoring=false;
@@ -3834,12 +3838,12 @@ function nodeHasActiveLink(n){return state.edges.some(e=>(e.a===n.id||e.b===n.id
    yang diam (node yang baru digeser); node lain yang bergerak menjauhinya. */
 function spreadNodes(exceptId,anchorId){let changed=false;for(let pass=0;pass<8;pass++){let moved=false;for(let i=0;i<state.nodes.length;i++){const a=state.nodes[i];for(let j=i+1;j<state.nodes.length;j++){const b=state.nodes[j];if(a.id===exceptId||b.id===exceptId)continue;if(Math.abs(a.x-b.x)<15&&Math.abs(a.y-b.y)<24){let t;if(a.id===anchorId)t=b;else if(b.id===anchorId)t=a;else t=b;t.x=t.x+16>92?9:t.x+16;if(Math.abs(a.x-b.x)<15&&Math.abs(a.y-b.y)<24)t.y=t.y+25>84?14:t.y+25;moved=true;changed=true}}}if(!moved)break}return changed}
 const parse=()=>{activeProfile='basics';state=loadProfile('basics');spreadNodes();nf4023ResetHistory();};
-const persist=()=>{const client=state.nodes.find(n=>n.type!=='router'&&n.type!=='switch'&&addressMode(n)==='dhcp'&&dhcpRouter(n));if(client)dhcpLease(client);const now=JSON.stringify(state);if(!nf4023Restoring&&nf4023Baseline!==null&&now!==nf4023Baseline){nf4023Undo.push(nf4023Baseline);if(nf4023Undo.length>80)nf4023Undo.shift();nf4023Redo.length=0;nf4023HistoryEvent();}nf4023Baseline=now;const _labActive=(()=>{try{return !!window.NetForgeLab?.active?.()}catch{return false}})();/* v0.80.30: selama Lab (profil misi) tulis ke kunci Lab unified, agar eksperimen tersimpan DAN kunci misi tidak tertimpa. */try{if(_labActive&&activeProfile!=='free'){localStorage.setItem('netforge.universal.lab.v1',now)}else{localStorage.setItem(profileKey(activeProfile),now)}}catch(_e){};updateBudgetUI();notifyGraphChange()};
+const persist=()=>{const client=state.nodes.find(n=>n.type!=='router'&&n.type!=='switch'&&addressMode(n)==='dhcp'&&dhcpRouter(n));if(client)dhcpLease(client);const now=JSON.stringify(state);if(!nf4023Restoring&&nf4023Baseline!==null&&now!==nf4023Baseline){nf4023Undo.push(nf4023Baseline);if(nf4023Undo.length>80)nf4023Undo.shift();nf4023Redo.length=0;nf4023HistoryEvent();}nf4023Baseline=now;const _labActive=(()=>{try{return !!window.NetForgeLab?.active?.()}catch{return false}})();/* v0.80.32: sertakan ID workspace di dalam data agar tidak bisa dimuat ke workspace lain. */var _tagged=now;try{var _so=JSON.parse(now);_so.profile=activeProfile;_tagged=JSON.stringify(_so);}catch(_e){_tagged=now}try{if(_labActive&&activeProfile!=='free'){localStorage.setItem('netforge.universal.lab.v1',_tagged)}else{localStorage.setItem(profileKey(activeProfile),_tagged)}}catch(_e){};updateBudgetUI();notifyGraphChange()};
 function nf4023Travel(kind){if(kind==='undo'&&chaosEdge()){msg('⚠ Perbaiki atau selesaikan insiden Chaos aktif sebelum Undo.');try{say('Perbaiki insiden Chaos aktif terlebih dahulu sebelum Undo.','confused');}catch{}return false;}const from=kind==='undo'?nf4023Undo:nf4023Redo,to=kind==='undo'?nf4023Redo:nf4023Undo;if(!from.length){msg('Tidak ada perubahan yang dapat '+(kind==='undo'?'dibatalkan.':'diulangi.'));return false}const prev=from.pop();to.push(JSON.stringify(state));nf4023Restoring=true;try{state=sanitizeGraph(JSON.parse(prev));spreadNodes();selected=null;source=null;inspectorVisible=false;rebindChaosFromEdges();persist();draw();msg(kind==='undo'?'↶ Perubahan Unified Canvas dibatalkan.':'↷ Perubahan Unified Canvas diulangi.');return true}finally{nf4023Restoring=false;nf4023HistoryEvent()}}
 function switchProfile(profile){
  if(activeProfile===profile){if(spreadNodes()){persist();draw()}return false;}
  // Preserve the prior mission exactly before loading a different mission.
- try{localStorage.setItem(profileKey(activeProfile),JSON.stringify(state))}catch{}
+ try{var _sp2=Object.assign({},state,{profile:activeProfile});localStorage.setItem(profileKey(activeProfile),JSON.stringify(_sp2))}catch{}
  state=loadProfile(profile);activeProfile=profile;spreadNodes();try{localStorage.setItem('netforge.universal.active-profile.v1',profile)}catch{}nf4023ResetHistory();chaosBrokenKey=null;rebindChaosFromEdges();/* v0.40.92: profil yang dimuat bisa membawa insiden Chaos tersimpan (flag e.chaos di kabelnya) — sebelumnya kunci selalu dikosongkan di sini, sehingga insiden hilang saat pindah misi bolak-balik (audit live v0.40.90 butir 1). */
  selected=null;source=null;drag=null;inspectorVisible=false;
  const tool=$('nf400Tool');if(tool)tool.value='move';
