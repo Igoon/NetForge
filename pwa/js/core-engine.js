@@ -45,7 +45,7 @@ try{
     setTimeout(()=>{try{location.reload()}catch(_e){}},60);
   })();
 }catch(_e){}
-window.NETFORGE_RELEASE = Object.freeze({ version: "0.80.35", label: "v0.80.35", release: "Validator Konektivitas vs Objective Misi" });
+window.NETFORGE_RELEASE = Object.freeze({ version: "0.80.36", label: "v0.80.36", release: "Arbiter Prioritas IGA Tunggal" });
 
 window.NetForgeSyncTotalXP = function() {
   let cur = 0;
@@ -6155,4 +6155,36 @@ if(window.MutationObserver){var mo=new MutationObserver(function(){collect()});t
  try{var sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv&&MAP[sv]){setTimeout(function(){apply(sv);paint();},700);}}catch(_e){}
  var tries=0,iv=setInterval(function(){if(build()||++tries>40)clearInterval(iv);},300);
  document.addEventListener('click',function(e){try{if(e.target&&e.target.closest&&e.target.closest('a[href="#nf30Overlay"]')){setTimeout(build,50);setTimeout(paint,90);}}catch(_e){}},true);
+})();
+
+/* === script:nf-iga-arbiter === */
+/* v0.80.36: satu arbiter prioritas teks IGA (Overheat > Chaos > Si Oyen > misi).
+   Menegakkan urutan tetap agar dua penulis tidak saling menimpa bergantung urutan render.
+   Tidak menulis saat jendela aksi (NetForgeActionFeedback.until) aktif. */
+(function nfIgaArbiter(){
+ 'use strict';
+ function priority(){
+  try{
+   if(document.querySelector('#nf400Canvas .nf44-inc-overheat'))return{msg:'🔥 OVERHEAT 88°C! Klik ikon api di kanvas untuk menyalakan kipas pendingin.',mood:'panic'};
+   if(document.querySelector('#nf400Canvas .nf44-inc-stream'))return{msg:'📺 STREAMING 4K! Klik ikon TV di kanvas untuk mengaktifkan QoS.',mood:'panic'};
+   var inv=window.NetForgeUniversalInventory;
+   var c=inv&&inv.chaosIncident?inv.chaosIncident():null;
+   if(c&&c.a){return{msg:'AWAS! '+(c.animal||'Chaos')+' — kabel '+c.a+' ↔ '+c.b+' terputus. Perbaiki kabel dari panel Chaos.',mood:'panic'};}
+   var cat=document.querySelector('#nf400Canvas .nf41-cat-overlay:not(.nf44-inc-overheat):not(.nf44-inc-stream)');
+   if(cat&&cat.querySelector('.nf41-cat-badge'))return{msg:'AWAS! Si Oyen naik dan tidur di atas perangkat! Klik kucingnya untuk membujuknya turun pakai ikan sebelum overheat!',mood:'panic'};
+  }catch(_e){}
+  return null;
+ }
+ function tick(){
+  try{
+   if(document.hidden)return;
+   var fb=window.NetForgeActionFeedback;
+   if(fb&&fb.until&&Date.now()<(fb.until||0))return; /* hormati narasi aksi */
+   var p=priority();if(!p)return;
+   var t=document.getElementById('igaTalk');if(!t)return;
+   if(t.textContent!==p.msg&&typeof window.netforgeIgaSay==='function')window.netforgeIgaSay(p.msg,p.mood);
+  }catch(_e){}
+ }
+ try{window.NetForgeIgaPriority=priority;}catch(_e){}
+ setInterval(tick,900);
 })();

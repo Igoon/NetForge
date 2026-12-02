@@ -1,10 +1,11 @@
 {
-  "version": "0.80.35",
+  "version": "0.80.36",
   "releaseDate": "2026-12-02",
-  "title": "Validator Konektivitas vs Objective Misi",
-  "notes": "Langkah kecil aman untuk kebingungan denominator: validator konektivitas kini dilabeli 'pemeriksaan konektivitas' (mis. 4/4), terpisah jelas dari 'objective misi' (mis. 0/5), sehingga angka berbeda tidak lagi tampak kontradiktif di keadaan yang sama. Penyatuan mesin objective/validator menjadi satu belum dilakukan (refactor lebih besar).",
+  "title": "Arbiter Prioritas IGA Tunggal",
+  "notes": "Menambahkan satu arbiter teks IGA dengan urutan prioritas tetap: Overheat > Streaming > Chaos kabel > Si Oyen > misi. Ticker menegakkan pesan insiden berprioritas tertinggi (tidak menimpa narasi aksi selama jendela NetForgeActionFeedback), sehingga dua penulis tidak lagi saling menimpa bergantung urutan render.",
   "changes": [
-    "Label hasil validator: 'X / Y pemeriksaan konektivitas' (bukan 'objective Unified Canvas')",
-    "Objective misi tetap 'X / Y objective selesai' di panel terpisah"
+    "window.NetForgeIgaPriority(): Overheat > Streaming > Chaos > Si Oyen",
+    "Ticker 900ms menegakkan prioritas; menghormati jendela aksi",
+    "Tidak mengubah penulis lama (risiko rendah) — arbiter menimpa teks insiden ke prioritas tertinggi"
   ]
 }
