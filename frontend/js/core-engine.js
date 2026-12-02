@@ -45,7 +45,7 @@ try{
     setTimeout(()=>{try{location.reload()}catch(_e){}},60);
   })();
 }catch(_e){}
-window.NETFORGE_RELEASE = Object.freeze({ version: "0.80.7.29", label: "v0.80.7.29", release: "Patch Stabil: RADIO, Nama, Budget Lab, Konfirmasi Kosongkan" });
+window.NETFORGE_RELEASE = Object.freeze({ version: "0.80.7.30", label: "v0.80.7.30", release: "Patch Stabil: RADIO, Nama, Budget Lab, Konfirmasi Kosongkan" });
 
 window.NetForgeSyncTotalXP = function() {
   let cur = 0;
@@ -4600,7 +4600,7 @@ $('nf4019MediaMenu').addEventListener('click',e=>{const b=e.target.closest('[dat
 $('nf4019Disconnect').addEventListener('click',()=>begin('disconnect'));
 $('nf4019Cancel').addEventListener('click',()=>{try{window.NetForgeCancelTool?.cancel?.()}catch(_e){}});/* v0.40.92: tombol Batal di panel aksi — membatalkan mode kabel, melepas sumber terkunci, kembali ke Pindah (jalur yang sama dengan tombol Batal utama + Escape). */
 $('nf4019Configure').addEventListener('click',()=>{const id=window.NetForgeUniversalInventory?.getSelected?.();if(id==null)return;window.NetForgeUniversalInventory?.selectNode?.(id);reset();$('nf4014ConfigSelected')?.click()});
-$('nf4019Delete').addEventListener('click',()=>{const id=window.NetForgeUniversalInventory?.getSelected?.();if(id==null)return;const s=window.NetForgeUniversalInventory?.getState?.();const wires=s?.edges?.filter(e=>String(e.a)===String(id)||String(e.b)===String(id))?.length||0;if(wires&&!confirm('Hapus perangkat ini beserta '+wires+' koneksi?'))return;reset();$('nf4010DeleteSelected')?.click();selected=null;actions.hidden=true;});
+$('nf4019Delete').addEventListener('click',()=>{let id=window.NetForgeUniversalInventory?.getSelected?.();if(id==null)id=selected;if(id==null)return;const s=window.NetForgeUniversalInventory?.getState?.();const wires=s?.edges?.filter(e=>String(e.a)===String(id)||String(e.b)===String(id))?.length||0;if(wires&&typeof window.confirm==='function'&&!window.confirm('Hapus perangkat ini beserta '+wires+' koneksi?'))return;try{if(window.NetForgeUniversalInventory?.deleteNode)window.NetForgeUniversalInventory.deleteNode(id);else $('nf4010DeleteSelected')?.click();}catch(_e){}selected=null;actions.hidden=true;});
 $('nf4019Audit').addEventListener('click',()=>$('nf400Audit')?.click());
 $('nf4019Close').addEventListener('click',()=>reset(true));
 $('nf4019Collapse').addEventListener('click',()=>{const c=actions.classList.toggle('nf4019-collapsed');$('nf4019Collapse').textContent=c?'▸':'▾';$('nf4019Collapse').setAttribute('aria-label',c?'Kembangkan panel aksi':'Ciutkan panel aksi');});

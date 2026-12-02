@@ -1,5 +1,5 @@
 {
-  "version": "0.80.7.29",
+  "version": "0.80.7.30",
   "releaseDate": "2026-12-02",
   "title": "Patch Stabil: Wi-Fi, Penomoran, Budget $1500, Anti-Bypass, Prioritas Chaos",
   "notes": "Rilis patch dari baseline v0.80.7 (satu bug per langkah): (1) perangkat Wi-Fi selalu punya tombol port RADIO; (2) nama perangkat menampilkan label bernomor di semua permukaan; (3) Lab memakai anggaran dasar $1500 (Ulang latihan/Kosongkan); (4) Periksa saat Kosongkan belum dikonfirmasi memberi pengingat; (5) prioritas Chaos di gelembung/panel (mengalahkan insiden kantor, termasuk setelah diselesaikan) + peringatan lintas-workspace; (6) topologi Lab Free/Challenge bertahan; (7) template tidak menimpa topologi; (8) anti-bypass perbaikan Chaos via konfigurasi.",
