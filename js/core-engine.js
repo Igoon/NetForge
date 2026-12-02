@@ -45,7 +45,7 @@ try{
     setTimeout(()=>{try{location.reload()}catch(_e){}},60);
   })();
 }catch(_e){}
-window.NETFORGE_RELEASE = Object.freeze({ version: "0.80.34", label: "v0.80.34", release: "Satu Skema v2 + Pensiun Jalur Paralel" });
+window.NETFORGE_RELEASE = Object.freeze({ version: "0.80.35", label: "v0.80.35", release: "Validator Konektivitas vs Objective Misi" });
 
 window.NetForgeSyncTotalXP = function() {
   let cur = 0;
@@ -4379,7 +4379,7 @@ function render(commit=false,viaChange=false){const select=$('nf402Mission'),out
    const targets=$('objectives'),progress=$('progressBar'),label=$('progressText');
    if(targets){targets.replaceChildren();for(const item of report.results){const line=document.createElement('div');line.className='objective';const sign=document.createElement('span');sign.textContent=item.na?'–':item.ok?'✓':'○';const text=document.createElement('span');text.textContent=item.label;line.append(sign,text);targets.append(line)}}
    if(progress)progress.style.width=(displayComplete?100:(100*report.passed/Math.max(1,report.total)))+'%';
-   if(label)label.textContent=report.passed+' / '+report.total+' objective Unified Canvas'+(displayComplete?(latched?' · LULUS (terkunci)':' · LULUS'):'');
+   if(label)/* v0.80.35: bedakan validator konektivitas dari objective misi agar denominator berbeda tidak tampak kontradiktif. */label.textContent=report.passed+' / '+report.total+' pemeriksaan konektivitas'+(displayComplete?(latched?' · LULUS (terkunci)':' · LULUS'):'');
   }
  }
  if(commit===true){window.NetForgeMissionProgress?.record?.(report);autoRecorded[report.profile]=true;}

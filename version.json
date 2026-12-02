@@ -1,13 +1,10 @@
 {
-  "version": "0.80.34",
+  "version": "0.80.35",
   "releaseDate": "2026-12-02",
-  "title": "Satu Skema v2 + Pensiun Jalur Paralel",
-  "notes": "Langkah 2 persistensi: satu skema data (v2). Payload unified kini menyertakan v:2; load menolak data tanpa v2 atau beda workspace id. Migrasi satu-kali menyaring kunci lama dan menghapus jalur paralel (universal.free.v1, graph.v1, mission/lab autosave.v031, lab.mission-snapshot, universal.lab.v1). Heuristik boot yang memutar profil dihapus (boot memulihkan PERSIS profil aktif). Autosave klasik nf31 tidak berjalan di mode unified.",
+  "title": "Validator Konektivitas vs Objective Misi",
+  "notes": "Langkah kecil aman untuk kebingungan denominator: validator konektivitas kini dilabeli 'pemeriksaan konektivitas' (mis. 4/4), terpisah jelas dari 'objective misi' (mis. 0/5), sehingga angka berbeda tidak lagi tampak kontradiktif di keadaan yang sama. Penyatuan mesin objective/validator menjadi satu belum dilakukan (refactor lebih besar).",
   "changes": [
-    "Payload unified= v:2 + profile id",
-    "loadProfile menolak non-v2 dan beda id",
-    "Migrasi satu-kali buang data lama & kunci paralel",
-    "Boot memulihkan profil aktif persis (tanpa memutar)",
-    "nf31Save inert di mode mixed"
+    "Label hasil validator: 'X / Y pemeriksaan konektivitas' (bukan 'objective Unified Canvas')",
+    "Objective misi tetap 'X / Y objective selesai' di panel terpisah"
   ]
 }
