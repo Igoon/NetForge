@@ -45,7 +45,7 @@ try{
     setTimeout(()=>{try{location.reload()}catch(_e){}},60);
   })();
 }catch(_e){}
-window.NETFORGE_RELEASE = Object.freeze({ version: "0.80.7.5", label: "v0.80.7.5", release: "Patch Stabil: RADIO, Nama, Budget Lab, Konfirmasi Kosongkan" });
+window.NETFORGE_RELEASE = Object.freeze({ version: "0.80.7.6", label: "v0.80.7.6", release: "Patch Stabil: RADIO, Nama, Budget Lab, Konfirmasi Kosongkan" });
 
 window.NetForgeSyncTotalXP = function() {
   let cur = 0;
@@ -4222,7 +4222,7 @@ function nf778LogChaosRepair(e){
  const text=new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})+' · 🛠️ Chaos selesai: '+a+' ↔ '+b+' diperbaiki ($25).';
  const key='netforge.chaosLog.v1';
  try{const entries=JSON.parse(localStorage.getItem(key)||'[]');localStorage.setItem(key,JSON.stringify([text,...(Array.isArray(entries)?entries:[])].slice(0,100)));}catch(err){console.warn('Chaos feed storage failed',err);}
- const host=document.getElementById('log');if(host){const row=document.createElement('div');row.textContent=text;host.prepend(row);}
+ /* prepend to BOTH feeds (#log Terminal and #nf400Panel Log & Trafik) so repairs show immediately. */['log','nf400Panel'].forEach(function(id){var host=document.getElementById(id);if(host){var row=document.createElement('div');row.textContent=text;host.prepend(row);}});
  try{const journalKey='netforge.chaos.repairJournal.v1';const old=JSON.parse(localStorage.getItem(journalKey)||'[]');const entry={id:globalThis.crypto?.randomUUID?.()||String(Date.now())+'-'+Math.random(),type:'chaos.resolved',timestamp:new Date().toISOString(),endpoints:[a,b],cost:25,text};localStorage.setItem(journalKey,JSON.stringify([entry,...(Array.isArray(old)?old:[])].slice(0,100)));}catch(err){console.warn('Chaos journal storage failed',err);}
  try{nf779RenderRepairJournal();}catch(err){console.warn('Chaos journal render failed',err);}
 }
