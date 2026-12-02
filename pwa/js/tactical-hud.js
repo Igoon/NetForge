@@ -807,7 +807,7 @@
         }
       }
       setWasteMode(false);
-      if (deleted) showToast('Perangkat ' + (target?.name || id) + ' dihapus 🗑️');
+      if (deleted) showToast('Perangkat ' + (target && window.nfDevLabel ? window.nfDevLabel(target) : (target?.name || id)) + ' dihapus 🗑️');
     }
   }
   document.addEventListener('pointerdown', handleWasteTrigger, true);
