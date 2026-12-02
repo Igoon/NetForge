@@ -1,11 +1,12 @@
 {
-  "version": "0.80.42",
+  "version": "0.80.43",
   "releaseDate": "2026-12-02",
-  "title": "Ulang Latihan Reset Kanvas+Budget Lab",
-  "notes": "Memperbaiki regresi: 'Ulang latihan' tidak menghapus kunci eksperimen Lab unified (netforge.universal.lab.v1) yang diperkenalkan v0.80.30, sehingga topologi/budget Lab lama dipulihkan. Kini nf27Restart dan clearProgress ikut menghapus kunci itu; setelah reset kanvas kosong dan budget Lab kembali $1500.",
+  "title": "Ledger Transaksi Budget",
+  "notes": "Menambahkan state.ledger[] berisi {t,type,amount,balanceAfter,label} untuk pembelian perangkat, kabel, refund perangkat/kabel, perbaikan Chaos, dan reset. Entri beli/refund/repair juga ditampilkan di feed Log & Trafik (kabel dicatat tanpa feed agar tidak spam). Ledger dipertahankan melewati reload (sanitizeGraph). Tersedia window.NetForgeGetLedger() untuk audit.",
   "changes": [
-    "nf27Restart & clearProgress menghapus netforge.universal.lab.v1",
-    "Ulang latihan => kanvas kosong + budget $1500",
-    "Badge Guided kembali 'Tahap 1 / 5'"
+    "state.ledger[] + nfLedger()",
+    "Entri feed '💸 ... sisa $...' untuk beli/refund/repair",
+    "Ledger disimpan & dipulihkan (sanitizeGraph)",
+    "window.NetForgeGetLedger()"
   ]
 }
