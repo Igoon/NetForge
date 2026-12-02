@@ -45,7 +45,7 @@ try{
     setTimeout(()=>{try{location.reload()}catch(_e){}},60);
   })();
 }catch(_e){}
-window.NETFORGE_RELEASE = Object.freeze({ version: "0.80.7.21", label: "v0.80.7.21", release: "Patch Stabil: RADIO, Nama, Budget Lab, Konfirmasi Kosongkan" });
+window.NETFORGE_RELEASE = Object.freeze({ version: "0.80.7.22", label: "v0.80.7.22", release: "Patch Stabil: RADIO, Nama, Budget Lab, Konfirmasi Kosongkan" });
 
 window.NetForgeSyncTotalXP = function() {
   let cur = 0;
@@ -1125,31 +1125,37 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  const NF4088_GUIDED_TOPO_KEY='netforge.guided.topology.v1';
  let _nf88GuidedTopoFp=null;
  function saveGuidedTopology(){try{
+  if(window.__nf88SuppressSave)return false;
   if(!(window.NetForgeLab&&window.NetForgeLab.active&&window.NetForgeLab.active()))return false;
-  if(window.NetForgeLab.mode&&window.NetForgeLab.mode()!=='guided')return false;
+  const mode=(window.NetForgeLab.mode&&window.NetForgeLab.mode())||'guided';
+  if(mode!=='guided'&&mode!=='free'&&mode!=='challenge')return false;
   const uni=window.NetForgeUniversalInventory?.exportGraph?.()||null;
   let classic=null;try{classic=JSON.parse(window.NetForgeLab.export());if(classic)delete classic.created;}catch(_e){}
-  const rec={format:'NETFORGE-GUIDED-TOPOLOGY',schema:1,savedAt:new Date().toISOString(),mode:'guided',unified:uni,classic:classic};
+  const rec={format:'NETFORGE-GUIDED-TOPOLOGY',schema:1,savedAt:new Date().toISOString(),mode:mode,unified:uni,classic:classic};
+  const key='netforge.lab.topology.'+mode+'.v1';
   const fp=JSON.stringify(rec.unified)+'|'+JSON.stringify(rec.classic);
-  /* v0.40.92-fix (harness B88-4a/4c): jangan lewatkan penulisan hanya karena fingerprint sama dengan yang terakhir disimpan DALAM SESI INI — kuncinya bisa sudah dihapus sesudahnya ("Ulang latihan", "Kosongkan" guided, hapus manual), sehingga lewati-tulis = topologi hilang walau save mengembalikan true. Lewati tulis hanya bila rekaman yang TERSIMPAN benar-benar cocok. */
-  try{const _st=JSON.parse(localStorage.getItem(NF4088_GUIDED_TOPO_KEY)||'null');if(_st&&_st.format==='NETFORGE-GUIDED-TOPOLOGY'&&JSON.stringify(_st.unified)+'|'+JSON.stringify(_st.classic)===fp){_nf88GuidedTopoFp=fp;return true}}catch(_e){}
-  _nf88GuidedTopoFp=fp;
-  localStorage.setItem(NF4088_GUIDED_TOPO_KEY,JSON.stringify(rec));return true;
+  try{const _st=JSON.parse(localStorage.getItem(key)||'null');if(_st&&_st.format==='NETFORGE-GUIDED-TOPOLOGY'&&JSON.stringify(_st.unified)+'|'+JSON.stringify(_st.classic)===fp){return true}}catch(_e){}
+  localStorage.setItem(key,JSON.stringify(rec));
+  if(mode==='guided')try{localStorage.setItem('netforge.guided.topology.v1',JSON.stringify(rec))}catch(_e2){}
+  return true;
  }catch(_e){return false}}
  function restoreGuidedTopology(){try{
-  const raw=localStorage.getItem(NF4088_GUIDED_TOPO_KEY);if(!raw)return false;
-  const rec=JSON.parse(raw);if(!rec||rec.format!=='NETFORGE-GUIDED-TOPOLOGY')return false;
+  const mode=(window.NetForgeLab&&window.NetForgeLab.mode&&window.NetForgeLab.mode())||'guided';
+  const key='netforge.lab.topology.'+mode+'.v1';
+  const order=(mode==='guided')?[key,'netforge.guided.topology.v1']:[key];
+  let rec=null;
+  for(const k of order){const raw=localStorage.getItem(k);if(!raw)continue;try{const r=JSON.parse(raw);if(r&&r.format==='NETFORGE-GUIDED-TOPOLOGY'){rec=r;break}}catch(_e){}}
+  if(!rec)return false;
   if(document.body.classList.contains('nf400-mixed')){
-   if(rec.unified&&Array.isArray(rec.unified.nodes)&&rec.unified.nodes.length){
-    if(window.NetForgeUniversalInventory?.importGraph)window.NetForgeUniversalInventory.importGraph(rec.unified);
-    _nf88GuidedTopoFp=JSON.stringify(rec.unified)+'|'+JSON.stringify(rec.classic);
-    return true;
-   }
-   return false;
+    if(rec.unified&&Array.isArray(rec.unified.nodes)&&Array.isArray(rec.unified.edges)){
+      if(window.NetForgeUniversalInventory?.importGraph)window.NetForgeUniversalInventory.importGraph(rec.unified);
+      return true;
+    }
+    return false;
   }
   if(rec.classic&&Array.isArray(rec.classic.nodes)&&rec.classic.nodes.length){
-   if(window.NetForgeLab?.import)window.NetForgeLab.import(rec.classic);
-   return true;
+    if(window.NetForgeLab?.import)window.NetForgeLab.import(rec.classic);
+    return true;
   }
   return false;
  }catch(_e){return false}}
@@ -1180,16 +1186,16 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    // saat boot tahu misi mana yang harus dipulihkan (snapshot lama
    // tanpa cap hanya bisa ditebak ke 'basics').
    try{if(!localStorage.getItem('netforge.lab.mission-snapshot.v1')){const _g=window.NetForgeUniversalInventory&&window.NetForgeUniversalInventory.exportGraph&&window.NetForgeUniversalInventory.exportGraph();if(_g){try{const _prof=window.NetForgeUniversalInventory.getProfile&&window.NetForgeUniversalInventory.getProfile();if(_prof&&['basics','smart','office'].includes(_prof))_g.profile=_prof}catch(_e2){}/* v0.40.92: sertakan kunci insiden Chaos aktif di snapshot (chaosKey) — sebelumnya importGraph() di leave() selalu mengosongkan chaosBrokenKey, sehingga insiden yang masih aktif hilang dari panel Chaos setelah Lab→Misi (audit live v0.40.89 butir 4: repair ditolak karena dana, kabel Laptop tetap LINK DOWN, panel menulis "Belum ada gangguan"). */try{const _ck=window.NetForgeUniversalInventory?.chaosIncident?.();if(_ck&&_ck.key){_g.chaosKey=_ck.key;if(_ck.animal)_g.chaosAnimal=_ck.animal;}}catch(_e3){}localStorage.setItem('netforge.lab.mission-snapshot.v1',JSON.stringify(_g))}}}catch(_e){}
-   /* v0.40.92: simpan judul misi sebelum Lab menimpanya — leave() classic hanya memulihkan bila missionConfig ada (null di mode unified), sehingga judul + gelembung Iga tetap berlabel Lab setelah '↩ Misi'. */try{const _h={code:$('#missionCode')?.textContent,title:$('#missionTitle')?.textContent,desc:$('#missionDesc')?.textContent,meta:$('#missionMeta')?.textContent};if(_h.title)nf26SavedHeader=_h}catch(_e){}try{lab().enter(mode)}catch(err){alert('Lab gagal dibuka: '+err.message);return}
+   /* v0.40.92: simpan judul misi sebelum Lab menimpanya — leave() classic hanya memulihkan bila missionConfig ada (null di mode unified), sehingga judul + gelembung Iga tetap berlabel Lab setelah '↩ Misi'. */try{const _h={code:$('#missionCode')?.textContent,title:$('#missionTitle')?.textContent,desc:$('#missionDesc')?.textContent,meta:$('#missionMeta')?.textContent};if(_h.title)nf26SavedHeader=_h}catch(_e){}try{window.__nf88SuppressSave=true}catch(_e){}try{lab().enter(mode)}catch(err){alert('Lab gagal dibuka: '+err.message);return}
    // v0.77.3: bila Lab sebelumnya dikosongkan (tombol Kosongkan), mulai Lab
    // dengan canvas kosong — bukan dengan topologi misi sebagai titik awal.
    // Snapshot misi sudah diambil di atas, jadi misi tetap dipulihkan saat
    // keluar Lab.
    /* v0.40.92: bendera cleared kini menyimpan MODE Lab yang dikosongkan — sebelumnya nilainya selalu '1' sehingga "Kosongkan" di Free Lab juga mengosongkan Guided Lab berikutnya (B1). Kini hanya Lab dengan mode yang sama yang mulai kosong; bendera mode lain dibiarkan untuk masuk Lab berikutnya dengan mode itu. Nilai lama '1' tetap dihormati (kompatibel). */
    /* v0.40.92-fix (harness B88-4m): bendera cleared kini PETA mode {"free":true,"guided":true} — satu string mode kehilangan permintaan clear mode lain bila "Kosongkan" kedua menimpanya sebelum mode pertama dimasuki lagi. enter() hanya mengonsumsi entrinya sendiri; kunci dihapus bila peta kosong. Nilai lama '1' (semua mode) dan string mode tunggal tetap dihormati. */
-   try{const _cf=localStorage.getItem('netforge.lab.cleared.v1');let _hit=false;if(_cf==='1'){_hit=true;localStorage.removeItem('netforge.lab.cleared.v1')}else if(_cf){try{const _m=JSON.parse(_cf);if(_m&&typeof _m==='object'){if(_m[mode]){_hit=true;delete _m[mode];if(Object.keys(_m).length)localStorage.setItem('netforge.lab.cleared.v1',JSON.stringify(_m));else localStorage.removeItem('netforge.lab.cleared.v1')}}}catch(_e2){if(_cf===mode){_hit=true;localStorage.removeItem('netforge.lab.cleared.v1')}}}if(_hit&&window.NetForgeUniversalInventory?.resetCanvas)window.NetForgeUniversalInventory.resetCanvas()}catch(_e){}
+   try{const _cf=localStorage.getItem('netforge.lab.cleared.v1');let _hit=false;if(_cf==='1'){_hit=true;localStorage.removeItem('netforge.lab.cleared.v1')}else if(_cf){try{const _m=JSON.parse(_cf);if(_m&&typeof _m==='object'){if(_m[mode]){_hit=true;delete _m[mode];if(Object.keys(_m).length)localStorage.setItem('netforge.lab.cleared.v1',JSON.stringify(_m));else localStorage.removeItem('netforge.lab.cleared.v1')}}}catch(_e2){if(_cf===mode){_hit=true;localStorage.removeItem('netforge.lab.cleared.v1')}}}if(_hit&&window.NetForgeUniversalInventory?.resetCanvas)window.NetForgeUniversalInventory.resetCanvas(true)}catch(_e){}
    /* v0.40.92: pulihkan topologi Guided Lab yang tersimpan (B1) — lihat saveGuidedTopology di atas. */
-   var _nf4092GuidedRestored=false;try{if(mode==='guided'&&window.NetForgeGuidedTopologyRestore)_nf4092GuidedRestored=!!window.NetForgeGuidedTopologyRestore();}catch(_e){}
+   var _nf4092GuidedRestored=false;try{_nf4092GuidedRestored=!!window.NetForgeGuidedTopologyRestore?.();}catch(_e){}try{if(!_nf4092GuidedRestored&&mode!=='guided'&&window.NetForgeUniversalInventory?.resetCanvas)window.NetForgeUniversalInventory.resetCanvas(true);}catch(_e){}try{window.__nf88SuppressSave=false}catch(_e){}
    /* v0.40.92 B1: masuk Guided Lab TANPA cadangan tersimpan HARUS menampilkan canvas Lab kosong — sebelumnya bila tidak ada topologi Guided (mis. setelah "Ulang latihan" yang menghapus kuncinya) DAN tidak ada bendera cleared (Ulang latihan tidak menyetelnya), canvas unified yang sedang aktif (workspace misi: 5 perangkat, budget $-35) tetap terpasang di bawah panel Guided, sehingga "Periksa tahap" menilai perangkat misi (audit live v0.40.91 B1: Tahap 1 GAGAL di canvas Free Lab berisi Router/Switch/PC/Laptop tapi LULUS di canvas Misi dengan perangkat yang sama). resetCanvas() di sini aman: snapshot misi sudah diambil di atas (dipulihkan saat keluar Lab), dan bila ada topologi tersimpan restore di atas sudah mengembalikannya (tidak di-reset). */
    try{if(mode==='guided'&&!_nf4092GuidedRestored&&window.NetForgeUniversalInventory?.resetCanvas)window.NetForgeUniversalInventory.resetCanvas();}catch(_e){}
    shade.hidden=true;toolbar.hidden=false;
