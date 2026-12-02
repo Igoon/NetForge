@@ -1,12 +1,12 @@
 {
-  "version": "0.80.7",
-  "releaseDate": "2026-12-01",
-  "title": "MODE PORT Tidak Lagi Dipangkas",
-  "notes": "Perbaikan lanjutan: ternyata tombol 'Sambung port' (MODE PORT) disembunyikan oleh fungsi pruneRedundantUI di ui-shell.js (inline display:none setiap klik), bukan hanya CSS. Kondisi pemangkasan untuk 'sambung port' dihapus sehingga bar MODE PORT dapat dibuka lewat tombolnya.",
+  "version": "0.80.7.4",
+  "releaseDate": "2026-12-02",
+  "title": "Patch Stabil: RADIO, Nama, Budget Lab, Konfirmasi Kosongkan",
+  "notes": "Rilis patch dari baseline v0.80.7 (satu bug per langkah): (1) perangkat Wi-Fi selalu punya tombol port RADIO; (2) nama perangkat tak lagi menyimpan gaya lama/tanpa nomor - field Nama menampilkan label bernomor; (3) Lab (Guided/Free/Challenge) memakai anggaran dasar $1500 setelah Ulang latihan; (4) Periksa saat Kosongkan belum dikonfirmasi menampilkan pengingat, bukan hasil lama.",
   "changes": [
-    "ui-shell.js: pruneRedundantUI tidak lagi menyembunyikan tombol ber-teks 'sambung port'",
-    "Tetap memangkas tombol 'jelaskan' dan 'panduan' yang benar-benar redundan",
-    "Tombol '🔗 Sambung port' kini tampil di baris aksi IGA dan membuka bar MODE PORT",
-    "Suite regresi qa-v0.80.0 memeriksa ui-shell tidak memangkas 'sambung port'"
+    "updatePorts: perangkat wifi selalu menampilkan port RADIO (tablet/HP/AP/router)",
+    "add()/template tak menyimpan nama otomatis; field Nama menampilkan label bernomor",
+    "nf4072BudgetStart: Lab aktif selalu $1500",
+    "nf26Check: pengingat konfirmasi Kosongkan saat status armed"
   ]
 }
