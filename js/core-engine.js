@@ -45,7 +45,7 @@ try{
     setTimeout(()=>{try{location.reload()}catch(_e){}},60);
   })();
 }catch(_e){}
-window.NETFORGE_RELEASE = Object.freeze({ version: "0.80.7.9", label: "v0.80.7.9", release: "Patch Stabil: RADIO, Nama, Budget Lab, Konfirmasi Kosongkan" });
+window.NETFORGE_RELEASE = Object.freeze({ version: "0.80.7.10", label: "v0.80.7.10", release: "Patch Stabil: RADIO, Nama, Budget Lab, Konfirmasi Kosongkan" });
 
 window.NetForgeSyncTotalXP = function() {
   let cur = 0;
@@ -1286,7 +1286,7 @@ function init(){
  /* v0.40.92: sebutkan pemeriksaan mana yang gagal saat "Periksa tahap" ditolak — sebelumnya pesan selalu hint tahapnya saja, sehingga Tahap 5 menyuruh mengulang PING yang sudah sukses padahal yang gagal adalah syarat tersembunyi: semua klien harus punya jalur Ethernet/Wi-Fi aktif (audit live v0.40.89 butir 2: topologi Guided yang tersimpan kehilangan kabel Laptop, Laptop OFFLINE, PING 4/4 sukses 3x tetap ditolak). Nama klien diambil dari inventory unified (nama + IP, agar dua Workstation yang bernama sama tetap bisa dibedakan); node hasil pemetaan validator tidak membawa nama. */
  function stepFailures(n){const s=state(),out=[];
   const _uni=window.NetForgeUniversalInventory?.getState?.()||{nodes:[]};
-  const _nm=id=>{const _s=String(id||'').replace(/^u/,'');const _n=(_uni.nodes||[]).find(x=>String(x.id)===_s);if(!_n)return null;return (_n.name||_n.type)+(_n.ip?(' ('+_n.ip+')'):(' #'+_n.id));};
+  const _nm=id=>{const _s=String(id||'').replace(/^u/,'');const _n=(_uni.nodes||[]).find(x=>String(x.id)===_s);if(!_n)return null;try{const _list=(_uni.nodes||[]).filter(x=>x.type===_n.type);const _ix=_list.findIndex(x=>String(x.id)===String(_n.id));const _cat=(window.NetForgeUniversalInventory&&window.NetForgeUniversalInventory.catalog)||[];const _d=_cat.find(x=>x.id===_n.type)||{name:_n.type};return _d.name+' '+(_ix>=0?_ix+1:_list.length+1)+(_n.ip?(' ('+_n.ip+')'):'');}catch(_e){return (_n.name||_n.type);}};
   if(n===0){if(!s.router)out.push('Router belum ada di canvas');if(!s.sw)out.push('Switch belum ada di canvas');if(s.pcs.length<2)out.push('Workstation kurang (butuh 2, baru '+(s.pcs.length||0)+')');}
   if(n===1){if(!s.router||!s.sw||s.pcs.length<2)out.push('Perangkat dasar belum lengkap (Router, Switch, 2 Workstation)');
    const _broken=s.ls.filter(l=>l.broken);_broken.forEach(l=>{out.push('Kabel '+(_nm(l.a)||'perangkat')+' ↔ '+(_nm(l.b)||'perangkat')+' masih rusak/nonaktif');});
