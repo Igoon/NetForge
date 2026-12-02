@@ -25,7 +25,7 @@ assert(core.includes("name:'',ip:'',wifiSSID"), "add() must set name:'' (not nam
 assert(core.includes("const cfg=(type,name,ip)=>({name:'',mode:'static'"), "template cfg must use name:''");
 
 // 4) structural: Name field shows numbered label when no custom name; custom edits stored verbatim
-assert(core.includes('nameInput.value=n.name||(function(){try{return nf78UnifiedLabel(d,n)}'), 'Name field resolves numbered label');
+assert(core.includes('nameInput.value=(n.name&&n.name!==(d&&d.name)&&n.name!==n.type)?n.name:(function(){try{return nf78UnifiedLabel(d,n)}'), 'Name field resolves numbered label, ignoring descriptor/type placeholders');
 assert(!core.includes('n.name=nameInput.value.trim()||d.name'), 'on-change must not force the type name');
 
 console.log('PASS: device name numbered (add/template/field) + custom name honored');
