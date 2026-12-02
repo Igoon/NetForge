@@ -45,7 +45,7 @@ try{
     setTimeout(()=>{try{location.reload()}catch(_e){}},60);
   })();
 }catch(_e){}
-window.NETFORGE_RELEASE = Object.freeze({ version: "0.80.7.16", label: "v0.80.7.16", release: "Patch Stabil: RADIO, Nama, Budget Lab, Konfirmasi Kosongkan" });
+window.NETFORGE_RELEASE = Object.freeze({ version: "0.80.7.17", label: "v0.80.7.17", release: "Patch Stabil: RADIO, Nama, Budget Lab, Konfirmasi Kosongkan" });
 
 window.NetForgeSyncTotalXP = function() {
   let cur = 0;
@@ -4122,7 +4122,7 @@ $('nf4014ConfigSelected').addEventListener('click',()=>{if(!node(selected)){msg(
    Chaos yang SUDAH dibayar ($25) kembali secara gratis - pemain bisa mengosongkan
    kanvas untuk 'refund' biaya repair. Biaya sunk (spent) kini dipertahankan; hanya
    topologi yang dikosongkan. Undo tetap bisa membatalkan. */
-state={nodes:[],edges:[],nextId:1,spent:Math.max(0,Number(state.spent)||0)};selected=null;source=null;chaosBrokenKey=null;persist();draw();msg('Canvas dikosongkan. Biaya perbaikan yang sudah dibayar tetap dihitung.');});
+state={nodes:[],edges:[],nextId:1,spent:0};selected=null;source=null;chaosBrokenKey=null;persist();draw();msg('Canvas dikosongkan. Budget direset ke $1.500.');});
  canvas.addEventListener('dragover',e=>{if((e.dataTransfer?.types||[]).includes('text/plain'))e.preventDefault()});canvas.addEventListener('drop',e=>{const raw=e.dataTransfer?.getData('text/plain')||'';if(!raw.startsWith('netforge-device:'))return;e.preventDefault();add(raw.slice(16),point(e))});
  canvas.addEventListener('pointerdown',e=>{/* v0.40.92: bersihkan penanda ignoreClick yang tertinggal — bila pointerup terlewat, klik berikutnya tidak boleh ditelan selamanya. */if(drag?.ignoreClick)drag=null;const b=e.target.closest('[data-node]');if(!b||e.button!==0||$('nf400Tool').value!=='move')return;if(e.target.closest('.nf400-node-gear'))return;const n=node(b.dataset.node);if(!n)return;drag={id:n.id,pointerId:e.pointerId,startX:e.clientX,startY:e.clientY,x:n.x,y:n.y,moved:false};/* v0.40.92: setPointerCapture DIHAPUS — capture mengalihkan mousedown/mouseup/click/dblclick ke canvas sehingga handler click/dblclick tidak pernah melihat node di tool Pilih/Geser. Drag tetap jalan karena pointermove/pointerup terdaftar di canvas dan event dari node menggelembung ke canvas. */});
  canvas.addEventListener('pointermove',e=>{if(!drag)return;const n=node(drag.id),r=canvas.getBoundingClientRect();if(!n)return;if(Math.abs(e.clientX-drag.startX)+Math.abs(e.clientY-drag.startY)>5)drag.moved=true;if(!drag.moved)return;n.x=clamp(drag.x+(e.clientX-drag.startX)/r.width*100/(window.NetForgeUnifiedViewport?.scale?.()||1),8,92);n.y=clamp(drag.y+(e.clientY-drag.startY)/r.height*100/(window.NetForgeUnifiedViewport?.scale?.()||1),12,84);const moving=canvas.querySelector('[data-node="'+n.id+'"]');if(moving){moving.style.left=n.x+'%';moving.style.top=n.y+'%'}for(const line of canvas.querySelectorAll('#nf400Wires line')){const ei=Number(line.dataset.edge);if(!Number.isInteger(ei))continue;const edge=state.edges[ei];if(!edge)continue;const a=node(edge.a),b=node(edge.b);if(a&&b){line.setAttribute('x1',a.x);line.setAttribute('y1',a.y);line.setAttribute('x2',b.x);line.setAttribute('y2',b.y)}}});
