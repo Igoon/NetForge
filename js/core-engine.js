@@ -45,7 +45,7 @@ try{
     setTimeout(()=>{try{location.reload()}catch(_e){}},60);
   })();
 }catch(_e){}
-window.NETFORGE_RELEASE = Object.freeze({ version: "0.80.26", label: "v0.80.26", release: "Tambah Perangkat Terlihat & Narasi Bernomor" });
+window.NETFORGE_RELEASE = Object.freeze({ version: "0.80.27", label: "v0.80.27", release: "Persistensi Zoom & UX Dialog Kabel" });
 
 window.NetForgeSyncTotalXP = function() {
   let cur = 0;
@@ -1306,7 +1306,7 @@ function init(){
   if(n===3){if(!s.router||s.router.config?.ip!=='192.168.10.1')out.push('IP Router harus 192.168.10.1');
    s.pcs.forEach(pc=>{if(pc.config?.gateway!=='192.168.10.1')out.push((_nm(pc.id)||'Workstation')+' gateway-nya bukan 192.168.10.1');});}
   if(n===4){if(!pingSuccess)out.push('PING ke Router/Gateway belum berhasil — jalankan PING dulu dari Terminal Jaringan');
-   [0,1,2,3].forEach(k=>{if(!stepValid(k))out.push('Tahap '+(k+1)+' belum terpenuhi: '+stepFailures(k).join('; '));});}
+   [0,1,2,3].forEach(k=>{var _f=stepFailures(k);if(_f.length)out.push(_f.join('; '));});}
   return out;}
  function render(){coach.hidden=!(lab().active()&&lab().mode()==='guided');if(coach.hidden)return;
  $('nf27Counter').textContent=finished?'Selesai · 5/5':`Tahap ${index+1} / 5`;
@@ -4263,7 +4263,7 @@ function nf4046ManageLink(index,action){
  // jadi teks konfirmasi bertahan (pola yang sama seperti repair $25).
  if(wasChaosFixed){nf778LogChaosRepair(e);const _r=document.getElementById('eventRightContent'),_a=document.getElementById('eventArea');if(_a)_a.textContent='Insiden selesai. Area kembali aman (untuk sekarang).';if(_r)queueMicrotask(()=>{_r.textContent='Insiden selesai. Area kembali aman (untuk sekarang).';});/* v0.40.92: segarkan gelembung Iga — sebelumnya perbaikan lewat 'Aktifkan Link' hanya menulis msg() (baris status), sehingga gelembung tetap menampilkan pesan Chaos ('Kucing Nakal...'). */try{if(typeof window.netforgeIgaSay==='function')window.NetForgeActionFeedback.say('Kabel sudah aman. Insiden selesai — jaringan kembali normal.','success')}catch(_e){}}else if(action==='toggle'){/* v0.40.92: segarkan gelembung Iga saat toggle link biasa — sebelumnya jalur ini hanya msg() (baris status), sehingga setelah 'Nonaktifkan Link' gelembung utama tetap menampilkan pesan lama ('Koneksi berhasil diputus.') padahal log dan toast sudah berubah (audit live v0.40.88 butir 1). Pesan say() memakai reason yang sama dengan msg()/log, untuk disable DAN enable. */try{if(typeof window.netforgeIgaSay==='function')window.NetForgeActionFeedback.say(reason,'think')}catch(_e){}}
  if(action==='remove')window.NetForgeActionFeedback.say('Kabel berhasil dihapus.','talk');
- return {ok:true,reason};
+ return {ok:true,reason,repaired:wasChaosFixed};
 }
 
 try{const _savedC=JSON.parse(localStorage.getItem('netforge.chaosLog.v1')||'[]');const _lg=document.getElementById('log'),_np=document.getElementById('nf400Panel');if(Array.isArray(_savedC)){_savedC.slice().reverse().forEach(_m=>{if(_lg&&![..._lg.children].some(c=>c.textContent===_m)){const _d=document.createElement('div');_d.textContent=_m;_lg.prepend(_d);}if(_np&&![..._np.children].some(c=>c.textContent===_m)){const _d2=document.createElement('div');_d2.className='nf400-chaos-log';_d2.style.cssText='font-size:11.5px;color:#fde68a;padding:3px 6px;border-left:2px solid #f59e0b;margin:3px 0;';_d2.textContent=_m;_np.prepend(_d2);}});}}catch(_e){}
@@ -4662,7 +4662,7 @@ window.NetForgeMissionFlow={version:'0.40.31',getStatus:()=>({profile:current,re
 (()=>{'use strict';const $=id=>document.getElementById(id);let zoom=1,panX=0,panY=0,pan=false,panGesture=null,ignoreNextClick=false;
 function api(){return window.NetForgeUniversalInventory}function unified(){return api()?.getMode?.()==='mixed'&&!$('nf400Canvas')?.hidden}
 function clamp(x,lo,hi){return Math.max(lo,Math.min(hi,x))}
-function paint(){const cv=$('nf400Canvas');if(!cv)return;const el=$('nf4024Viewport');if(el){el.style.transform=`translate(${panX}px,${panY}px) scale(${zoom})`; }const out=$('nf364ZoomStatus');if(out)out.textContent=Math.round(zoom*100)+'%';window.dispatchEvent(new CustomEvent('netforge:viewport-changed',{detail:{zoom,panX,panY}}));}
+function paint(){const cv=$('nf400Canvas');if(!cv)return;const el=$('nf4024Viewport');if(el){el.style.transform=`translate(${panX}px,${panY}px) scale(${zoom})`; }const out=$('nf364ZoomStatus');if(out)out.textContent=Math.round(zoom*100)+'%';window.dispatchEvent(new CustomEvent('netforge:viewport-changed',{detail:{zoom,panX,panY}}));try{localStorage.setItem('netforge.viewport.v1',JSON.stringify({zoom:zoom,panX:panX,panY:panY}));}catch(_e){}}
 function scale(n){zoom=clamp(n,.5,2);paint()}
 /* v0.80.0: Fit sebelumnya mengukur node tanpa memaksa reflow dan membatasi zoom
    ke maksimum 1, sehingga perangkat yang menempel di tepi bawah tetap terpotong
@@ -4703,7 +4703,8 @@ function init(){const cv=$('nf400Canvas');if(!cv||!$('nf364Tools'))return;
  document.addEventListener('click',onTerminalClick,true);
  document.addEventListener('keydown',e=>{if(!unified()||!(e.ctrlKey||e.metaKey)||!['z','y'].includes(e.key.toLowerCase()))return;if(e.target?.closest?.('input,textarea,select,[contenteditable="true"]'))return;e.preventDefault();e.stopImmediatePropagation();if(e.key.toLowerCase()==='y'||e.shiftKey)api()?.redo?.();else api()?.undo?.();refreshHistory()},true);
  const dock=$('terminalDockContent');if(dock&&!$('nf4023TerminalStatus')){const status=document.createElement('div');status.id='nf4023TerminalStatus';status.setAttribute('role','status');status.textContent='Terminal siap. Pilih perangkat pada Unified Canvas untuk menjalankan ping atau traceroute simulasi.';dock.append(status)}
- window.addEventListener('netforge:unified-graph-changed',()=>{terminalSync();refreshHistory()});window.addEventListener('netforge:unified-mission-opened',()=>{ignoreNextClick=false;panGesture=null;pan=false;$('nf400Canvas')?.classList.remove('nf4023-pan');$('nf364Pan')?.setAttribute('aria-pressed','false');center();terminalSync();refreshHistory()});window.addEventListener('netforge:unified-history-state',refreshHistory);refreshHistory();terminalSync();paint();
+ window.addEventListener('netforge:unified-graph-changed',()=>{terminalSync();refreshHistory()});window.addEventListener('netforge:unified-mission-opened',()=>{ignoreNextClick=false;panGesture=null;pan=false;$('nf400Canvas')?.classList.remove('nf4023-pan');$('nf364Pan')?.setAttribute('aria-pressed','false');center();terminalSync();refreshHistory()});window.addEventListener('netforge:unified-history-state',refreshHistory);try{var _vp=JSON.parse(localStorage.getItem('netforge.viewport.v1')||'null');if(_vp&&Number.isFinite(Number(_vp.zoom))){zoom=Math.max(.35,Math.min(2,Number(_vp.zoom)));panX=Number(_vp.panX)||0;panY=Number(_vp.panY)||0;}}catch(_e){}
+refreshHistory();terminalSync();paint();
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
@@ -5312,7 +5313,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   }
   $('nf4046Test').addEventListener('click',()=>{refresh();animate();const d=current();if(d)els.tips.textContent=(d.up?'✓ Uji link fisik berhasil. ':'⚠ Uji link fisik gagal. ')+explain(d)});
   $('nf4046Disconnect').addEventListener('click',()=>{const d=current();if(!d)return;const index=activeIndex;close();const result=api()?.manageLink?.(index,'remove');if(result?.ok){window.NetForgeActionFeedback.say('Koneksi berhasil diputus.','talk')}else els.status.textContent=result?.reason||'Gagal memutus koneksi'});
-  $('nf4046Toggle').addEventListener('click',()=>{const result=api()?.manageLink?.(activeIndex,'toggle');if(!result?.ok){els.status.textContent=result?.reason||'Gagal mengubah link';return}refresh()});
+  $('nf4046Toggle').addEventListener('click',()=>{const result=api()?.manageLink?.(activeIndex,'toggle');if(!result?.ok){els.status.textContent=result?.reason||'Gagal mengubah link';try{if(els.tips)els.tips.textContent=result?.reason||'Gagal mengubah link';}catch(_e){}return}if(result.repaired){try{deselect()}catch(_e){}try{var _ov=document.getElementById('nf4046Overlay');if(_ov)_ov.hidden=true;}catch(_e){}return}refresh()});
   // v0.77.3: Hapus Kabel dulunya memakai window.confirm() — auto-dismiss di
   // browser uji sehingga handler berhenti sebelum manageLink('remove')
   // (kabel tetap ada, tanpa log/status). Kini konfirmasi dua-klik 10 detik

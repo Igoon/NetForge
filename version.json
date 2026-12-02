@@ -1,11 +1,12 @@
 {
-  "version": "0.80.26",
+  "version": "0.80.27",
   "releaseDate": "2026-12-02",
-  "title": "Tambah Perangkat Terlihat & Narasi Bernomor",
-  "notes": "Perangkat yang ditambah manual kini ditempatkan pada pita terlihat (y<=64%, seperti template) sehingga tidak lagi mendarat di bawah lipatan/terpotong dan Fit membingkaukan dengan benar. Narasi hapus perangkat (pesan, gelembung, dan toast Hapus Cepat) memakai label bernomor (Desktop PC 3), bukan PC-03. Sub-baris 'Iga menjelaskan' ikut diperbarui saat PING dibatalkan.",
+  "title": "Persistensi Zoom & UX Dialog Kabel",
+  "notes": "Perbaikan lanjutan: zoom/posisi kanvas kini dipersistensikan dan dipulihkan saat reload (tidak lagi 86→96→100% acak). Pesan gagal Tahap 5 tidak lagi menyebut 'Tahap 2 belum terpenuhi' (B8). Penolakan repair kini juga tampil di teks dialog kabel, dan dialog menutup otomatis setelah repair Chaos berhasil lewat 'Aktifkan Link'.",
   "changes": [
-    "Slot tambah manual dibatasi y<=64% (terlihat)",
-    "Narasi hapus + toast memakai nf78UnifiedLabel bernomor",
-    "B1: #nf361IgaDiagnostic diperbarui saat PING batal"
+    "Persistensi & pemulihan zoom/pan kanvas (netforge.viewport.v1)",
+    "B8: pesan Tahap 5 tanpa prefiks 'Tahap N' yang membingungkan",
+    "Penolakan repair tampil di dialog kabel (tips), bukan hanya panel/IGA",
+    "Dialog kabel menutup otomatis setelah repair berhasil"
   ]
 }
