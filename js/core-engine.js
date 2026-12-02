@@ -45,7 +45,7 @@ try{
     setTimeout(()=>{try{location.reload()}catch(_e){}},60);
   })();
 }catch(_e){}
-window.NETFORGE_RELEASE = Object.freeze({ version: "0.80.29", label: "v0.80.29", release: "Keluar Lab Memulihkan Misi (Anti-Bocor)" });
+window.NETFORGE_RELEASE = Object.freeze({ version: "0.80.30", label: "v0.80.30", release: "Resume Eksperimen Lab (State Terpisah)" });
 
 window.NetForgeSyncTotalXP = function() {
   let cur = 0;
@@ -695,7 +695,7 @@ function nf26Template(kind){
 }
 window.NetForgeLab={
  enter(mode){
-   if(!nf26LabActive){nf26MissionSnapshot.value=nf26Snapshot();nf26LabActive=true;nf26ResetLab()}
+   if(!nf26LabActive){nf26MissionSnapshot.value=nf26Snapshot();nf26LabActive=true;nf26ResetLab();try{/* v0.80.30: pulihkan eksperimen Lab unified (bila ada). */var _lraw=localStorage.getItem('netforge.universal.lab.v1');if(_lraw&&window.NetForgeUniversalInventory&&window.NetForgeUniversalInventory.importGraph){var _lg=JSON.parse(_lraw);if(_lg&&Array.isArray(_lg.nodes)&&_lg.nodes.length){window.NetForgeUniversalInventory.importGraph(_lg);}}}catch(_e){}}
    nf26LabMode=mode;missionConfig=null;updateObjectives();
    $('#missionCode').textContent='NETWORK LAB · SANDBOX';
    $('#missionTitle').textContent=mode==='guided'?'Guided Lab · Jaringan Dasar':mode==='challenge'?'Challenge Lab · Troubleshooting':'Free Lab · Eksperimen Bebas';
@@ -3834,7 +3834,7 @@ function nodeHasActiveLink(n){return state.edges.some(e=>(e.a===n.id||e.b===n.id
    yang diam (node yang baru digeser); node lain yang bergerak menjauhinya. */
 function spreadNodes(exceptId,anchorId){let changed=false;for(let pass=0;pass<8;pass++){let moved=false;for(let i=0;i<state.nodes.length;i++){const a=state.nodes[i];for(let j=i+1;j<state.nodes.length;j++){const b=state.nodes[j];if(a.id===exceptId||b.id===exceptId)continue;if(Math.abs(a.x-b.x)<15&&Math.abs(a.y-b.y)<24){let t;if(a.id===anchorId)t=b;else if(b.id===anchorId)t=a;else t=b;t.x=t.x+16>92?9:t.x+16;if(Math.abs(a.x-b.x)<15&&Math.abs(a.y-b.y)<24)t.y=t.y+25>84?14:t.y+25;moved=true;changed=true}}}if(!moved)break}return changed}
 const parse=()=>{activeProfile='basics';state=loadProfile('basics');spreadNodes();nf4023ResetHistory();};
-const persist=()=>{const client=state.nodes.find(n=>n.type!=='router'&&n.type!=='switch'&&addressMode(n)==='dhcp'&&dhcpRouter(n));if(client)dhcpLease(client);const now=JSON.stringify(state);if(!nf4023Restoring&&nf4023Baseline!==null&&now!==nf4023Baseline){nf4023Undo.push(nf4023Baseline);if(nf4023Undo.length>80)nf4023Undo.shift();nf4023Redo.length=0;nf4023HistoryEvent();}nf4023Baseline=now;const _labActive=(()=>{try{return !!window.NetForgeLab?.active?.()}catch{return false}})();if(!(_labActive&&activeProfile!=='free')){try{localStorage.setItem(profileKey(activeProfile),now)}catch{}};updateBudgetUI();notifyGraphChange()};
+const persist=()=>{const client=state.nodes.find(n=>n.type!=='router'&&n.type!=='switch'&&addressMode(n)==='dhcp'&&dhcpRouter(n));if(client)dhcpLease(client);const now=JSON.stringify(state);if(!nf4023Restoring&&nf4023Baseline!==null&&now!==nf4023Baseline){nf4023Undo.push(nf4023Baseline);if(nf4023Undo.length>80)nf4023Undo.shift();nf4023Redo.length=0;nf4023HistoryEvent();}nf4023Baseline=now;const _labActive=(()=>{try{return !!window.NetForgeLab?.active?.()}catch{return false}})();/* v0.80.30: selama Lab (profil misi) tulis ke kunci Lab unified, agar eksperimen tersimpan DAN kunci misi tidak tertimpa. */try{if(_labActive&&activeProfile!=='free'){localStorage.setItem('netforge.universal.lab.v1',now)}else{localStorage.setItem(profileKey(activeProfile),now)}}catch(_e){};updateBudgetUI();notifyGraphChange()};
 function nf4023Travel(kind){if(kind==='undo'&&chaosEdge()){msg('⚠ Perbaiki atau selesaikan insiden Chaos aktif sebelum Undo.');try{say('Perbaiki insiden Chaos aktif terlebih dahulu sebelum Undo.','confused');}catch{}return false;}const from=kind==='undo'?nf4023Undo:nf4023Redo,to=kind==='undo'?nf4023Redo:nf4023Undo;if(!from.length){msg('Tidak ada perubahan yang dapat '+(kind==='undo'?'dibatalkan.':'diulangi.'));return false}const prev=from.pop();to.push(JSON.stringify(state));nf4023Restoring=true;try{state=sanitizeGraph(JSON.parse(prev));spreadNodes();selected=null;source=null;inspectorVisible=false;rebindChaosFromEdges();persist();draw();msg(kind==='undo'?'↶ Perubahan Unified Canvas dibatalkan.':'↷ Perubahan Unified Canvas diulangi.');return true}finally{nf4023Restoring=false;nf4023HistoryEvent()}}
 function switchProfile(profile){
  if(activeProfile===profile){if(spreadNodes()){persist();draw()}return false;}

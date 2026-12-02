@@ -1,11 +1,11 @@
 {
-  "version": "0.80.29",
+  "version": "0.80.30",
   "releaseDate": "2026-12-02",
-  "title": "Keluar Lab Memulihkan Misi (Anti-Bocor)",
-  "notes": "Memperbaiki akar B7b yang tereproduksi: jalur UI 'Kembali ke Misi' (NetForgeLabLeaveUI) memulihkan dari snapshot localStorage kosong, sehingga topologi & Chaos Lab tertinggal di memori lalu menimpa kunci profil misi. Karena selama Lab persist sengaja di-skip (kunci misi utuh), kini keluar Lab memuat ulang profil misi dari kunci yang utuh (reloadProfile) sebelum refresh UI.",
+  "title": "Resume Eksperimen Lab (State Terpisah)",
+  "notes": "Melengkapi perbaikan state per-workspace: selama Lab (profil misi), state unified disimpan ke kunci Lab terpisah (netforge.universal.lab.v1) sehingga eksperimen Lab tersimpan TANPA menimpa kunci misi; enter() memulihkan eksperimen Lab dari kunci itu. Hasil: keluar Lab memulihkan misi tepat, dan masuk kembali Lab melanjutkan eksperimen.",
   "changes": [
-    "Tambah NetForgeUniversalInventory.reloadProfile(profile)",
-    "leave() memuat ulang profil misi (bukan free) dari kunci utuh sebelum dispatch UI",
-    "Topologi/Chaos Lab tidak lagi bocor ke workspace misi"
+    "persist: saat Lab aktif pada profil misi, tulis ke 'netforge.universal.lab.v1' (bukan kunci misi)",
+    "enter(): muat eksperimen dari kunci Lab unified",
+    "Kunci misi tetap utuh; resume Lab bekerja"
   ]
 }
