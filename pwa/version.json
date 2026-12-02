@@ -1,11 +1,13 @@
 {
-  "version": "0.80.30",
+  "version": "0.80.31",
   "releaseDate": "2026-12-02",
-  "title": "Resume Eksperimen Lab (State Terpisah)",
-  "notes": "Melengkapi perbaikan state per-workspace: selama Lab (profil misi), state unified disimpan ke kunci Lab terpisah (netforge.universal.lab.v1) sehingga eksperimen Lab tersimpan TANPA menimpa kunci misi; enter() memulihkan eksperimen Lab dari kunci itu. Hasil: keluar Lab memulihkan misi tepat, dan masuk kembali Lab melanjutkan eksperimen.",
+  "title": "Budget Model Transaksi (Auditable)",
+  "notes": "Mengganti model budget turunan (start - sum nilai aset - kabel - spent) yang membuat angka antar-workspace tampak melompat dengan model transaksi: budgetNow = start - spent, di mana spent ditambah saat membeli perangkat/membuat kabel dan dikurangi (refund) saat menghapus perangkat/kabel atau mengosongkan kanvas. Angka kini konsisten, stabil antar workspace/reload, dan dapat diaudit.",
   "changes": [
-    "persist: saat Lab aktif pada profil misi, tulis ke 'netforge.universal.lab.v1' (bukan kunci misi)",
-    "enter(): muat eksperimen dari kunci Lab unified",
-    "Kunci misi tetap utuh; resume Lab bekerja"
+    "budgetNow = start - spent (sumber tunggal)",
+    "add() menagih harga perangkat; kabel menagih $10",
+    "Hapus perangkat me-refund harga perangkat + kabel terkait; hapus kabel me-refund $10",
+    "Kosongkan/Ulang latihan me-refund penuh (spent=0)",
+    "Template menagih nilai aset agar budget tetap mencerminkan peralatan"
   ]
 }
