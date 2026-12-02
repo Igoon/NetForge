@@ -1,12 +1,14 @@
 {
-  "version": "0.80.7.26",
+  "version": "0.80.7.27",
   "releaseDate": "2026-12-02",
   "title": "Patch Stabil: Wi-Fi, Penomoran, Budget $1500, Anti-Bypass, Prioritas Chaos",
-  "notes": "Rilis patch dari baseline v0.80.7 (satu bug per langkah): (1) perangkat Wi-Fi selalu punya tombol port RADIO; (2) nama perangkat tak lagi menyimpan gaya lama/tanpa nomor - field Nama menampilkan label bernomor; (3) Lab (Guided/Free/Challenge) memakai anggaran dasar $1500 setelah Ulang latihan; (4) Periksa saat Kosongkan belum dikonfirmasi menampilkan pengingat, bukan hasil lama.",
+  "notes": "Rilis patch dari baseline v0.80.7 (satu bug per langkah): (1) perangkat Wi-Fi selalu punya tombol port RADIO; (2) nama perangkat menampilkan label bernomor di semua permukaan; (3) Lab memakai anggaran dasar $1500 (Ulang latihan/Kosongkan); (4) Periksa saat Kosongkan belum dikonfirmasi memberi pengingat; (5) prioritas Chaos di gelembung/panel (mengalahkan insiden kantor, termasuk setelah diselesaikan) + peringatan lintas-workspace; (6) topologi Lab Free/Challenge bertahan; (7) template tidak menimpa topologi; (8) anti-bypass perbaikan Chaos via konfigurasi.",
   "changes": [
     "updatePorts: perangkat wifi selalu menampilkan port RADIO (tablet/HP/AP/router)",
-    "add()/template tak menyimpan nama otomatis; field Nama menampilkan label bernomor",
-    "nf4072BudgetStart: Lab aktif selalu $1500",
-    "nf26Check: pengingat konfirmasi Kosongkan saat status armed"
+    "Label bernomor di field Nama, graf kabel, baris link, log, terminal, dan hapus",
+    "Lab: Ulang latihan/Kosongkan reset ke $1500; topologi Free/Challenge bertahan",
+    "Template hanya dari Lab kosong (tidak menimpa topologi)",
+    "Chaos: gelembung/panel memprioritaskan Chaos + peringatan lintas-workspace",
+    "Anti-bypass: Aktifkan Link di konfigurasi tak bisa memperbaiki kabel Chaos"
   ]
 }

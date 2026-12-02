@@ -124,7 +124,7 @@
       addReward(25, 0);
       ALIVE()?.SFX?.catPurrHappy?.();
       try { const er = $('nf775OfficeIncident'); if (er && (er.textContent.includes('Overheat') || er.textContent.includes('Streaming'))) (er.replaceChildren(), er.hidden = true); } catch (_) {}
-      ALIVE()?.igaReact?.(
+      if(!window.NetForgeUniversalInventory?.chaosActive?.())ALIVE()?.igaReact?.(
         isOverheat
           ? 'Fiuuh! Kipas turbo menyala, suhu perangkat turun ke 34°C (+25 XP)!'
           : 'Mantap! QoS aktif, rekan kerja yang streaming 4K langsung kena limit bandwidth (+25 XP)!',
