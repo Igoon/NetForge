@@ -45,7 +45,7 @@ try{
     setTimeout(()=>{try{location.reload()}catch(_e){}},60);
   })();
 }catch(_e){}
-window.NETFORGE_RELEASE = Object.freeze({ version: "0.80.24", label: "v0.80.24", release: "Tutup Konfigurasi Setelah Simpan" });
+window.NETFORGE_RELEASE = Object.freeze({ version: "0.80.25", label: "v0.80.25", release: "Bantuan & Peringatan Chaos Konsisten" });
 
 window.NetForgeSyncTotalXP = function() {
   let cur = 0;
@@ -522,7 +522,7 @@ function nf775GraphKey(){const a=window.NetForgeUniversalInventory;const g=a?.ge
 window.NetForgeActionFeedback={key:null,message:null,say(message,mood='talk'){this.key=nf775GraphKey();this.message=message;this.until=Date.now()+4000;window.netforgeIgaSay?.(message,mood);},active(){return this.key!==null&&this.key===nf775GraphKey()&&document.getElementById('igaTalk')?.textContent===this.message;}};
 function nf776OtherChaos(profile,storage){const results=[];try{for(let i=0;i<storage.length;i++){const k=storage.key(i);const prefix='netforge.universal.mission.v2.';if(!k?.startsWith(prefix)||k===prefix+profile)continue;const g=JSON.parse(storage.getItem(k)||'null');if(g?.edges?.some(e=>e.chaos&&e.disabled))results.push(k.slice(prefix.length));}}catch(_e){}return results;}
 /* v0.80.22: bila ada Chaos di workspace LAIN, IGA memberi peringatan saat berpindah workspace (banner tetap, IGA tidak lagi hanya teks misi). */
-(function nfChaosCrossWorkspace(){function hint(){try{if(!document.body.classList.contains('nf400-mixed'))return;const inv=window.NetForgeUniversalInventory;if(!inv||(inv.chaosActive&&inv.chaosActive()))return;const banner=document.getElementById('nf772ChaosBanner');if(!banner||banner.hidden)return;const prof=inv.getProfile&&inv.getProfile();const others=(typeof nf776OtherChaos==='function'&&prof)?nf776OtherChaos(prof,localStorage):[];if(!others||!others.length)return;window.NetForgeActionFeedback&&window.NetForgeActionFeedback.say&&window.NetForgeActionFeedback.say('\u26a0 Insiden Chaos ada di workspace lain ('+others.join(', ')+'). Kembali ke workspace itu untuk memperbaiki kabel.','confused');}catch(_e){}}try{window.addEventListener('netforge:unified-mission-opened',function(){setTimeout(hint,160);});window.addEventListener('netforge:mission-changed',function(){setTimeout(hint,160);});}catch(_e){}})();
+(function nfChaosCrossWorkspace(){function hint(){try{if(!document.body.classList.contains('nf400-mixed'))return;const inv=window.NetForgeUniversalInventory;if(!inv||(inv.chaosActive&&inv.chaosActive()))return;const prof=inv.getProfile&&inv.getProfile();const others=(typeof nf776OtherChaos==='function'&&prof)?nf776OtherChaos(prof,localStorage):[];if(!others||!others.length)return;window.NetForgeActionFeedback&&window.NetForgeActionFeedback.say&&window.NetForgeActionFeedback.say('\u26a0 Insiden Chaos ada di workspace lain ('+others.join(', ')+'). Kembali ke workspace itu untuk memperbaiki kabel.','confused');}catch(_e){}}try{window.addEventListener('netforge:unified-mission-opened',function(){setTimeout(hint,160);});window.addEventListener('netforge:mission-changed',function(){setTimeout(hint,160);});}catch(_e){}})();
 function refreshChaosStatus(){
  const right=document.getElementById('eventRightContent'),btn=document.getElementById('chaosBtn');
  if(!right||!btn)return;
@@ -1262,7 +1262,7 @@ function init(){
  ];
  let index=0,pingSuccess=false,finished=false,startedAt=null,lastPing='';
  /* v0.80.20: topologi berubah setelah PING -> batalkan status PING agar Tahap 5 wajib PING ulang (listener HARUS di scope init agar mengakses pingSuccess). */
- function nf27InvalidatePing(){try{if(!pingSuccess||finished)return;if(!lab().active()||lab().mode()!=='guided')return;pingSuccess=false;saveProgress();render();try{setMessage('Topologi berubah — lakukan PING ulang sebelum menilai tahap.');}catch(_e){}}catch(_e){}}
+ function nf27InvalidatePing(){try{if(!pingSuccess||finished)return;if(!lab().active()||lab().mode()!=='guided')return;pingSuccess=false;saveProgress();render();try{setMessage('Topologi berubah — lakukan PING ulang sebelum menilai tahap.');}catch(_e){}try{var _c=document.getElementById('nf361IgaContext');if(_c)_c.textContent='Tahap '+(index+1)+'/5 · Topologi berubah — lakukan PING ulang sebelum menilai tahap.';}catch(_e){}try{if(typeof window.netforgeIgaSay==='function')window.netforgeIgaSay('Topologi berubah — lakukan PING ulang sebelum menilai tahap.','think');}catch(_e){}}catch(_e){}}
  window.addEventListener('netforge:link-changed',()=>nf27InvalidatePing());
  window.addEventListener('netforge:unified-graph-changed',()=>nf27InvalidatePing());
  // v0.77.3: progres Guided Lab disimpan di localStorage agar tidak reset

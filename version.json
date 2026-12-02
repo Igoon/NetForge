@@ -1,10 +1,10 @@
 {
-  "version": "0.80.24",
+  "version": "0.80.25",
   "releaseDate": "2026-12-02",
-  "title": "Tutup Konfigurasi Setelah Simpan",
-  "notes": "Memperbaiki B9: panel konfigurasi perangkat tidak menutup setelah 'Simpan Konfigurasi' karena CSS !important menimpa hide manual. Kini penutupan memakai tombol tutup (✕) milik panel yang sudah terbukti bekerja.",
+  "title": "Bantuan & Peringatan Chaos Konsisten",
+  "notes": "B1: saat PING dibatalkan karena topologi berubah, panel Bantuan Interaktif (#nf361IgaContext) kini ikut menulis 'Topologi berubah — lakukan PING ulang' (tidak lagi bertentangan). B7: peringatan Chaos lintas-workspace tidak lagi bergantung pada banner sehingga juga berlaku untuk Chaos yang dipicu di Free Lab.",
   "changes": [
-    "Simpan Konfigurasi menutup panel lewat tombol tutup (#nf4014CloseInspector)",
-    "Menghindari konflik display:block!important pada CSS panel"
+    "B1: teks bantuan Terminal/IGA ikut diperbarui saat PING dibatalkan",
+    "B7: hint Chaos lintas-workspace tanpa syarat banner (mencakup Free Lab)"
   ]
 }
