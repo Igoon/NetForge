@@ -45,7 +45,7 @@ try{
     setTimeout(()=>{try{location.reload()}catch(_e){}},60);
   })();
 }catch(_e){}
-window.NETFORGE_RELEASE = Object.freeze({ version: "0.80.7.48", label: "v0.80.7.48", release: "Patch Stabil: RADIO, Nama, Budget Lab, Konfirmasi Kosongkan" });
+window.NETFORGE_RELEASE = Object.freeze({ version: "0.80.7.49", label: "v0.80.7.49", release: "Patch Stabil: RADIO, Nama, Budget Lab, Konfirmasi Kosongkan" });
 
 window.NetForgeSyncTotalXP = function() {
   let cur = 0;
@@ -693,6 +693,7 @@ function nf26Template(kind){
 }
 window.NetForgeLab={
  enter(mode){
+   const _prevSuppress=!!window.__nf88SuppressSave;try{window.__nf88SuppressSave=true}catch(_e){}
    const _ck=m=>'netforge.lab.classic.'+m+'.v1';
    const _saveC=m=>{try{localStorage.setItem(_ck(m),JSON.stringify({format:'NETFORGE-LAB',version:1,nodes,links,nextId}))}catch(_e){}};
    const _loadC=m=>{try{const raw=localStorage.getItem(_ck(m));if(raw){const d=JSON.parse(raw);if(d&&Array.isArray(d.nodes)){nodes=d.nodes;links=Array.isArray(d.links)?d.links:[];nextId=Number.isInteger(d.nextId)?d.nextId:(Math.max(0,...nodes.map(n=>n.id))+1);return;}}}catch(_e){}nodes=[];links=[];nextId=1;};
@@ -706,6 +707,7 @@ window.NetForgeLab={
    $('#nextMissionBtn').style.display='none';$('#newContractBtn').style.display='none';
    log('Masuk Network Lab · '+mode);say('Selamat datang di Lab! Kita bisa bereksperimen tanpa mengorbankan progres Misi.');
    return true;
+ try{window.__nf88SuppressSave=_prevSuppress}catch(_e){}
  },
  leave(){
    if(!nf26LabActive)return;
@@ -1130,7 +1132,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  const NF4088_GUIDED_TOPO_KEY='netforge.guided.topology.v1';
  let _nf88GuidedTopoFp=null;
  function saveGuidedTopology(){try{
-  if(window.__nf88SuppressSave)return false;
+  if(window.__nf88SuppressSave||window.nf4023Restoring)return false;
   if(!(window.NetForgeLab&&window.NetForgeLab.active&&window.NetForgeLab.active()))return false;
   const mode=(window.NetForgeLab.mode&&window.NetForgeLab.mode())||'guided';
   if(mode!=='guided'&&mode!=='free'&&mode!=='challenge')return false;
