@@ -1,13 +1,13 @@
 {
-  "version": "0.80.8.3",
-  "releaseDate": "2026-12-03",
-  "title": "Deployment Proof & Persistence Trace QA",
-  "notes": "Diagnostic candidate: prove deployment identity and observe real save/restore lifecycle; browser acceptance pending. Existing Chaos priority and reward rules are unchanged.",
+  "version": "0.80.8.4",
+  "releaseDate": "2026-12-04",
+  "title": "Restore Transaction Guard & Legacy Autosave Integrity QA",
+  "notes": "QA candidate based on browser-tested HF1. Guard semantic restore and stop false legacy autosave in mixed mode. Chaos rules unchanged. Browser acceptance pending.",
   "changes": [
-    "Visible build identity and read-only persistence report without DevTools",
-    "Bounded session trace across reload: boot, writer, restore and explicit clear",
-    "Explicit empty snapshot after clear; trace restore rejection without claiming a fix",
-    "Deterministic PWA deployment and independent exact-hash verification"
+    "Validate unified restore before allowing canonical overwrite; preserve original on normalization",
+    "Report bounded graph diff and block autosave after rejected restore",
+    "Skip classic legacy autosave in mixed mode; retain canonical per-mode writer",
+    "Preserve HF1 verification bypass and expose budget breakdown"
   ],
-  "buildId": "NF8083-PTRACE-20261203"
+  "buildId": "NF8084-RESTORE-20261204"
 }

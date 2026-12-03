@@ -45,8 +45,8 @@ try{
     setTimeout(()=>{try{location.reload()}catch(_e){}},60);
   })();
 }catch(_e){}
-window.NETFORGE_RELEASE = Object.freeze({ version: "0.80.8.3", label: "v0.80.8.3", release: "Deployment Proof & Persistence Trace QA" });
-window.NetForgeCoreBuild = "NF8083-PTRACE-20261203";
+window.NETFORGE_RELEASE = Object.freeze({ version: "0.80.8.4", label: "v0.80.8.4", release: "Restore Transaction Guard & Legacy Autosave Integrity QA" });
+window.NetForgeCoreBuild = "NF8084-RESTORE-20261204";
 
 /* v0.80.7.53: local office reward gate. Persist claim BEFORE awarding; fail closed. */
 window.NetForgeOfficeReward = (() => {
@@ -929,13 +929,19 @@ function nf31Save(){
  }catch(err){failed=true}
  try{
    if(nf26LabActive){const lab=window.NetForgeLab;
-     if(lab){const payload=lab.export(), plain=JSON.parse(payload);delete plain.created;const fingerprint=JSON.stringify(plain)+'|'+lab.mode();
-       if(fingerprint!==nf31LastLab){nf365SaveWithRotation(NF31_LAB,NF365_BACKUP_LAB,JSON.stringify({format:'NETFORGE-LAB-AUTOSAVE',schema:1,mode:lab.mode(),savedAt:new Date().toISOString(),payload:JSON.parse(payload)}),'lab');nf31LastLab=fingerprint}
-       /* v0.40.92: simpan juga topologi Guided Lab (unified) — autosave Lab di atas hanya menyimpan export() klasik yang KOSONG di mode mixed, sehingga topologi Guided tidak pernah tersimpan (B1). Helper ini punya penjaga fingerprint sendiri (hanya menulis bila graf berubah) dan no-op bila mode bukan guided. */
-       try{if(window.NetForgeGuidedTopologySave&&!window.__nf88SuppressSave&&!window.NetForgeGuidedTopologySave())failed=true;}catch(_e){failed=true;}}
+     if(lab){
+       const api=window.NetForgeUniversalInventory;
+       const mixed=api?.getMode?api.getMode()==='mixed':document.body.classList.contains('nf400-mixed');
+       if(!window.__nf88SuppressSave&&!window.NetForgeLabRestoreBlocked?.(lab.mode())){
+         if(!mixed){const payload=lab.export(),plain=JSON.parse(payload);delete plain.created;const fingerprint=JSON.stringify(plain)+'|'+lab.mode();
+           if(fingerprint!==nf31LastLab){nf365SaveWithRotation(NF31_LAB,NF365_BACKUP_LAB,JSON.stringify({format:'NETFORGE-LAB-AUTOSAVE',schema:1,mode:lab.mode(),savedAt:new Date().toISOString(),payload:JSON.parse(payload)}),'lab');nf31LastLab=fingerprint}}
+         else window.NetForgePersistenceTrace?.record?.('legacy:skipped-mixed');
+         if(window.NetForgeGuidedTopologySave&&!window.NetForgeGuidedTopologySave())failed=true;
+       }else if(window.NetForgeLabRestoreBlocked?.(lab.mode()))failed=true;
+     }
    }
  }catch(err){failed=true}
- const chip=document.getElementById('nf31Status');const label=failed?'⚠ Penyimpanan tidak tersedia':'✓ Autosave aktif';if(chip&&chip.textContent!==label)chip.textContent=label;
+ const chip=document.getElementById('nf31Status');const label=nf26LabActive&&window.NetForgeLabRestoreBlocked?.(window.NetForgeLab?.mode?.())?'⚠ Snapshot dilindungi — Muat / Kosongkan':failed?'⚠ Penyimpanan tidak tersedia':'✓ Autosave aktif';if(chip&&chip.textContent!==label)chip.textContent=label;
 }
 function nf31ReadMission(){
  try{const raw=localStorage.getItem(NF31_MISSION);if(!raw)return null;const d=JSON.parse(raw);if(d.format!=='NETFORGE-MISSION'||d.schema!==1||!Number.isFinite(Date.parse(d.savedAt)))return null;return {savedAt:d.savedAt,progress:nf31ValidatedMission(d.progress)}}catch{return null}
@@ -1168,6 +1174,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  function saveGuidedTopology(){try{
   window.NetForgePersistenceTrace?.record?.("save:attempt");
   if(window.__nf88SuppressSave||window.nf4023Restoring){window.NetForgePersistenceTrace?.record?.("save:suppressed");return false;}
+  if(window.NetForgeLabRestoreBlocked?.(window.NetForgeLab?.mode?.())){window.NetForgePersistenceTrace?.record?.("save:restore-blocked");return false;}
   if(!(window.NetForgeLab&&window.NetForgeLab.active&&window.NetForgeLab.active()))return false;
   const mode=(window.NetForgeLab.mode&&window.NetForgeLab.mode())||'guided';
   if(mode!=='guided'&&mode!=='free'&&mode!=='challenge')return false;
@@ -1186,26 +1193,74 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   if(mode==='guided')try{localStorage.setItem('netforge.guided.topology.v1',JSON.stringify(rec))}catch(_e2){}
   return true;
  }catch(_e){window.NetForgePersistenceTrace?.record?.("save:error",String(_e?.message||_e));return false}}
+ // Strict comparison of all JSON fields; only known inactive cable defaults and JSON key order are benign.
+ function nf84GraphDiff(before,after){
+  const changes=[];let unsafe=0,total=0;
+  const add=(path,a,b,allowed)=>{total++;if(!allowed)unsafe++;if(changes.length<24)changes.push({path,before:a===undefined?'[missing]':a,after:b===undefined?'[missing]':b,allowed});};
+  const walk=(a,b,path)=>{
+   if(a===b)return;
+   if(a&&b&&typeof a==='object'&&typeof b==='object'&&Array.isArray(a)===Array.isArray(b)){
+    if(Array.isArray(a)&&a.length!==b.length)add(path+'.length',a.length,b.length,false);
+    for(const k of new Set([...Object.keys(a),...Object.keys(b)]))walk(a[k],b[k],path+'.'+k);return;
+   }
+   const safe=/^graph\.edges\.\d+\.(disabled|chaos)$/.test(path)&&a===undefined&&b===false||/^graph\.edges\.\d+\.chaosAnimal$/.test(path)&&a===undefined&&b===''&&before.edges[Number(path.split('.')[2])]?.chaos!==true;
+   // Do not expose entire device objects in trace, only the changed field or missing-object marker.
+   add(path,a&&typeof a==='object'?'[object]':a,b&&typeof b==='object'?'[object]':b,safe);
+  };
+  walk(before,after,'graph');return {ok:unsafe===0,total,unsafe,changes};
+ }
+ function nf84Blocked(mode){return !!window.__nf84RestoreBlocks?.[mode];}
+ function nf84SetBlock(mode,value){const blocks=window.__nf84RestoreBlocks||(window.__nf84RestoreBlocks=Object.create(null));if(value)blocks[mode]=true;else delete blocks[mode];}
+ window.NetForgeLabRestoreBlocked=nf84Blocked;
+ // Explicit confirmed Guided reset is also a permitted recovery action.
+ window.NetForgeLabResetRestoreGuard=mode=>{if(mode==='guided')nf84SetBlock(mode,false);};
+ function nf84RestoreUnified(rec,mode,source,raw){
+  const api=window.NetForgeUniversalInventory,old=window.__nf88SuppressSave;window.__nf88SuppressSave=true;
+  let previous=null;
+  try{
+   window.__nf84LastRestore={mode,source,ok:false,total:0,unsafe:0,changes:[]};
+   previous=api.exportGraph();
+   if(!api.importGraph(rec.unified))throw Error('Import ditolak');
+   const live=api.exportGraph(),diff=nf84GraphDiff(rec.unified,live);
+   window.__nf84LastRestore={mode,source,...diff};
+   if(!diff.ok)throw Error('Perubahan semantik tidak diizinkan');
+   if(diff.total||JSON.stringify(rec.unified)!==JSON.stringify(live)){
+    const backup='netforge.lab.topology.'+mode+'.v1.pre-normalization';
+    localStorage.setItem(backup,raw);if(localStorage.getItem(backup)!==raw)throw Error('Cadangan asli gagal diverifikasi');
+   }
+   nf84SetBlock(mode,false);
+   window.NetForgePersistenceTrace?.record?.('restore:validated',JSON.stringify({total:diff.total,unsafe:diff.unsafe}));return true;
+  }catch(e){
+   nf84SetBlock(mode,true);window.__nf84LastRestore={...window.__nf84LastRestore,mode,source,ok:false,error:String(e.message||e)};
+   if(previous)try{api.importGraph(previous);}catch{}
+   window.NetForgePersistenceTrace?.record?.('restore:guard-rejected',String(e.message||e));return false;
+  }finally{window.__nf88SuppressSave=old;}
+ }
  function restoreGuidedTopology(){try{
   window.NetForgePersistenceTrace?.record?.("restore:attempt");
   const mode=(window.NetForgeLab&&window.NetForgeLab.mode&&window.NetForgeLab.mode())||'guided';
   const key='netforge.lab.topology.'+mode+'.v1';
   const order=(mode==='guided')?[key,'netforge.guided.topology.v1']:[key];
-  let rec=null;
-  for(const k of order){const raw=localStorage.getItem(k);if(!raw)continue;try{const r=JSON.parse(raw);if(r&&r.format==='NETFORGE-GUIDED-TOPOLOGY'){rec=r;window.NetForgePersistenceTrace?.record?.('restore:source',k);break}}catch(_e){window.NetForgePersistenceTrace?.record?.('restore:parse-error',k)}}
-  if(!rec){window.NetForgePersistenceTrace?.record?.("restore:missing");return false;}
+  let rec=null,source=null,sourceRaw=null;
+  for(const k of order){
+   const raw=localStorage.getItem(k);if(raw===null)continue;
+   try{const r=JSON.parse(raw);if(!r||r.format!=='NETFORGE-GUIDED-TOPOLOGY'||r.schema!==1||r.mode!==undefined&&r.mode!==mode)throw Error('Format/schema/mode tidak cocok');
+    rec=r;source=k;sourceRaw=raw;window.NetForgePersistenceTrace?.record?.('restore:source',k);break;
+   }catch(_e){nf84SetBlock(mode,true);window.__nf84LastRestore={mode,source:k,ok:false,error:'Snapshot tidak valid'};window.NetForgePersistenceTrace?.record?.('restore:parse-error',k);return false;}
+  }
+  if(!rec){if(order.some(k=>localStorage.getItem(k)!==null))nf84SetBlock(mode,true);else nf84SetBlock(mode,false);window.NetForgePersistenceTrace?.record?.("restore:missing");return false;}
   if(window.NetForgeUniversalInventory?.getMode?window.NetForgeUniversalInventory.getMode()==='mixed':document.body.classList.contains('nf400-mixed')){
     if(rec.unified&&Array.isArray(rec.unified.nodes)&&Array.isArray(rec.unified.edges)){
-      const ok=!!window.NetForgeUniversalInventory?.importGraph?.(rec.unified);window.NetForgePersistenceTrace?.record?.(ok?"restore:unified-ok":"restore:unified-rejected");return ok;
+      const ok=nf84RestoreUnified(rec,mode,source,sourceRaw);window.NetForgePersistenceTrace?.record?.(ok?"restore:unified-ok":"restore:unified-rejected");return ok;
     }
-    window.NetForgePersistenceTrace?.record?.("restore:unified-missing");return false;
+    nf84SetBlock(mode,true);window.NetForgePersistenceTrace?.record?.("restore:unified-missing");return false;
   }
   if(rec.classic&&Array.isArray(rec.classic.nodes)&&Array.isArray(rec.classic.links)){
     if(!window.NetForgeLab?.import)return false;window.NetForgeLab.import(rec.classic);
-    window.NetForgePersistenceTrace?.record?.("restore:classic-ok");return true;
+    nf84SetBlock(mode,false);window.NetForgePersistenceTrace?.record?.("restore:classic-ok");return true;
   }
-  window.NetForgePersistenceTrace?.record?.("restore:classic-missing");return false;
- }catch(_e){window.NetForgePersistenceTrace?.record?.("restore:error",String(_e?.message||_e));return false}}
+  nf84SetBlock(mode,true);window.NetForgePersistenceTrace?.record?.("restore:classic-missing");return false;
+ }catch(_e){nf84SetBlock(window.NetForgeLab?.mode?.()||'guided',true);window.NetForgePersistenceTrace?.record?.("restore:error",String(_e?.message||_e));return false}}
  window.NetForgeGuidedTopologySave=saveGuidedTopology;
  window.NetForgeGuidedTopologyRestore=restoreGuidedTopology;
  // Read-only QA probe: compare the authoritative live graph and the persisted mode record.
@@ -1218,7 +1273,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   const saved=engine==='mixed'?rec?.unified:rec?.classic;
   const summary=g=>g?{nodes:g.nodes?.length??null,links:(g.edges||g.links)?.length??null,spent:g.spent??null,nextId:g.nextId??null}:null;
   const stable=g=>{if(!g)return null;const c={...g};delete c.created;return JSON.stringify(c);};
-  return {build:window.NETFORGE_RELEASE?.version||'0.80.8.3',active,mode,engine,cssMixed:document.body.classList.contains('nf400-mixed'),suppressed:!!window.__nf88SuppressSave,key,savedAt:rec?.savedAt||null,live:summary(live),saved:summary(saved),matches:!!saved&&stable(live)===stable(saved)};
+  return {build:window.NETFORGE_RELEASE?.version||'0.80.8.4',active,mode,engine,cssMixed:document.body.classList.contains('nf400-mixed'),suppressed:!!window.__nf88SuppressSave,key,savedAt:rec?.savedAt||null,live:summary(live),saved:summary(saved),matches:active?!!saved&&stable(live)===stable(saved):null,restoreBlocked:nf84Blocked(mode),restoreValidation:window.__nf84LastRestore||null,budget:active&&engine==='mixed'?(()=>{const d=api.diagnosticSnapshot?.();if(!d)return null;return {initial:d.start,devices:d.nodes.reduce((n,x)=>n+(d.costs[x.type]||0),0),cables:d.edges.length*d.cableCost,permanent:d.spent,remaining:d.budget}})():null};
  }catch(e){return {error:String(e.message||e)};}};
 
  /* v0.40.92 B3: simpan topologi Guided Lab pada SETIAP perubahan graf saat Lab guided aktif — bukan hanya tiap 3 detik (autosave) dan saat leave(). Sebelumnya pekerjaan Lab yang dibuat kurang dari 3 detik sebelum reload/navigasi (mis. hapus kabel Chaos lalu reload) belum sempat tersimpan, sehingga masuk ulang Guided memulihkan snapshot lama yang masih berisi kabel Chaos LINK DOWN + kabel yang sudah dihapus (audit live v0.40.91 B3). Penjaga fingerprint di saveGuidedTopology membuat penyimpanan ini murah (lewati tulis bila graf tidak berubah) dan tidak ada rekursi (penyimpanan hanya menulis localStorage, bukan graf). Graf KOSONG sengaja dilewati di sini: penyimpanan kosong ditangani jalur eksplisit leave()/finish dan penghapusan kunci di "Kosongkan"/"Ulang latihan" — bila disimpan di sini, resetCanvas saat masuk Lab berbendera cleared akan menimpa topologi tersimpan yang sah. */
@@ -1253,7 +1308,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    // keluar Lab.
    /* v0.40.92: bendera cleared kini menyimpan MODE Lab yang dikosongkan — sebelumnya nilainya selalu '1' sehingga "Kosongkan" di Free Lab juga mengosongkan Guided Lab berikutnya (B1). Kini hanya Lab dengan mode yang sama yang mulai kosong; bendera mode lain dibiarkan untuk masuk Lab berikutnya dengan mode itu. Nilai lama '1' tetap dihormati (kompatibel). */
    /* v0.40.92-fix (harness B88-4m): bendera cleared kini PETA mode {"free":true,"guided":true} — satu string mode kehilangan permintaan clear mode lain bila "Kosongkan" kedua menimpanya sebelum mode pertama dimasuki lagi. enter() hanya mengonsumsi entrinya sendiri; kunci dihapus bila peta kosong. Nilai lama '1' (semua mode) dan string mode tunggal tetap dihormati. */
-   try{window.__nf88ClearedForEnter=false}catch(_e){}try{const _cf=localStorage.getItem('netforge.lab.cleared.v1');let _hit=false;if(_cf==='1'){_hit=true;localStorage.removeItem('netforge.lab.cleared.v1')}else if(_cf){try{const _m=JSON.parse(_cf);if(_m&&typeof _m==='object'){if(_m[mode]){_hit=true;delete _m[mode];if(Object.keys(_m).length)localStorage.setItem('netforge.lab.cleared.v1',JSON.stringify(_m));else localStorage.removeItem('netforge.lab.cleared.v1')}}}catch(_e2){if(_cf===mode){_hit=true;localStorage.removeItem('netforge.lab.cleared.v1')}}}/* v0.80.8.3: a saved snapshot after clear takes precedence; do not reset before attempting restore. */try{if(_hit)window.__nf88ClearedForEnter=true}catch(_e2){}}catch(_e){}
+   try{window.__nf88ClearedForEnter=false}catch(_e){}try{const _cf=localStorage.getItem('netforge.lab.cleared.v1');let _hit=false;if(_cf==='1'){_hit=true;localStorage.removeItem('netforge.lab.cleared.v1')}else if(_cf){try{const _m=JSON.parse(_cf);if(_m&&typeof _m==='object'){if(_m[mode]){_hit=true;delete _m[mode];if(Object.keys(_m).length)localStorage.setItem('netforge.lab.cleared.v1',JSON.stringify(_m));else localStorage.removeItem('netforge.lab.cleared.v1')}}}catch(_e2){if(_cf===mode){_hit=true;localStorage.removeItem('netforge.lab.cleared.v1')}}}/* v0.80.8.4: a saved snapshot after clear takes precedence; do not reset before attempting restore. */try{if(_hit)window.__nf88ClearedForEnter=true}catch(_e2){}}catch(_e){}
    /* v0.40.92: pulihkan topologi Guided Lab yang tersimpan (B1) — lihat saveGuidedTopology di atas. */
    window.NetForgePersistenceTrace?.record?.('enter:before-restore');var _nf4092GuidedRestored=false;try{_nf4092GuidedRestored=!!window.NetForgeGuidedTopologyRestore?.();}catch(_e){}window.NetForgePersistenceTrace?.record?.(_nf4092GuidedRestored?'enter:restored':'enter:no-restore');try{window.__nf88EnterRestored=!!_nf4092GuidedRestored}catch(_e){}try{if(!_nf4092GuidedRestored&&mode!=='guided'&&window.NetForgeUniversalInventory?.resetCanvas)window.NetForgeUniversalInventory.resetCanvas(true);}catch(_e){}try{window.__nf88SuppressSave=false}catch(_e){}
    /* v0.40.92 B1: masuk Guided Lab TANPA cadangan tersimpan HARUS menampilkan canvas Lab kosong — sebelumnya bila tidak ada topologi Guided (mis. setelah "Ulang latihan" yang menghapus kuncinya) DAN tidak ada bendera cleared (Ulang latihan tidak menyetelnya), canvas unified yang sedang aktif (workspace misi: 5 perangkat, budget $-35) tetap terpasang di bawah panel Guided, sehingga "Periksa tahap" menilai perangkat misi (audit live v0.40.91 B1: Tahap 1 GAGAL di canvas Free Lab berisi Router/Switch/PC/Laptop tapi LULUS di canvas Misi dengan perangkat yang sama). resetCanvas() di sini aman: snapshot misi sudah diambil di atas (dipulihkan saat keluar Lab), dan bila ada topologi tersimpan restore di atas sudah mengembalikannya (tidak di-reset). */
@@ -1263,9 +1318,9 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    if(mode==='guided'){
      tip.hidden=false;tip.textContent='🎓 GUIDED: Bangun topologi sendiri sesuai tahapan Iga. Ikuti panduan di atas workspace. Topologi Lab yang sudah ada dipertahankan; gunakan Ulang latihan untuk mulai dari kosong.';
    }else if(mode==='challenge'){
-     if(!window.__nf88EnterRestored)lab().template('broken');tip.hidden=false;tip.textContent='🛠️ CHALLENGE: Desktop PC 2 berbeda subnet dan kabel ke Desktop PC 2 rusak. Klik kabel rusak untuk memperbaiki, lalu konfigurasi IP Desktop PC 2 menjadi 192.168.10.11/24 dan tes ping.';
+     if(!window.__nf88EnterRestored&&!nf84Blocked(mode))lab().template('broken');tip.hidden=false;tip.textContent='🛠️ CHALLENGE: Desktop PC 2 berbeda subnet dan kabel ke Desktop PC 2 rusak. Klik kabel rusak untuk memperbaiki, lalu konfigurasi IP Desktop PC 2 menjadi 192.168.10.11/24 dan tes ping.';
    }else{tip.hidden=false;tip.textContent='🧩 FREE LAB: Klik inventori untuk menambah perangkat, aktifkan mode kabel, klik port, konfigurasikan IP dengan klik dua kali pada perangkat.'}
-   labReturnMixed=document.body.classList.contains('nf400-mixed');note('Lab '+mode+' aktif');if(typeof updateStats==='function')updateStats();
+   labReturnMixed=document.body.classList.contains('nf400-mixed');note(nf84Blocked(mode)?'Restore ditolak. Snapshot asli dilindungi; Muat untuk coba lagi atau Kosongkan untuk reset sengaja.':'Lab '+mode+' aktif');if(typeof updateStats==='function')updateStats();
    $('#nf26Template').value='';
    /* v0.40.92: segarkan panel yang hanya mendengarkan perubahan graf/misi saat masuk Lab — validator (panel Objective) dan coach Iga tidak punya pemicu masuk-Lab, sehingga panel Objective masih menampilkan status misi lama sampai ada perubahan graf dan gelembung bisa mempertahankan pesan Lab sebelumnya (audit live v0.40.87 butir 1 & 3). Event ini sinkron menyegarkan validator render(), nf4034 refresh(), dan nf4040 sync(). */
    try{window.dispatchEvent(new CustomEvent('netforge:unified-graph-changed'))}catch(_e){}
@@ -1288,7 +1343,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  window.addEventListener('netforge:guided-progress',()=>{try{syncGuidedBadge()}catch(_e){}});syncGuidedBadge();/* v0.40.92: lencana kartu dialog segar saat progres Guided berubah. */
  $('#nf26Back').onclick=leave;
  $('#nf26Template').onchange=e=>{if(!e.target.value)return;const _uniN=(window.NetForgeUniversalInventory?.getState?.().nodes||[]).length;const _clsN=(()=>{try{return document.querySelectorAll('#board .node, .nf26-node, #board [data-id]').length}catch(_e){return 0}})();if(_uniN>0||_clsN>0){const _msg='Topologi Lab yang sudah ada dipertahankan; gunakan Ulang latihan untuk mulai dari kosong.';note(_msg);try{window.netforgeIgaSay?.(_msg,'think')}catch(_e){}e.target.value='';return}lab().template(e.target.value);note('Template '+e.target.selectedOptions[0].text+' dimuat')};
- let _nf26BlankArmedAt=0;$('#nf26Blank').onclick=()=>{const _btn=$('#nf26Blank');if(!_btn||Date.now()-_nf26BlankArmedAt>10000){_nf26BlankArmedAt=Date.now();if(_btn){_btn.dataset.armed='1';_btn.textContent='⚠ Yakin kosongkan? Klik lagi (10 dtk)'}note('Klik Kosongkan sekali lagi dalam 10 detik untuk mengonfirmasi.');setTimeout(()=>{if(Date.now()-_nf26BlankArmedAt>=10000&&_btn&&_btn.isConnected){_btn.dataset.armed='';_btn.textContent='🗑️ Kosongkan'}},10100);return;}_nf26BlankArmedAt=0;if(_btn){_btn.dataset.armed='';_btn.textContent='🗑️ Kosongkan'}window.NetForgePersistenceTrace?.record?.('clear:before');lab().clear();/* v0.40.92: Kosongkan dulunya hanya membersihkan state klasik (nodes/links/budget) — canvas unified tetap menampilkan perangkat dan autosave Lab memulihkan semuanya saat masuk lagi. Kini: hapus kunci simpanan eksperimen Lab, bersihkan canvas unified, hapus progres panduan, dan tandai agar Lab berikutnya mulai kosong. Misi tetap aman (snapshot misi dipulihkan saat keluar Lab). *//* v0.40.92: Kosongkan hanya menghapus simpanan mode Lab yang SEDANG aktif — sebelumnya kunci progres Guided (netforge.guided.progress.v1) ikut dihapus walau yang dikosongkan Free Lab, dan bendera cleared '1' mengosongkan Lab berikutnya apa pun modenya, sehingga masuk ulang Guided menunjukkan Tahap 1/5 + canvas kosong padahal lencana/validator masih mencatat Selesai · 5/5 (audit live v0.40.87 B1). Kini: progres + topologi Guided hanya dihapus bila mode aktif 'guided'; autosave Lab dipertahankan bila isinya mode 'guided'; bendera cleared menyimpan mode. Gelembung Iga juga ditulis eksplisit di sini (bukan hanya lewat refresh coach) agar pesan Kosongkan tidak tertinggal setelah aksi lain. */try{const _m=lab().mode();const _keys=['netforge.lab.v026','netforge.lab.classic.'+_m+'.v1','netforge.lab.topology.'+_m+'.v1'];let _keepAutosave=false;try{const _as=JSON.parse(localStorage.getItem('netforge.lab.autosave.v031')||'null');if(_as&&_as.mode==='guided')_keepAutosave=true;}catch(_e){}if(!_keepAutosave)_keys.push('netforge.lab.autosave.v031','netforge.lab.previous.v0365');if(_m==='guided')_keys.push('netforge.guided.progress.v1','netforge.guided.topology.v1');_keys.forEach(k=>localStorage.removeItem(k));}catch(_e){}try{if(window.NetForgeUniversalInventory?.resetCanvas)window.NetForgeUniversalInventory.resetCanvas(true)}catch{}try{const _cm=lab().mode()||'free';let _map={};try{const _old=localStorage.getItem('netforge.lab.cleared.v1');if(_old==='1')_map={free:true,guided:true,challenge:true};else if(_old){let _p=null;try{_p=JSON.parse(_old)}catch(_e2){}if(_p&&typeof _p==='object')_map=_p;else if(_old==='free'||_old==='guided'||_old==='challenge')_map[_old]=true}}catch(_e){}_map[_cm]=true;localStorage.setItem('netforge.lab.cleared.v1',JSON.stringify(_map))}catch{}try{if(typeof window.netforgeIgaSay==='function')window.netforgeIgaSay('Canvas Lab dikosongkan. Progres misi tetap tersimpan.','think')}catch(_e){}const _clearSaved=saveGuidedTopology();window.NetForgePersistenceTrace?.record?.(_clearSaved?'clear:committed':'clear:save-failed');note(_clearSaved?'Canvas Lab dikosongkan. Progres misi tetap tersimpan.':'Canvas dikosongkan, tetapi snapshot gagal disimpan.')};
+ let _nf26BlankArmedAt=0;$('#nf26Blank').onclick=()=>{const _btn=$('#nf26Blank');if(!_btn||Date.now()-_nf26BlankArmedAt>10000){_nf26BlankArmedAt=Date.now();if(_btn){_btn.dataset.armed='1';_btn.textContent='⚠ Yakin kosongkan? Klik lagi (10 dtk)'}note('Klik Kosongkan sekali lagi dalam 10 detik untuk mengonfirmasi.');setTimeout(()=>{if(Date.now()-_nf26BlankArmedAt>=10000&&_btn&&_btn.isConnected){_btn.dataset.armed='';_btn.textContent='🗑️ Kosongkan'}},10100);return;}_nf26BlankArmedAt=0;if(_btn){_btn.dataset.armed='';_btn.textContent='🗑️ Kosongkan'}window.NetForgePersistenceTrace?.record?.('clear:before');lab().clear();/* v0.40.92: Kosongkan dulunya hanya membersihkan state klasik (nodes/links/budget) — canvas unified tetap menampilkan perangkat dan autosave Lab memulihkan semuanya saat masuk lagi. Kini: hapus kunci simpanan eksperimen Lab, bersihkan canvas unified, hapus progres panduan, dan tandai agar Lab berikutnya mulai kosong. Misi tetap aman (snapshot misi dipulihkan saat keluar Lab). *//* v0.40.92: Kosongkan hanya menghapus simpanan mode Lab yang SEDANG aktif — sebelumnya kunci progres Guided (netforge.guided.progress.v1) ikut dihapus walau yang dikosongkan Free Lab, dan bendera cleared '1' mengosongkan Lab berikutnya apa pun modenya, sehingga masuk ulang Guided menunjukkan Tahap 1/5 + canvas kosong padahal lencana/validator masih mencatat Selesai · 5/5 (audit live v0.40.87 B1). Kini: progres + topologi Guided hanya dihapus bila mode aktif 'guided'; autosave Lab dipertahankan bila isinya mode 'guided'; bendera cleared menyimpan mode. Gelembung Iga juga ditulis eksplisit di sini (bukan hanya lewat refresh coach) agar pesan Kosongkan tidak tertinggal setelah aksi lain. */try{const _m=lab().mode();const _keys=['netforge.lab.v026','netforge.lab.classic.'+_m+'.v1','netforge.lab.topology.'+_m+'.v1'];let _keepAutosave=false;try{const _as=JSON.parse(localStorage.getItem('netforge.lab.autosave.v031')||'null');if(_as&&_as.mode==='guided')_keepAutosave=true;}catch(_e){}if(!_keepAutosave)_keys.push('netforge.lab.autosave.v031','netforge.lab.previous.v0365');if(_m==='guided')_keys.push('netforge.guided.progress.v1','netforge.guided.topology.v1');_keys.forEach(k=>localStorage.removeItem(k));}catch(_e){}try{if(window.NetForgeUniversalInventory?.resetCanvas)window.NetForgeUniversalInventory.resetCanvas(true)}catch{}try{const _cm=lab().mode()||'free';let _map={};try{const _old=localStorage.getItem('netforge.lab.cleared.v1');if(_old==='1')_map={free:true,guided:true,challenge:true};else if(_old){let _p=null;try{_p=JSON.parse(_old)}catch(_e2){}if(_p&&typeof _p==='object')_map=_p;else if(_old==='free'||_old==='guided'||_old==='challenge')_map[_old]=true}}catch(_e){}_map[_cm]=true;localStorage.setItem('netforge.lab.cleared.v1',JSON.stringify(_map))}catch{}try{if(typeof window.netforgeIgaSay==='function')window.netforgeIgaSay('Canvas Lab dikosongkan. Progres misi tetap tersimpan.','think')}catch(_e){}nf84SetBlock(lab().mode(),false);const _clearSaved=saveGuidedTopology();window.NetForgePersistenceTrace?.record?.(_clearSaved?'clear:committed':'clear:save-failed');note(_clearSaved?'Canvas Lab dikosongkan. Progres misi tetap tersimpan.':'Canvas dikosongkan, tetapi snapshot gagal disimpan.')};
  $('#nf26Check').onclick=()=>{const _bk=$('#nf26Blank');if(_bk&&_bk.dataset&&_bk.dataset.armed==='1'){note('\u26a0 Kosongkan belum dikonfirmasi: klik tombol "Kosongkan" sekali lagi untuk mengonfirmasi, atau tunggu 10 detik lalu Periksa kembali.');return;}
    const r=lab().assess();const items=[['Terhubung ke router',r.wired],['Semua kabel sehat',r.noBad],['IP valid & unik',r.configured],['Subnet & gateway sesuai',r.subnet]];
    note(items.map(([name,ok])=>(ok?'✅ ':'❌ ')+name).join(' • '));
@@ -1387,7 +1442,7 @@ function init(){
  saveProgress();render()});
  $('nf27Hint').addEventListener('click',()=>{if(finished){const done='Latihan sudah selesai (5/5, skor 100/100). Klik Ulang latihan untuk berlatih lagi dari awal.';setMessage(done);say(done,'success');return}setMessage(steps[index].hint);say(steps[index].hint)});
  let restartArmed=false,restartTimer=null;
- $('nf27Restart').addEventListener('click',()=>{if(lab().mode()!=='guided')return;const btn=$('nf27Restart');if(!restartArmed){restartArmed=true;if(btn)btn.textContent='⚠ Yakin ulang? Klik lagi';setMessage('Klik Ulang latihan sekali lagi untuk menghapus progres dan topologi Lab (termasuk canvas).');restartTimer=setTimeout(()=>{restartArmed=false;if(btn)btn.textContent='↺ Ulang latihan'},10000);/* v0.40.92: jendela arm 5 -> 10 detik (disamakan dengan konfirmasi dua-klik lain: Kosongkan, Hapus Kabel, update). Di browser uji yang lambat, jeda arm->konfirmasi mudah melewati 5 detik sehingga klik kedua hanya meng-arm ulang. */return;}clearTimeout(restartTimer);restartArmed=false;if(btn)btn.textContent='↺ Ulang latihan';lab().clear();try{if(window.NetForgeUniversalInventory?.resetCanvas)window.NetForgeUniversalInventory.resetCanvas(true)}catch{}reset();clearProgress();try{localStorage.removeItem('netforge.guided.progress.v1');localStorage.removeItem('netforge.lab.classic.guided.v1');localStorage.removeItem('netforge.lab.topology.guided.v1');localStorage.removeItem('netforge.guided.topology.v1');const _b=document.getElementById('nf27Counter');if(_b){_b.textContent='Tahap 1 / 5';_b.classList.remove('done');}document.querySelectorAll('.nf4075-guided-badge,[data-nf-guided-badge]').forEach(el=>{el.textContent='Tahap 1 / 5';el.classList.remove('done');});window.dispatchEvent(new CustomEvent('netforge:guided-progress-changed'));}catch(_e){}/* v0.40.92 B1 (lapis kedua): "Ulang latihan" juga menyetel bendera cleared untuk mode guided — sebelumnya hanya kunci progres + topologi yang dihapus, tanpa bendera, sehingga masuk ulang Guided mengandalkan tidak adanya topologi saja (audit live v0.40.91 B1). Dengan bendera ini, Lab berikutnya mulai kosong lewat jalur yang sama seperti "Kosongkan". */try{var _m92='guided',_map92={};try{var _old92=localStorage.getItem('netforge.lab.cleared.v1');if(_old92==='1')_map92={free:true,guided:true,challenge:true};else if(_old92){var _p92=null;try{_p92=JSON.parse(_old92)}catch(_e92){}if(_p92&&typeof _p92==='object')_map92=_p92;else if(_old92==='free'||_old92==='guided'||_old92==='challenge')_map92[_old92]=true;}}catch(_e){}_map92[_m92]=true;localStorage.setItem('netforge.lab.cleared.v1',JSON.stringify(_map92));}catch(_e){}say('Latihan diulang dari awal. Mulai dari tahap 1: siapkan router, switch, dan dua PC.','think');setMessage('Latihan diulang dari awal. Workspace Lab dan canvas dibersihkan. Topologi misi aman — dipulihkan saat keluar Lab.');});
+ $('nf27Restart').addEventListener('click',()=>{if(lab().mode()!=='guided')return;const btn=$('nf27Restart');if(!restartArmed){restartArmed=true;if(btn)btn.textContent='⚠ Yakin ulang? Klik lagi';setMessage('Klik Ulang latihan sekali lagi untuk menghapus progres dan topologi Lab (termasuk canvas).');restartTimer=setTimeout(()=>{restartArmed=false;if(btn)btn.textContent='↺ Ulang latihan'},10000);/* v0.40.92: jendela arm 5 -> 10 detik (disamakan dengan konfirmasi dua-klik lain: Kosongkan, Hapus Kabel, update). Di browser uji yang lambat, jeda arm->konfirmasi mudah melewati 5 detik sehingga klik kedua hanya meng-arm ulang. */return;}clearTimeout(restartTimer);restartArmed=false;if(btn)btn.textContent='↺ Ulang latihan';lab().clear();try{if(window.NetForgeUniversalInventory?.resetCanvas)window.NetForgeUniversalInventory.resetCanvas(true)}catch{}reset();clearProgress();try{localStorage.removeItem('netforge.guided.progress.v1');localStorage.removeItem('netforge.lab.classic.guided.v1');localStorage.removeItem('netforge.lab.topology.guided.v1');localStorage.removeItem('netforge.guided.topology.v1');window.NetForgeLabResetRestoreGuard?.('guided');const _b=document.getElementById('nf27Counter');if(_b){_b.textContent='Tahap 1 / 5';_b.classList.remove('done');}document.querySelectorAll('.nf4075-guided-badge,[data-nf-guided-badge]').forEach(el=>{el.textContent='Tahap 1 / 5';el.classList.remove('done');});window.dispatchEvent(new CustomEvent('netforge:guided-progress-changed'));}catch(_e){}/* v0.40.92 B1 (lapis kedua): "Ulang latihan" juga menyetel bendera cleared untuk mode guided — sebelumnya hanya kunci progres + topologi yang dihapus, tanpa bendera, sehingga masuk ulang Guided mengandalkan tidak adanya topologi saja (audit live v0.40.91 B1). Dengan bendera ini, Lab berikutnya mulai kosong lewat jalur yang sama seperti "Kosongkan". */try{var _m92='guided',_map92={};try{var _old92=localStorage.getItem('netforge.lab.cleared.v1');if(_old92==='1')_map92={free:true,guided:true,challenge:true};else if(_old92){var _p92=null;try{_p92=JSON.parse(_old92)}catch(_e92){}if(_p92&&typeof _p92==='object')_map92=_p92;else if(_old92==='free'||_old92==='guided'||_old92==='challenge')_map92[_old92]=true;}}catch(_e){}_map92[_m92]=true;localStorage.setItem('netforge.lab.cleared.v1',JSON.stringify(_map92));}catch(_e){}say('Latihan diulang dari awal. Mulai dari tahap 1: siapkan router, switch, dan dua PC.','think');setMessage('Latihan diulang dari awal. Workspace Lab dan canvas dibersihkan. Topologi misi aman — dipulihkan saat keluar Lab.');});
  function reset(){index=0;pingSuccess=false;finished=false;startedAt=Date.now();lastPing='';saveProgress();render()}
  // Observe mode transition from existing Lab buttons; defer until underlying handler completes.
  document.querySelectorAll('[data-nfmode]').forEach(btn=>btn.addEventListener('click',()=>setTimeout(()=>{if(lab().active()&&lab().mode()==='guided'){if(loadProgress()){render();setMessage(finished?'Latihan sudah selesai. Klik Ulang latihan untuk mulai dari awal.':'Lanjutkan dari tahap '+(index+1)+' (progres tersimpan).')}else{reset();setMessage('Mulai dari tahap pertama.')}}else coach.hidden=true},0)));
@@ -1668,7 +1723,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
        /* v0.40.92: fallback ke topologi Guided yang tersimpan (netforge.guided.topology.v1) bila cadangan klasik kosong/tidak ada — sebelumnya handler ini HANYA membaca kunci autosave klasik (netforge.lab.autosave.v031 via readLab()); autosave 3-detik menulis lab().export() yang KOSONG di mode mixed, sehingga setelah "Simpan" + hard reload resume masuk Free Lab kosong (0 perangkat, BUDGET LAB $1.000) padahal klaim "Topologi Guided Lab dipulihkan di Free Lab" tetap ditampilkan (audit live v0.40.88 butir 2b). Topologi Guided yang sebenarnya tersimpan di netforge.guided.topology.v1 (ditulis autosave 3-detik, leave(), dan saat Guided selesai — v0.40.88) dan handler ini tidak pernah membacanya. */
        const restoreGuidedTopo=()=>{/* Kembalikan topologi Guided yang tersimpan (graf unified + spent) ke canvas Lab aktif; kembalikan jumlah perangkat yang dipulihkan, 0 bila tidak ada. */try{if(typeof window.NetForgeGuidedTopologyRestore==='function'){const _r=window.NetForgeGuidedTopologyRestore();/* v0.40.92-perbaikan (harness B89-2d/2f): restoreGuidedTopology() mengembalikan BOOLEAN (true bila graf diimpor, false bila tidak ada), BUKAN jumlah node — asumsi awal (angka) membuat klaim pemulihan selalu salah ("Belum ada cadangan LAB...") walau topologi berhasil dipulihkan. Bila true, hitung perangkat dari canvas setelah impor. */if(_r===true){try{return (window.NetForgeUniversalInventory?.getState?.().nodes||[]).length;}catch(_e){return 1;}}if(typeof _r==='number')return _r;return 0;}}catch(_e){}return 0;};
        const hasGuidedTopo=()=>{/* Ada topologi Guided yang tersimpan (punya perangkat)? Dibaca langsung dari kunci netforge.guided.topology.v1 — dipakai jalur tanpa autosave: bila ada, resume masuk Lab dan memulihkannya; bila tidak ada cadangan apa pun, perilaku lama dipertahankan (alasan di dialog, dialog tetap terbuka — tes R80-2). */try{const _r=JSON.parse(localStorage.getItem('netforge.guided.topology.v1')||'null');if(!_r||_r.format!=='NETFORGE-GUIDED-TOPOLOGY')return false;const _u=_r.unified&&Array.isArray(_r.unified.nodes)?_r.unified.nodes.length:0;const _c=_r.classic&&Array.isArray(_r.classic.nodes)?_r.classic.nodes.length:0;return (_u+_c)>0;}catch(_e){return false;}};
-       // v0.80.8.3: resume the canonical per-mode snapshot, including explicit empty graphs.
+       // v0.80.8.4: resume the canonical per-mode snapshot, including explicit empty graphs.
        const _bestUni=(()=>{try{let best=null;for(const m of ['free','guided','challenge']){const raw=localStorage.getItem('netforge.lab.topology.'+m+'.v1');if(!raw)continue;const r=JSON.parse(raw);const t=Date.parse(r.savedAt||'')||0;if(r?.format!=='NETFORGE-GUIDED-TOPOLOGY'||r.mode!==m)continue;if(!((Array.isArray(r.unified?.nodes)&&Array.isArray(r.unified?.edges))||(Array.isArray(r.classic?.nodes)&&Array.isArray(r.classic?.links))))continue;if(m==='free')return {m,t};if(!best||t>best.t)best={m,t};}return best;}catch(_e){return null}})();
        if(_bestUni){const _mode=_bestUni.m;const _sel=labShade.querySelector('[data-nfmode="'+_mode+'"]');if(_sel){st.textContent='';_sel.click();const _s=document.getElementById('nf26Status');if(_s)_s.textContent=window.__nf88EnterRestored?'Eksperimen tersimpan berhasil dipulihkan.':'Eksperimen tersimpan gagal dipulihkan.';return;}}
        const labData=readLab();
