@@ -45,7 +45,7 @@ try{
     setTimeout(()=>{try{location.reload()}catch(_e){}},60);
   })();
 }catch(_e){}
-window.NETFORGE_RELEASE = Object.freeze({ version: "0.80.7.42", label: "v0.80.7.42", release: "Patch Stabil: RADIO, Nama, Budget Lab, Konfirmasi Kosongkan" });
+window.NETFORGE_RELEASE = Object.freeze({ version: "0.80.7.43", label: "v0.80.7.43", release: "Patch Stabil: RADIO, Nama, Budget Lab, Konfirmasi Kosongkan" });
 
 window.NetForgeSyncTotalXP = function() {
   let cur = 0;
@@ -1166,7 +1166,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  window.NetForgeGuidedTopologySave=saveGuidedTopology;
  window.NetForgeGuidedTopologyRestore=restoreGuidedTopology;
  /* v0.40.92 B3: simpan topologi Guided Lab pada SETIAP perubahan graf saat Lab guided aktif — bukan hanya tiap 3 detik (autosave) dan saat leave(). Sebelumnya pekerjaan Lab yang dibuat kurang dari 3 detik sebelum reload/navigasi (mis. hapus kabel Chaos lalu reload) belum sempat tersimpan, sehingga masuk ulang Guided memulihkan snapshot lama yang masih berisi kabel Chaos LINK DOWN + kabel yang sudah dihapus (audit live v0.40.91 B3). Penjaga fingerprint di saveGuidedTopology membuat penyimpanan ini murah (lewati tulis bila graf tidak berubah) dan tidak ada rekursi (penyimpanan hanya menulis localStorage, bukan graf). Graf KOSONG sengaja dilewati di sini: penyimpanan kosong ditangani jalur eksplisit leave()/finish dan penghapusan kunci di "Kosongkan"/"Ulang latihan" — bila disimpan di sini, resetCanvas saat masuk Lab berbendera cleared akan menimpa topologi tersimpan yang sah. */
- window.addEventListener('netforge:unified-graph-changed',()=>{try{if(window.NetForgeLab&&window.NetForgeLab.active&&window.NetForgeLab.active()&&window.NetForgeLab.mode&&window.NetForgeLab.mode()==='guided'){const _g=window.NetForgeUniversalInventory?.getState?.();if(_g&&Array.isArray(_g.nodes)&&_g.nodes.length)saveGuidedTopology();}}catch(_e){}});
+ window.addEventListener('netforge:unified-graph-changed',()=>{try{if(window.NetForgeLab&&window.NetForgeLab.active&&window.NetForgeLab.active())saveGuidedTopology();}catch(_e){}});try{window.addEventListener('beforeunload',()=>{try{if(window.NetForgeLab&&window.NetForgeLab.active&&window.NetForgeLab.active())saveGuidedTopology();}catch(_e){}});}catch(_e){}
  /* v0.40.92: tulis status Lab saat ini ke gelembung Iga — dipanggil sinkron di akhir enter(), sehingga
     gelembung segar pada SETIAP masuk Lab walau refresh() coach (rAF / MutationObserver judul) tidak
     jalan atau jalan dengan state lama (audit live v0.40.87 butir 3: masuk ulang Guided Lab masih
