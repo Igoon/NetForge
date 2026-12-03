@@ -21,18 +21,39 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Select newest PWA source
+      - name: Verify deployment integrity (root, pwa, frontend)
+        run: |
+          set -euo pipefail
+          paths="index.html recovery.html manifest.webmanifest sw.js version.json"
+          dirs="css js icons"
+          hash_layer() {
+            src="$1"
+            (
+              cd "$src"
+              {
+                for f in $paths; do test -f "$f"; sha256sum "$f"; done
+                for d in $dirs; do find "$d" -type f -print0 | sort -z | xargs -0 sha256sum; done
+              } | sort
+            ) | sha256sum | awk '{print $1}'
+          }
+          h_root=$(hash_layer .)
+          h_pwa=$(hash_layer pwa)
+          h_front=$(hash_layer frontend)
+          echo "root=$h_root"
+          echo "pwa=$h_pwa"
+          echo "frontend=$h_front"
+          [ "$h_root" = "$h_pwa" ] && [ "$h_pwa" = "$h_front" ] || { echo "::error::Deployment copies are not identical"; exit 1; }
+          v_root=$(node -p "require('./version.json').version")
+          v_pwa=$(node -p "require('./pwa/version.json').version")
+          v_front=$(node -p "require('./frontend/version.json').version")
+          [ "$v_root" = "$v_pwa" ] && [ "$v_pwa" = "$v_front" ] || { echo "::error::version.json mismatch across copies"; exit 1; }
+          echo "Integrity OK for v$v_pwa (root/pwa/frontend identical)"
+
+      - name: Use deterministic pwa source
         id: source
         run: |
-          newest=$(for src in . pwa frontend; do
-            if [ -f "$src/version.json" ]; then
-              ver=$(node -p "require('./$src/version.json').version")
-              echo "$ver $src"
-            fi
-          done | sort -V | tail -n1)
-          src=$(echo "$newest" | awk '{print $2}')
-          echo "src=$src" >> "$GITHUB_OUTPUT"
-          echo "Using $src ($newest)"
+          echo "src=pwa" >> "$GITHUB_OUTPUT"
+          echo "Using pwa (verified identical to root and frontend)"
 
       - name: Stage PWA files
         run: |
