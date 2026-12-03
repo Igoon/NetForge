@@ -45,7 +45,7 @@ try{
     setTimeout(()=>{try{location.reload()}catch(_e){}},60);
   })();
 }catch(_e){}
-window.NETFORGE_RELEASE = Object.freeze({ version: "0.80.7.44", label: "v0.80.7.44", release: "Patch Stabil: RADIO, Nama, Budget Lab, Konfirmasi Kosongkan" });
+window.NETFORGE_RELEASE = Object.freeze({ version: "0.80.7.45", label: "v0.80.7.45", release: "Patch Stabil: RADIO, Nama, Budget Lab, Konfirmasi Kosongkan" });
 
 window.NetForgeSyncTotalXP = function() {
   let cur = 0;
@@ -5393,7 +5393,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    window.addEventListener('netforge:network-test',onTest);
    window.addEventListener('netforge:link-changed',(ev)=>{clear();const fault=highlightFault(ev&&ev.detail?ev.detail.index:undefined);if(fault)status('⚠ Link bermasalah','Iga: '+fault,false);else{const _p=$('nf4047Status');if(_p)_p.hidden=true;}});/* v0.40.92: bila tidak ada kabel DOWN, sembunyikan toast (sebelumnya menampilkan "Status link diperbarui" yang menempel tanpa batas — audit live v0.40.90 butir 10). */
    window.addEventListener('netforge:unified-graph-changed',()=>{/* v0.40.92: backstop — mutasi graf yang TIDAK mendispatch link-changed (importGraph, undo/redo, pemulihan snapshot) bisa meninggalkan toast fault basi; bila panel sedang menampilkan fault "Link bermasalah" tapi sudah tidak ada kabel DOWN, sembunyikan. Tidak pernah memunculkan toast (menghormati tombol ✕) dan tidak menyentuh status hasil tes. */const _p=$('nf4047Status');if(!_p||_p.hidden||_p.dataset.ok!=='false')return;const _t=_p.querySelector('strong');if(!_t||_t.textContent!=='⚠ Link bermasalah')return;if(!highlightFault()){_p.hidden=true;clear();}});
-   window.addEventListener('netforge:link-created',()=>{clear();p.hidden=true});
+   window.addEventListener('netforge:link-created',()=>{clear();try{status('✓ Kabel tersambung','Kabel berhasil dibuat pada workspace ini.',true);const _p=$('nf4047Status');if(_p){setTimeout(()=>{try{if(_p.dataset.ok==='true')_p.hidden=true;}catch(_e){}},2600);}}catch(_e){const _p=$('nf4047Status');if(_p)_p.hidden=true;}});
    window.addEventListener('netforge:unified-mission-opened',()=>{clear();p.hidden=true;});/* v0.40.92: toast status link ('⚠ Link bermasalah' / '✓ Status link diperbarui') adalah milik canvas/mode sebelumnya — sebelumnya tidak ada yang membersihkannya saat ganti misi, sehingga bisa menempel di workspace misi berikutnya. */
    window.NetForgeLinkToastClear=()=>{clear();p.hidden=true;};/* v0.40.92: ekspos pembersih toast agar enter()/leave() Lab bisa memanggilnya (butir 6). */
    // Existing network engine owns device repositioning and redraw. Stop any stale animation immediately.
