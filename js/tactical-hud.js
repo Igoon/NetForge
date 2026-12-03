@@ -307,6 +307,7 @@
     }
 
     const byId = new Map(nodes.map(n => [String(n.id), n]));
+    for (const id of seenNodeIds) if (!byId.has(id)) seenNodeIds.delete(id);
     container.querySelectorAll('.nf400-node').forEach(el => {
       const id = String(el.dataset.node || el.dataset.id || el.dataset.nodeId || '');
       const n = byId.get(id);
@@ -436,7 +437,9 @@
     if (!container || hudObs) return Boolean(container);
     let hudRaf = false;
     hudObs = new MutationObserver(muts => {
-      const relevant = muts.some(m => !(m.target?.classList?.contains('nf66-ip-pill') || m.target?.classList?.contains('nf67-vlan-pill')));
+      const own = n => Boolean(n?.nodeType===1 && n.matches?.('.nf66-ip-pill,.nf67-vlan-pill'));
+      const relevant = muts.some(m => !m.target?.closest?.('.nf66-ip-pill,.nf67-vlan-pill') && [...m.addedNodes,...m.removedNodes].some(n=>!own(n)));
+      if (document.hidden) return;
       if (!relevant || hudRaf) return;
       hudRaf = true;
       requestAnimationFrame(() => { hudRaf = false; syncNodeMicroHud(); if (xrayActive) refreshXrayOverlay(); });
@@ -827,6 +830,12 @@
   setTimeout(() => { ensureHowToModal(); mountUxButtons(); tagTopNavIcons();   document.querySelectorAll('header.topbar .topnav a, header.topbar .topnav button').forEach(el => {
     if (!el.title) el.title = (el.textContent || '').trim();
   }); }, 900);
-  setInterval(mountUxButtons, 2500);
+  // Mount once per actual drawer replacement; no permanent polling loop.
+  let mountQueued=false;
+  const scheduleMount=()=>{if(mountQueued||document.hidden)return;mountQueued=true;requestAnimationFrame(()=>{mountQueued=false;mountUxButtons()})};
+  if(typeof MutationObserver==='function')new MutationObserver(records=>{
+    if(records.some(r=>[...r.addedNodes,...r.removedNodes].some(n=>n.nodeType===1&&(n.matches?.('#nf43DrawerBar,.nf43-tabs,#nf75WasteBtn,#nf75HelpBtn')||n.querySelector?.('#nf43DrawerBar,.nf43-tabs')))))scheduleMount();
+  }).observe(document.body,{childList:true,subtree:true});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden){scheduleMount();syncNodeMicroHud()}});
 
 })();

@@ -593,8 +593,18 @@
      ========================================================================= */
   function enhanceUnifiedInspector() {
     const el = $('nf400Inspector');
-    if (!el || !el.classList.contains('nf4014-open')) return;
-    if (el.querySelector('.nf2-unified-addon')) return;
+    if (!el) return;
+    if (!el.classList.contains('nf4014-open')) {
+      el.__nf56HintController?.abort();
+      el.__nf56HintController = null;
+      el.querySelector('.nf2-unified-addon')?.remove();
+      return;
+    }
+    if (el.querySelector('.nf2-unified-addon') && el.__nf56HintController) return;
+    el.__nf56HintController?.abort();
+    el.querySelector('.nf2-unified-addon')?.remove();
+    const controller = new AbortController();
+    el.__nf56HintController = controller;
 
     const addon = document.createElement('div');
     addon.className = 'nf2-unified-addon';
@@ -656,8 +666,8 @@
       hint.innerHTML = html;
     }
 
-    el.addEventListener('input', refreshUnifiedHint);
-    el.addEventListener('change', refreshUnifiedHint);
+    el.addEventListener('input', refreshUnifiedHint, {signal: controller.signal});
+    el.addEventListener('change', refreshUnifiedHint, {signal: controller.signal});
     el.appendChild(addon);
     refreshUnifiedHint();
   }

@@ -111,7 +111,7 @@
         ],
         edges: [],
         nextId: 6,
-        spent: 770
+        spent: 0
       },
       check() {
         return [
@@ -135,7 +135,7 @@
         ],
         edges: [],
         nextId: 5,
-        spent: 660
+        spent: 0
       },
       check() {
         const ns = getNodesWithCfg();
@@ -172,7 +172,7 @@
         ],
         edges: [],
         nextId: 6,
-        spent: 880
+        spent: 0
       },
       check() {
         const fw = loadFwRules();
@@ -197,7 +197,7 @@
         ],
         edges: [],
         nextId: 5,
-        spent: 510
+        spent: 0
       },
       check() {
         const ns = getNodesWithCfg();
@@ -227,7 +227,7 @@
         ],
         edges: [],
         nextId: 5,
-        spent: 500
+        spent: 0
       },
       check() {
         const ns = getNodesWithCfg();
@@ -262,7 +262,7 @@
         ],
         edges: [],
         nextId: 6,
-        spent: 880
+        spent: 0
       },
       check() {
         const fw = loadFwRules();

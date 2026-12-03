@@ -73,7 +73,7 @@
         ],
         edges: [],
         nextId: 6,
-        spent: 770
+        spent: 0
       }
     },
     {

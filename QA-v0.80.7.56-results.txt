@@ -1,0 +1,258 @@
+FAIL baseline-v0807.cjs
+node:assert:95
+  throw new AssertionError(obj);
+  ^
+
+AssertionError [ERR_ASSERTION]: version.json must be 0.80.7
++ actual - expected
+
++ '0.80.7.56'
+- '0.80.7'
+         ^
+
+    at Object.<anonymous> (/mnt/data/nf8056/tests/baseline-v0807.cjs:14:8)
+    at Module._compile (node:internal/modules/cjs/loader:1730:14)
+    at Object..js (node:internal/modules/cjs/loader:1895:10)
+    at Module.load (node:internal/modules/cjs/loader:1465:32)
+    at Function._load (node:internal/modules/cjs/loader:1282:12)
+    at TracingChannel.traceSync (node:diagnostics_channel:322:14)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:235:24)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: '0.80.7.56',
+  expected: '0.80.7',
+  operator: 'strictEqual'
+}
+
+Node.js v22.16.0
+
+PASS qa-blank-confirm.cjs
+PASS: Periksa reminds on armed Kosongkan; runs assess otherwise
+
+PASS qa-boot-deterministic.cjs
+PASS: boot profile persisted (stable across reloads)
+
+PASS qa-budget-reset.cjs
+PASS: explicit Lab reset zeros spent; ordinary canvas clear preserves sunk cost
+
+PASS qa-bypass-repair.cjs
+PASS: inspector cannot bypass Chaos repair
+
+PASS qa-bypass-restored.cjs
+PASS: anti-bypass covers persisted/restored Chaos incidents
+
+PASS qa-cat-ghost.cjs
+PASS: Si Oyen ghost cleared on device delete and canvas reset
+
+PASS qa-challenge-persist.cjs
+PASS: Challenge topology persists; template only on fresh/cleared/restart
+
+PASS qa-chaos-btn-title.cjs
+PASS: chaos button description consistent
+
+PASS qa-chaos-feed-reload.cjs
+PASS: Chaos feed keeps all entries after reload + stamps with seconds
+
+PASS qa-chaos-panel-rerender.cjs
+PASS: chaos panel re-renders for active incident (two chaos)
+
+PASS qa-chaos-priority.cjs
+PASS: Chaos prioritized over office incidents + cross-workspace message
+
+PASS qa-delete-panel.cjs
+PASS: panel Hapus reliably deletes selected device
+
+PASS qa-device-name.cjs
+PASS: device name numbered (add/template/field) + custom name honored
+
+PASS qa-dialog-close.cjs
+PASS: dialogs close after link repair and config save
+
+PASS qa-feed-live.cjs
+PASS: repair entry prepends to #log AND #nf400Panel (visible immediately)
+
+PASS qa-feed-numbering.cjs
+PASS: chaos feed uses numbered labels (Router 1 / Desktop PC 1)
+
+PASS qa-fit-guided.cjs
+PASS: center() corrects pan by measured delta (origin-independent Fit)
+
+PASS qa-footer-github.cjs
+PASS: workspace footer has GitHub link in all layers
+
+PASS qa-free-persist.cjs
+PASS: Free/Challenge lab topology persists across enter; fresh fallback without stale import
+
+PASS qa-header-label.cjs
+PASS: workspace header reflects actual Lab/profile
+
+PASS qa-incident-narration.cjs
+PASS: incident narration uses numbered cable labels + Indonesian title
+
+PASS qa-lab-budget.cjs
+PASS: active Lab budget=1500; non-Lab EASY=1000; free=1500
+
+PASS qa-lab-enter-suppress.cjs
+PASS: lab enter/restore does not overwrite stored topology
+
+PASS qa-lab-load-mixed.cjs
+PASS: Lab Muat loads unified topology in mixed canvas
+
+PASS qa-lab-mode-switch.cjs
+PASS: lab topology flushed on mode switch
+
+PASS qa-lab-resume-fresh.cjs
+PASS: resume uses fresh unified store; leave flushes unified
+
+PASS qa-lab-save-immediate.cjs
+PASS: lab topology saved immediately for all modes + on unload
+
+PASS qa-lab-saveload.cjs
+PASS: Lab Simpan/Muat use unified store
+
+PASS qa-lab-store.cjs
+PASS: Lab classic store separated per mode
+
+PASS qa-link-numbering.cjs
+PASS: cable label (linkDetails) uses numbered per-type labels
+
+PASS qa-link-toast.cjs
+PASS: cable creation shows "Kabel tersambung" toast
+
+PASS qa-media-wifi.cjs
+PASS: Wi-Fi media option + wp4 connect allows wifi/RADIO
+
+PASS qa-name-all.cjs
+PASS: mission/template/challenge name fields numbered
+
+PASS qa-nav-lab.cjs
+PASS: nav Lab opens Lab dialog
+
+PASS qa-numbering-surfaces.cjs
+PASS: numbering consistent across link/graph/log/terminal/help/toast surfaces
+
+PASS qa-overheat-persist.cjs
+PASS: office incidents keyed per lab workspace (overheat survives reload)
+
+PASS qa-port-radio.cjs
+PASS: wifi devices expose RADIO (tablet [RADIO], ap [ETH0,RADIO], router [LAN1,RADIO])
+
+PASS qa-profile-reload.cjs
+PASS: switching to same profile reloads its stored workspace (no Lab bleed)
+
+PASS qa-reset-spent.cjs
+PASS: resetCanvas(true) zeros spent; resetCanvas() preserves
+
+PASS qa-resume-unified.cjs
+PASS: resume restores Lab unified canvas from classic payload
+
+PASS qa-template-preserve.cjs
+PASS: template select preserves existing Lab topology
+
+PASS qa-terpadu-isolation.cjs
+PASS: Lab changes do not overwrite unified free profile
+
+PASS qa-terpadu-reset.cjs
+PASS: Free Lab Terpadu reset button present and resets to empty $1500
+
+PASS qa-v0.77.3.cjs
+PASS: offline DHCP, duplicate repair, sticky leases, reload round-trip, disconnect/reconnect, 2/4 zero stars, 4/4 three stars
+
+PASS qa-v0.77.4.cjs
+PASS: visible budget rejection branch, Wi-Fi accepted by port API, automatic media resolution, badge asset consistency
+
+PASS qa-v0.77.5.cjs
+PASS: action feedback lifecycle, fit geometry, media labels, occupied disabled port, isolated incident slots and graph event subscriptions
+
+PASS qa-v0.77.6.cjs
+PASS: cross-profile incident discovery and removal; structural checks for action feedback, ping diagnostic, hover refresh
+
+PASS qa-v0.77.7.cjs
+PASS: Lab close cleanup (mock), three dismissal bindings, Chaos inspector current edge and invalid index guard (mock), two incident card entry points (structural)
+
+FAIL qa-v0.77.8.cjs
+evalmachine.<anonymous>:2
+ const a=nfFeedLabel(node(e.a)),b=nfFeedLabel(node(e.b));
+         ^
+
+ReferenceError: nfFeedLabel is not defined
+    at nf778LogChaosRepair (evalmachine.<anonymous>:2:10)
+    at evalmachine.<anonymous>:18:2
+    at Script.runInContext (node:vm:149:12)
+    at Script.runInNewContext (node:vm:154:17)
+    at Object.runInNewContext (node:vm:310:38)
+    at Object.<anonymous> (/mnt/data/nf8056/tests/qa-v0.77.8.cjs:16:4)
+    at Module._compile (node:internal/modules/cjs/loader:1730:14)
+    at Object..js (node:internal/modules/cjs/loader:1895:10)
+    at Module.load (node:internal/modules/cjs/loader:1465:32)
+    at Function._load (node:internal/modules/cjs/loader:1282:12)
+
+Node.js v22.16.0
+
+FAIL qa-v0.77.9.cjs
+evalmachine.<anonymous>:2
+ const a=nfFeedLabel(node(e.a)),b=nfFeedLabel(node(e.b));
+         ^
+
+ReferenceError: nfFeedLabel is not defined
+    at nf778LogChaosRepair (evalmachine.<anonymous>:2:10)
+    at evalmachine.<anonymous>:18:2
+    at Script.runInContext (node:vm:149:12)
+    at Script.runInNewContext (node:vm:154:17)
+    at Object.runInNewContext (node:vm:310:38)
+    at Object.<anonymous> (/mnt/data/nf8056/tests/qa-v0.77.9.cjs:10:4)
+    at Module._compile (node:internal/modules/cjs/loader:1730:14)
+    at Object..js (node:internal/modules/cjs/loader:1895:10)
+    at Module.load (node:internal/modules/cjs/loader:1465:32)
+    at Function._load (node:internal/modules/cjs/loader:1282:12)
+
+Node.js v22.16.0
+
+FAIL qa-v0.80.0.cjs
+node:internal/assert/utils:281
+    throw err;
+    ^
+
+AssertionError [ERR_ASSERTION]: inspector toggle must charge repair
+    at Object.<anonymous> (/mnt/data/nf8056/tests/qa-v0.80.0.cjs:28:1)
+    at Module._compile (node:internal/modules/cjs/loader:1730:14)
+    at Object..js (node:internal/modules/cjs/loader:1895:10)
+    at Module.load (node:internal/modules/cjs/loader:1465:32)
+    at Function._load (node:internal/modules/cjs/loader:1282:12)
+    at TracingChannel.traceSync (node:diagnostics_channel:322:14)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:235:24)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '=='
+}
+
+Node.js v22.16.0
+
+PASS qa-v0.80.7.53.cjs
+PASS: office claim, cooldown, restoration, scope, storage failure; emergency live validation, deadline and one-time profile reward; four-part version
+PASS: real emergency handlers, exact incident binding, duplicate start, replay, profile switch and failed spawn
+
+PASS qa-v0.80.7.54.cjs
+PASS: migration, purchase, replay, reload, invalid inputs, failure atomicity, stale mirror, bounded journal, durable claims, corrupt storage and starter wallet
+
+PASS qa-v0.80.7.55.cjs
+PASS: bounded graph validation, legacy IDs, invalid spent, duplicate IDs/UIDs, missing endpoints, physical port conflicts, shared Wi-Fi radio, undo/redo, repair history barrier, clear without refund, persistence and template accounting
+PASS: actual import rejection preserves live state; panel and dialog Chaos repair charge once, block Undo, reject unaffordable repair
+
+PASS qa-v0.80.7.56.cjs
+PASS: one GPU frame chain, off/hidden/pause cancellation
+PASS: 100 inspector rebuilds retain one active listener per event; close detaches
+PASS: 100 cancelled animation promises settle without pending frames
+PASS: deployment copies identical
+
+PASS qa-val-numbering.cjs
+PASS: validator labels numbered (Switch 1 / Desktop PC 1 (ip))
+
+PASS qa-wifi-connect.cjs
+PASS: Mode Port accepts RADIO and labels it Wi-Fi/Radio

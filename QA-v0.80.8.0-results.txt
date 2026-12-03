@@ -1,0 +1,234 @@
+TOTAL 62 | PASS 61 | FAIL 1
+
+baseline-v0807.cjs: PASS
+BASELINE PASS (6): compile js+sw (16); version 0.80.8.0 consistent + badges; 3 layers identical; precache assets present (59); structural contract present; behaviour: ethernet ok, fiber incompatible
+
+qa-blank-confirm.cjs: PASS
+PASS: Periksa reminds on armed Kosongkan; runs assess otherwise
+
+qa-boot-deterministic.cjs: PASS
+PASS: boot profile persisted (stable across reloads)
+
+qa-budget-reset.cjs: PASS
+PASS: explicit Lab reset zeros spent; ordinary canvas clear preserves sunk cost
+
+qa-bypass-repair.cjs: PASS
+PASS: inspector cannot bypass Chaos repair
+
+qa-bypass-restored.cjs: PASS
+PASS: anti-bypass covers persisted/restored Chaos incidents
+
+qa-cat-ghost.cjs: PASS
+PASS: Si Oyen ghost cleared on device delete and canvas reset
+
+qa-challenge-persist.cjs: PASS
+PASS: Challenge topology persists; template only on fresh/cleared/restart
+
+qa-chaos-btn-title.cjs: PASS
+PASS: chaos button description consistent
+
+qa-chaos-feed-reload.cjs: PASS
+PASS: Chaos feed keeps all entries after reload + stamps with seconds
+
+qa-chaos-panel-rerender.cjs: PASS
+PASS: chaos panel re-renders for active incident (two chaos)
+
+qa-chaos-priority.cjs: PASS
+PASS: Chaos prioritized over office incidents + cross-workspace message
+
+qa-delete-panel.cjs: PASS
+PASS: panel Hapus reliably deletes selected device
+
+qa-device-name.cjs: PASS
+PASS: device name numbered (add/template/field) + custom name honored
+
+qa-dialog-close.cjs: PASS
+PASS: dialogs close after link repair and config save
+
+qa-feed-live.cjs: PASS
+PASS: repair entry prepends to #log AND #nf400Panel (visible immediately)
+
+qa-feed-numbering.cjs: PASS
+PASS: chaos feed uses numbered labels (Router 1 / Desktop PC 1)
+
+qa-fit-guided.cjs: PASS
+PASS: center() corrects pan by measured delta (origin-independent Fit)
+
+qa-footer-github.cjs: PASS
+PASS: workspace footer has GitHub link in all layers
+
+qa-free-persist.cjs: PASS
+PASS: Free/Challenge lab topology persists across enter; fresh fallback without stale import
+
+qa-header-label.cjs: PASS
+PASS: workspace header reflects actual Lab/profile
+
+qa-incident-narration.cjs: PASS
+PASS: incident narration uses numbered cable labels + Indonesian title
+
+qa-lab-budget.cjs: PASS
+PASS: active Lab budget=1500; non-Lab EASY=1000; free=1500
+
+qa-lab-enter-suppress.cjs: PASS
+PASS: lab enter/restore does not overwrite stored topology
+
+qa-lab-load-mixed.cjs: PASS
+PASS: Lab Muat loads unified topology in mixed canvas
+
+qa-lab-mode-switch.cjs: PASS
+PASS: lab topology flushed on mode switch
+
+qa-lab-resume-fresh.cjs: PASS
+PASS: resume uses fresh unified store; leave flushes unified
+
+qa-lab-save-immediate.cjs: PASS
+PASS: lab topology saved immediately for all modes + on unload
+
+qa-lab-saveload.cjs: PASS
+PASS: Lab Simpan/Muat use unified store
+
+qa-lab-store.cjs: PASS
+PASS: Lab classic store separated per mode
+
+qa-link-numbering.cjs: PASS
+PASS: cable label (linkDetails) uses numbered per-type labels
+
+qa-link-toast.cjs: PASS
+PASS: cable creation shows "Kabel tersambung" toast
+
+qa-media-wifi.cjs: PASS
+PASS: Wi-Fi media option + wp4 connect allows wifi/RADIO
+
+qa-name-all.cjs: PASS
+PASS: mission/template/challenge name fields numbered
+
+qa-nav-lab.cjs: PASS
+PASS: nav Lab opens Lab dialog
+
+qa-numbering-surfaces.cjs: PASS
+PASS: numbering consistent across link/graph/log/terminal/help/toast surfaces
+
+qa-overheat-persist.cjs: PASS
+PASS: office incidents keyed per lab workspace (overheat survives reload)
+
+qa-port-radio.cjs: PASS
+PASS: wifi devices expose RADIO (tablet [RADIO], ap [ETH0,RADIO], router [LAN1,RADIO])
+
+qa-profile-reload.cjs: PASS
+PASS: switching to same profile reloads its stored workspace (no Lab bleed)
+
+qa-reset-spent.cjs: PASS
+PASS: resetCanvas(true) zeros spent; resetCanvas() preserves
+
+qa-resume-unified.cjs: PASS
+PASS: resume restores Lab unified canvas from classic payload
+
+qa-template-preserve.cjs: PASS
+PASS: template select preserves existing Lab topology
+
+qa-terpadu-isolation.cjs: PASS
+PASS: Lab changes do not overwrite unified free profile
+
+qa-terpadu-reset.cjs: PASS
+PASS: Free Lab Terpadu reset button present and resets to empty $1500
+
+qa-v0.77.3.cjs: PASS
+PASS: offline DHCP, duplicate repair, sticky leases, reload round-trip, disconnect/reconnect, 2/4 zero stars, 4/4 three stars
+
+qa-v0.77.4.cjs: PASS
+PASS: visible budget rejection branch, Wi-Fi accepted by port API, automatic media resolution, badge asset consistency
+
+qa-v0.77.5.cjs: PASS
+PASS: action feedback lifecycle, fit geometry, media labels, occupied disabled port, isolated incident slots and graph event subscriptions
+
+qa-v0.77.6.cjs: PASS
+PASS: cross-profile incident discovery and removal; structural checks for action feedback, ping diagnostic, hover refresh
+
+qa-v0.77.7.cjs: PASS
+PASS: Lab close cleanup (mock), three dismissal bindings, Chaos inspector current edge and invalid index guard (mock), two incident card entry points (structural)
+
+qa-v0.77.8.cjs: PASS
+PASS: short-curve geometry in four orientations, curve click routing with invalid-edge guard (mock), persisted repair feed (mock), both repair hooks, deletion feedback, update metadata and tooltip integration (structural)
+
+qa-v0.77.9.cjs: PASS
+PASS: repeated curve inspection is non-destructive; separate persisted repair journal and legacy feed (mock)
+
+qa-v0.80.0.cjs: FAIL
+PASS: bounded graph validation, legacy IDs, invalid spent, duplicate IDs/UIDs, missing endpoints, physical port conflicts, shared Wi-Fi radio, undo/redo, repair history barrier, clear without refund, persistence and template accounting
+PASS: actual import rejection preserves live state; panel and dialog Chaos repair charge once, block Undo, reject unaffordable repair
+node:internal/assert/utils:281
+    throw err;
+    ^
+
+AssertionError [ERR_ASSERTION]: updatePorts adds RADIO for wifi devices
+    at Object.<anonymous> (/mnt/data/nf8080/tests/qa-v0.80.0.cjs:134:1)
+    at Module._compile (node:internal/modules/cjs/loader:1730:14)
+    at Object..js (node:internal/modules/cjs/loader:1895:10)
+    at Module.load (node:internal/modules/cjs/loader:1465:32)
+    at Function._load (node:internal/modules/cjs/loader:1282:12)
+    at TracingChannel.traceSync (node:diagnostics_channel:322:14)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:235:24)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '=='
+}
+
+Node.js v22.16.0
+
+qa-v0.80.7.53.cjs: PASS
+PASS: office claim, cooldown, restoration, scope, storage failure; emergency live validation, deadline and one-time profile reward; four-part version
+PASS: real emergency handlers, exact incident binding, duplicate start, replay, profile switch and failed spawn
+
+qa-v0.80.7.54.cjs: PASS
+PASS: migration, purchase, replay, reload, invalid inputs, failure atomicity, stale mirror, bounded journal, durable claims, corrupt storage and starter wallet
+
+qa-v0.80.7.55.cjs: PASS
+PASS: bounded graph validation, legacy IDs, invalid spent, duplicate IDs/UIDs, missing endpoints, physical port conflicts, shared Wi-Fi radio, undo/redo, repair history barrier, clear without refund, persistence and template accounting
+PASS: actual import rejection preserves live state; panel and dialog Chaos repair charge once, block Undo, reject unaffordable repair
+
+qa-v0.80.7.56.cjs: PASS
+PASS: one GPU frame chain, off/hidden/pause cancellation
+PASS: 100 inspector rebuilds retain one active listener per event; close detaches
+PASS: 100 cancelled animation promises settle without pending frames
+PASS: deployment copies identical
+
+qa-v0.80.7.57.cjs: PASS
+PASS: IPv4 upper boundary, /31 /32, exhausted pool, canonical reservations, cache reuse and invalidation, overlapping pools, cyclic 80-node graph, fiber existing link, classic nextId preservation
+
+qa-v0.80.7.58.cjs: PASS
+PASS: install rejects stale/missing assets and quota failure; explicit activation; scope isolation; pinned release shell and modules; previous-version asset; verified cache repair; network-only metadata; offline recovery; API bypass; four-part comparison; single updater; recovery verifies all assets before scoped cleanup; all three manifests
+
+qa-v0.80.7.59.cjs: PASS
+PASS watchdog: reconciliation, duplicate attempts, event spike, numeric and graph faults, budget drift, incomplete journal, bounded alerts, unavailable sources
+
+qa-v0.80.8.0.cjs: PASS
+PASS: actual ledger 1000 duplicate claims, 1000 unique transactions, bounded journal, purchase reconciliation, wallet drift, corrupt claims, classic repair guard wiring
+
+qa-val-numbering.cjs: PASS
+PASS: validator labels numbered (Switch 1 / Desktop PC 1 (ip))
+
+qa-wifi-connect.cjs: PASS
+PASS: Mode Port accepts RADIO and labels it Wi-Fi/Radio
+
+ADDITIONAL CHECKS
+php -l backend/public/router.php: 0
+No syntax errors detected in backend/public/router.php
+
+php -l backend/src/common.php: 0
+No syntax errors detected in backend/src/common.php
+
+php tests/evaluator.php: 0
+Server evaluator tests passed
+
+node verify-release-manifest.cjs .: 0
+PASS: 0.80.8.0, 59 exact release assets at /mnt/data/nf8080
+
+node verify-release-manifest.cjs frontend: 0
+PASS: 0.80.8.0, 59 exact release assets at /mnt/data/nf8080/frontend
+
+node verify-release-manifest.cjs pwa: 0
+PASS: 0.80.8.0, 59 exact release assets at /mnt/data/nf8080/pwa

@@ -295,7 +295,7 @@
     const layer = $('nf70PacketLayer');
     const wires = getWireElements();
 
-    if (!isPacketSimRunning()) {
+    if (document.hidden || !isPacketSimRunning()) {
       wires.forEach(w => w.classList.remove('nf4-wire-tx'));
       syncNodePortLeds(wires);
       return;
@@ -318,7 +318,7 @@
   }
 
   function ensurePacketLoop() {
-    if (!packetLoopId && isPacketSimRunning()) {
+    if (!document.hidden && !packetLoopId && isPacketSimRunning()) {
       packetLoopId = requestAnimationFrame(tickPacketOverlay);
     }
   }
@@ -432,6 +432,10 @@
   }
 
   function init() {
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && packetLoopId) { cancelAnimationFrame(packetLoopId); packetLoopId = null; }
+      else if (!document.hidden) { scheduleRebuild(); ensurePacketLoop(); }
+    });
     $('cfgSave')?.addEventListener('click', () => setTimeout(scheduleRebuild, 160));
     window.addEventListener('resize', scheduleRebuild);
     if (!bindDynamicTargets() && window.MutationObserver) {

@@ -422,115 +422,29 @@
 })();
 
 /* === script:nf5800-autoupdate === */
+/* Settings entry delegates to the single verified updater in core-engine. */
 (function () {
   'use strict';
   if (window.__NF5800_UPDATER) return;
   window.__NF5800_UPDATER = true;
-
-  // v0.78.0: never fall back to a hardcoded version. A stale fallback (was '0.77.3')
-  // made the updater believe the app was older than remote and show an endless
-  // "update available" banner. If the release metadata is missing we simply do not
-  // run the remote comparison at all.
-  const CURRENT = (window.NETFORGE_RELEASE && window.NETFORGE_RELEASE.version) || '';
-  let lastCheckAt = 0;
-
-  function cmpVer(a, b) {
-    const pa = String(a || '0').split('.').map(n => parseInt(n, 10) || 0);
-    const pb = String(b || '0').split('.').map(n => parseInt(n, 10) || 0);
-    for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
-      if ((pa[i] || 0) !== (pb[i] || 0)) return (pa[i] || 0) - (pb[i] || 0);
-    }
-    return 0;
+  const CURRENT=window.NETFORGE_RELEASE?.version||'';
+  function checkNow(){
+    const check=document.getElementById('nf330CheckUpdate');
+    if(check){check.click();return true;}
+    const st=document.getElementById('nf58SettingsUpdateText');
+    if(st)st.textContent='Pusat update belum siap. Versi aktif v'+CURRENT;
+    return false;
   }
-
-  function ensureBanner(newVer) {
-    let b = document.getElementById('nf58UpdateBanner');
-    if (!b) {
-      b = document.createElement('div');
-      b.id = 'nf58UpdateBanner';
-      b.setAttribute('role', 'status');
-      b.innerHTML = `
-        <span id="nf58UpdateText">✨ Versi baru NET FORGE tersedia!</span>
-        <button type="button" id="nf58UpdateApply">Perbarui Sekarang</button>
-        <button type="button" id="nf58UpdateLater">Nanti</button>
-      `;
-      document.body.appendChild(b);
-      b.querySelector('#nf58UpdateLater').addEventListener('click', () => b.classList.remove('show'));
-      b.querySelector('#nf58UpdateApply').addEventListener('click', async () => {
-        try {
-          if ('caches' in window) {
-            const keys = await caches.keys();
-            await Promise.all(keys.filter(k => k.startsWith('netforge-pwa-')).map(k => caches.delete(k)));
-          }
-          if ('serviceWorker' in navigator) {
-            const reg = await navigator.serviceWorker.getRegistration();
-            if (reg?.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' });
-            await reg?.update?.();
-          }
-        } catch (_) {}
-        sessionStorage.setItem('nf4041.approved', '1');
-        location.replace('./index.html?v=' + encodeURIComponent(newVer || Date.now()));
-      });
-    }
-    const txt = b.querySelector('#nf58UpdateText');
-    if (txt && newVer) txt.textContent = '✨ NET FORGE v' + newVer + ' tersedia!';
-    b.classList.add('show');
+  function injectSettingsCheck(){
+    const body=document.querySelector('#nf30Overlay .nf30-body');
+    if(!body||document.getElementById('nf58SettingsUpdateCard'))return;
+    const card=document.createElement('div');card.id='nf58SettingsUpdateCard';
+    card.innerHTML='<span id="nf58SettingsUpdateText">Versi aktif: v'+CURRENT+' · Pusat update terverifikasi</span><button type="button" id="nf58SettingsUpdateBtn">⟳ Cek Update</button>';
+    body.appendChild(card);card.querySelector('button').addEventListener('click',checkNow);
   }
-
-  async function checkSilent(manual) {
-    if (!CURRENT) return;
-    if (location.protocol !== 'http:' && location.protocol !== 'https:') {
-      if (manual) {
-        const st = document.getElementById('nf58SettingsUpdateText');
-        if (st) st.textContent = 'Versi aktif v' + CURRENT + ' (mode file lokal)';
-      }
-      return;
-    }
-    const now = Date.now();
-    if (!manual && now - lastCheckAt < 300000) return;
-    lastCheckAt = now;
-    try {
-      const res = await fetch('./version.json?t=' + now, { cache: 'no-store' });
-      if (!res.ok) return;
-      const meta = await res.json();
-      const remote = meta && meta.version;
-      const st = document.getElementById('nf58SettingsUpdateText');
-      if (remote && cmpVer(remote, CURRENT) > 0) {
-        if (st) st.textContent = 'Update v' + remote + ' tersedia (aktif: v' + CURRENT + ')';
-        ensureBanner(remote);
-      } else {
-        document.getElementById('nf58UpdateBanner')?.classList.remove('show');
-        const legacy = document.getElementById('nf4039UpdateBanner');
-        if (legacy) legacy.hidden = true;
-        if (manual && st) st.textContent = '✓ Sudah versi terbaru (v' + CURRENT + ')';
-      }
-      if(manual&&st){const details=[meta.title,meta.notes].filter(v=>typeof v==='string'&&v);if(details.length)st.textContent+=' — '+details.join(' · ');}
-    } catch (_) {
-      if (manual) {
-        const st = document.getElementById('nf58SettingsUpdateText');
-        if (st) st.textContent = 'Mode offline · versi aktif v' + CURRENT;
-      }
-    }
-  }
-
-  function injectSettingsCheck() {
-    const body = document.querySelector('#nf30Overlay .nf30-body');
-    if (!body || document.getElementById('nf58SettingsUpdateCard')) return;
-    const card = document.createElement('div');
-    card.id = 'nf58SettingsUpdateCard';
-    card.innerHTML = `
-      <span id="nf58SettingsUpdateText">Versi aktif: v${CURRENT} · Cek update otomatis aktif</span>
-      <button type="button" id="nf58SettingsUpdateBtn">⟳ Cek Update</button>
-    `;
-    body.appendChild(card);
-    card.querySelector('#nf58SettingsUpdateBtn').addEventListener('click', () => checkSilent(true));
-  }
-
-  document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) checkSilent(false);
-  });
-  setTimeout(() => { injectSettingsCheck(); checkSilent(false); }, 2000);
-  window.NetForgeUpdater = { version: CURRENT, checkNow: () => checkSilent(true) };
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',injectSettingsCheck,{once:true});else injectSettingsCheck();
+  setTimeout(injectSettingsCheck,2000);
+  window.NetForgeUpdater={version:CURRENT,checkNow};
 })();
 
 /* === script:nf5900-profile-settings-ux === */

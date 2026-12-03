@@ -1,0 +1,10 @@
+# Release integrity requires byte-for-byte deployment.
+*.html -text
+*.js -text
+*.css -text
+*.json -text
+*.webmanifest -text
+*.svg -text
+*.png -text
+LICENSE -text
+NOTICE -text

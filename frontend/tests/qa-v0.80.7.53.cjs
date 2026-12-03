@@ -1,0 +1,32 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),path=require('node:path');
+const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
+const core=read('js/core-engine.js'), expansion=read('js/gameplay-expansion.js');
+let now=100000, profile='basics', fail=false;const map=new Map();
+const localStorage={getItem:k=>map.get(k)||null,setItem:(k,v)=>{if(fail)throw Error('disk');map.set(k,v)}};
+const window={NetForgeUniversalInventory:{getProfile:()=>profile}};
+const ctx=vm.createContext({window,localStorage,Date:{now:()=>now},Math,CustomEvent:class{}});
+const source=core.slice(core.indexOf('window.NetForgeOfficeReward ='),core.indexOf('window.NetForgeSyncTotalXP ='));
+vm.runInContext(source,ctx);let guard=window.NetForgeOfficeReward;
+const id=guard.begin();assert(id);assert.equal(guard.begin(),null);assert.equal(guard.begin(true,id),id);assert.equal(guard.claim(id,'basics'),true);assert.equal(guard.claim(id,'basics'),false);assert.equal(guard.begin(true,id),null);assert.equal(guard.begin(),null);
+now+=30001;const id2=guard.begin();assert(id2&&id2!==id);assert.equal(guard.claim(id,'basics'),false);profile='smart';assert.equal(guard.claim(id2,'basics'),false);profile='basics';
+vm.runInContext(source,ctx);guard=window.NetForgeOfficeReward;assert.equal(guard.begin(true,id2),id2);assert.equal(guard.begin(true,id),null);assert.equal(guard.begin(true),null);assert.equal(guard.claim(id2,'basics'),true);now+=30001;fail=true;assert.equal(guard.begin(),null);fail=false;
+// Execute actual emergency validation / claim functions with mocked engine and storage.
+const section=expansion.slice(expansion.indexOf('  const EMERGENCY_KEY='),expansion.indexOf('  function stopEmergency(won)'));
+let complete=true, chaos=false, overlay=false;window.NetForgeMissionValidator={assess:()=>({complete})};
+Object.assign(ctx,{API:()=>({chaosActive:()=>chaos}),$:()=>({querySelector:()=>overlay})});
+const fn=vm.runInContext(section+';({emergencyComplete,claimEmergency})',ctx);
+let session={scope:'basics',deadline:now+10000,resolved:false};assert.equal(fn.emergencyComplete(session),false);session.resolved=true;assert.equal(fn.emergencyComplete(session),true);complete=false;assert.equal(fn.emergencyComplete(session),false);complete=true;chaos=true;assert.equal(fn.emergencyComplete(session),false);chaos=false;overlay=true;assert.equal(fn.emergencyComplete(session),false);overlay=false;profile='smart';assert.equal(fn.emergencyComplete(session),false);profile='basics';now+=10001;assert.equal(fn.emergencyComplete(session),false);
+assert.equal(fn.claimEmergency('basics'),true);assert.equal(fn.claimEmergency('basics'),false);assert.equal(fn.claimEmergency('smart'),true);fail=true;assert.equal(fn.claimEmergency('office'),false);fail=false;
+const regex=/^(.*[?&]v=)([0-9]+(?:\.[0-9]+)+)(.*)$/;assert.equal('x.js?v=0.80.7.53'.match(regex)[2],'0.80.7.53');
+assert(!expansion.includes("rightText.includes('MISI TUNTAS')"));console.log('PASS: office claim, cooldown, restoration, scope, storage failure; emergency live validation, deadline and one-time profile reward; four-part version');
+// Exercise the actual start/stop handlers, not just the predicates.
+const block=expansion.slice(expansion.indexOf('  let emergencySession = null;'),expansion.indexOf('  // =========================================================================\n  // 4.'));
+const handlers={}, awards=[];let tick=null, incidentId=null, spawnOK=true, spawned=0;
+window.addEventListener=(n,f)=>{handlers[n]=f};window.NetForgeOfficeReward.current=()=>incidentId;
+window.NetForgeUniversalInventory.getMode=()=> 'mixed';
+const elements={nf44TimerBar:{classList:{add(){},remove(){}}},nf44TimerClock:{},nf400Canvas:{querySelector:()=>false}};
+Object.assign(ctx,{API:()=>window.NetForgeUniversalInventory,ALIVE:()=>({}),$:id=>elements[id],ensureTimerBar:()=>elements.nf44TimerBar,spawnOfficeIncident:()=>{if(!spawnOK)return false;incidentId='incident-'+(++spawned);return true},setInterval:f=>{tick=f;return 1},clearInterval:()=>{tick=null},store:{},saveStore:()=>{},addReward:(...a)=>awards.push(a),emergencyTimer:null,emergencyLeft:0});
+map.delete('netforge.emergency.claims.v1');const api=vm.runInContext('(()=>{'+block+';return {startEmergencyMode,stopEmergency};})()',ctx);
+assert.equal(api.stopEmergency(true),false);assert.equal(api.startEmergencyMode(),true);assert.equal(api.startEmergencyMode(),false);tick();assert.equal(awards.length,0);handlers['netforge:office-resolved']({detail:{scope:'basics',id:'wrong'}});tick();assert.equal(awards.length,0);handlers['netforge:office-resolved']({detail:{scope:'basics',id:incidentId}});tick();assert.deepEqual(awards,[[100,3]]);assert.equal(api.stopEmergency(true),false);
+assert.equal(api.startEmergencyMode(),true);handlers['netforge:office-resolved']({detail:{scope:'basics',id:incidentId}});tick();assert.equal(awards.length,1);assert.equal(api.startEmergencyMode(),true);profile='smart';tick();assert.equal(tick,null);assert.equal(awards.length,1);spawnOK=false;assert.equal(api.startEmergencyMode(),false);assert.equal(tick,null);
+console.log('PASS: real emergency handlers, exact incident binding, duplicate start, replay, profile switch and failed spawn');

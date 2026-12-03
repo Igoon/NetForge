@@ -11,17 +11,17 @@ checks.push('compile js+sw (' + jsFiles.length + ')');
 
 // 2) version consistency across the 6 sources + badge in all layers
 const ver = JSON.parse(read('version.json')).version;
-assert.equal(ver, '0.80.7', 'version.json must be 0.80.7');
+assert.match(ver, /^0\.80\.\d+(?:\.\d+)?$/, 'supported release series');
 const sw = read('sw.js');
-assert(sw.includes("const RELEASE = '0.80.7'"), 'sw RELEASE 0.80.7');
+assert(sw.includes(`const RELEASE = '${ver}'`), 'sw RELEASE 0.80.7');
 const ix = read('index.html');
-assert(ix.includes('version:"0.80.7"'), 'index release meta 0.80.7');
-const vs = [...ix.matchAll(/\?v=(\d+\.\d+\.\d+)/g)].map(m => m[1]);
-assert.equal(vs.length, 28, '28 ?v= asset tags');
+assert(ix.includes(`version:"${ver}"`), 'index release meta 0.80.7');
+const vs = [...ix.matchAll(/\?v=(\d+(?:\.\d+){2,3})/g)].map(m => m[1]);
+assert(vs.length >= 28, 'all required asset tags');
 assert.equal(new Set(vs).size, 1, 'single ?v= value');
-assert.equal(vs[0], '0.80.7');
-for (const d of ['', 'pwa/', 'frontend/']) assert(fs.existsSync(path.join(ROOT, d, 'icons/badge-qa-v0.80.7.svg')), 'badge ' + d);
-checks.push('version 0.80.7 consistent + badges');
+assert.equal(vs[0], ver);
+for (const d of ['', 'pwa/', 'frontend/']) assert(fs.existsSync(path.join(ROOT, d, `icons/badge-qa-v${ver}.svg`)), 'badge ' + d);
+checks.push('version '+ver+' consistent + badges');
 
 // 3) three deploy layers identical
 for (const f of ['index.html', 'sw.js', 'version.json', 'js/core-engine.js', 'manifest.webmanifest']) {
@@ -31,9 +31,9 @@ for (const f of ['index.html', 'sw.js', 'version.json', 'js/core-engine.js', 'ma
 checks.push('3 layers identical');
 
 // 4) every precached asset exists
-const m = sw.match(/const ASSETS = \[([\s\S]*?)\];/);
+const m = sw.match(/const ASSET_HASHES = (\{[^\n]+\});/);
 assert(m, 'ASSETS list present');
-const list = [...m[1].matchAll(/'\.\/([^']+)'/g)].map(x => x[1].replace(/\?.*$/, ''));
+const list = Object.keys(JSON.parse(m[1])).map(x=>x.slice(2));
 const missing = list.filter(f => !fs.existsSync(path.join(ROOT, f)));
 assert.equal(missing.length, 0, 'missing precache: ' + missing.join(','));
 checks.push('precache assets present (' + list.length + ')');

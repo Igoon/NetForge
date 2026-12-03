@@ -47,18 +47,21 @@
     window.NetForgeSyncTotalXP?.();
   }
 
-  function addReward(xpGain, starsGain) {
-    // v0.78.0: single source of truth. window.NetForgeAddXP owns the canonical
-    // netforge.local.xp.v1 counter and fires netforge:xp-changed; the shop wallet
-    // mirrors it so spending never desyncs from the header.
-    if (xpGain > 0) window.NetForgeAddXP?.(xpGain);
-    if (starsGain) store.stars = (store.stars || 0) + starsGain;
-    try {
-      store.xp = Math.max(0, Number(localStorage.getItem('netforge.local.xp.v1')) || 0);
-    } catch (_) { store.xp = (store.xp || 0) + (xpGain || 0); }
-    saveStore();
-    applyCosmetics();
+  function refreshEconomy() {
+    const state=window.NetForgeRewardLedger.snapshot();
+    if(!state){store.xp=0;return false;}
+    store.xp=state.wallet;store.stars=state.stars;store.owned=[...state.owned];
+    return true;
   }
+  function addReward(xpGain, starsGain, id) {
+    const result=window.NetForgeRewardLedger.reward(id,xpGain,starsGain);
+    refreshEconomy();saveStore();
+    if(result.ok)window.NetForgeRewardLedger.publish();
+    applyCosmetics();return result;
+  }
+  refreshEconomy();
+  window.addEventListener('netforge:xp-changed',()=>{refreshEconomy();if($('nf44ShopModal')?.classList.contains('open'))renderShop();});
+  window.addEventListener('storage',e=>{if(e.key==='netforge.reward.ledger.v1'){refreshEconomy();window.NetForgeSyncTotalXP?.();if($('nf44ShopModal')?.classList.contains('open'))renderShop();}});
 
   // =========================================================================
   // 2. DECK INSIDEN KANTOR (3 VARIASI INTERAKTIF: SI OYEN, OVERHEAT, STREAMING 4K)
@@ -68,7 +71,7 @@
 
   function spawnOfficeIncident(forceIdx) {
     const canvas = $('nf400Canvas');
-    if (!canvas) return false;
+    if (!canvas || canvas.querySelector('.nf41-cat-overlay')) return false;
     const nodeEls = [...canvas.querySelectorAll('[data-node]')];
     if (!nodeEls.length) {
       ALIVE()?.igaReact?.('Kanvas masih kosong! Tambah perangkat dulu sebelum memicu insiden kantor.', 'confused', true);
@@ -101,11 +104,14 @@
   function renderIncidentOverlay(target, isOverheat, restoring) {
     const canvas = $('nf400Canvas');
     if (!canvas || !target) return false;
+    const rewardScope=window.NetForgeOfficeReward.scope();
+    const rewardId=window.NetForgeOfficeReward.begin(restoring,readIncs()[incProfile()]?.rewardId);
+    if(!rewardId&&!restoring)return false;
     canvas.querySelectorAll('.nf41-cat-overlay').forEach(el => el.remove());
     canvas.querySelectorAll('.nf41-cat-hot').forEach(el => el.classList.remove('nf41-cat-hot'));
     target.classList.add('nf41-cat-hot');
     activeIncidentCount = 1;
-    if (!restoring) saveInc({ type: isOverheat ? 'overheat' : 'stream', node: target.dataset.node });
+    if (!restoring) saveInc({ type: isOverheat ? 'overheat' : 'stream', node: target.dataset.node, rewardId });
 
     const wrap = document.createElement('div');
     wrap.className = 'nf41-cat-overlay ' + (isOverheat ? 'nf44-inc-overheat' : 'nf44-inc-stream');
@@ -115,19 +121,23 @@
       ? '<span class="nf41-cat-badge">🔥 88°C Overheat! Klik kipas ❄️</span><div class="nf44-inc-icon">🔥</div>'
       : '<span class="nf41-cat-badge">📺 Streaming 4K! Klik batasi QoS 🚦</span><div class="nf44-inc-icon">📺</div>';
 
+    let resolved=false;
     const resolveInc = ev => {
+      if(resolved||!wrap.isConnected||window.NetForgeOfficeReward.scope()!==rewardScope)return;
+      resolved=true;
+      const paid=window.NetForgeOfficeReward.claim(rewardId,rewardScope);
       if (ev) { ev.stopPropagation(); ev.preventDefault(); }
       wrap.remove();
       target.classList.remove('nf41-cat-hot');
       activeIncidentCount = 0;
       saveInc(null);
-      addReward(25, 0);try{window.NetForgeChaosStatus?.refresh?.();}catch(_e){}
+      const award=paid?addReward(25,0,'office:'+rewardId):null;if(paid)window.NetForgeOfficeReward.notify(rewardId);try{window.NetForgeChaosStatus?.refresh?.();}catch(_e){}
       ALIVE()?.SFX?.catPurrHappy?.();
       try { const er = $('nf775OfficeIncident'); if (er && (er.textContent.includes('Overheat') || er.textContent.includes('Streaming'))) (er.replaceChildren(), er.hidden = true); } catch (_) {}
       if(!window.NetForgeUniversalInventory?.chaosActive?.())ALIVE()?.igaReact?.(
         isOverheat
-          ? 'Fiuuh! Kipas turbo menyala, suhu perangkat turun ke 34°C (+25 XP)!'
-          : 'Mantap! QoS aktif, rekan kerja yang streaming 4K langsung kena limit bandwidth (+25 XP)!',
+          ? 'Fiuuh! Kipas turbo menyala, suhu perangkat turun ke 34°C'+(award?.xp?' (+'+award.xp+' XP)!':'!')
+          : 'Mantap! QoS aktif, rekan kerja yang streaming 4K langsung kena limit bandwidth'+(award?.xp?' (+'+award.xp+' XP)!':'!'),
         'celebrate', true
       );
     };
@@ -177,7 +187,7 @@
     const bar = document.createElement('div');
     bar.id = 'nf44TimerBar';
     bar.innerHTML = `
-      <span id="nf44TimerMsg">🚨 MODE DARURAT: Bereskan insiden & sambungkan semua perangkat hingga 3/3!</span>
+      <span id="nf44TimerMsg">🚨 MODE DARURAT: Selesaikan insiden baru dan seluruh objective misi!</span>
       <div style="display:flex;align-items:center;gap:8px;">
         <span id="nf44TimerClock">01:00</span>
         <button type="button" id="nf44TimerStop">Hentikan</button>
@@ -187,62 +197,56 @@
     return bar;
   }
 
+  let emergencySession = null;
+  const EMERGENCY_KEY='netforge.emergency.claims.v1';
+  const missionScope=()=>window.NetForgeOfficeReward.scope();
+  function emergencyComplete(session) {
+    if(!session||!session.resolved||session.scope!==missionScope()||Date.now()>session.deadline)return false;
+    if(API()?.chaosActive?.()||$('nf400Canvas')?.querySelector('.nf41-cat-overlay'))return false;
+    try {return window.NetForgeMissionValidator?.assess?.(session.scope)?.complete===true;}catch{return false;}
+  }
+  function claimEmergency(scope) {
+    try {const claims=JSON.parse(localStorage.getItem(EMERGENCY_KEY)||'{}');
+      if(!claims||typeof claims!=='object'||Array.isArray(claims)||claims[scope])return false;
+      claims[scope]=true;localStorage.setItem(EMERGENCY_KEY,JSON.stringify(claims));return true;
+    }catch{return false;}
+  }
   function stopEmergency(won) {
-    if (emergencyTimer) { clearInterval(emergencyTimer); emergencyTimer = null; }
-    const bar = $('nf44TimerBar');
-    if (bar) bar.classList.remove('active');
-    if (won) {
-      const elapsed = Math.max(1, 60 - emergencyLeft);
-      if (!store.bestEmergency || elapsed < store.bestEmergency) store.bestEmergency = elapsed;
-      addReward(100, 3);
-      ALIVE()?.SFX?.victory?.();
-      ALIVE()?.igaReact?.('LUAR BIASA! Mode Darurat selesai dalam ' + elapsed + ' detik! Bonus +100 XP & 3 Bintang masuk kantong!', 'celebrate', true);
-    }
+    const session=emergencySession;
+    const valid=won&&emergencyComplete(session);
+    emergencySession=null;
+    if(emergencyTimer!==null){clearInterval(emergencyTimer);emergencyTimer=null;}
+    $('nf44TimerBar')?.classList.remove('active');
+    if(!valid)return false;
+    const elapsed=Math.max(1,Math.min(60,Math.ceil((Date.now()-session.started)/1000)));
+    const paid=claimEmergency(session.scope);
+    if(!store.bestEmergency||elapsed<store.bestEmergency)store.bestEmergency=elapsed;
+    const awarded=paid&&addReward(100,3,'emergency:'+session.scope);if(!awarded)saveStore();
+    ALIVE()?.SFX?.victory?.();
+    ALIVE()?.igaReact?.('Mode Darurat selesai dalam '+elapsed+' detik! '+(awarded?.ok?'Bonus +'+awarded.xp+' XP & '+awarded.stars+' Bintang.':'Latihan ulang — tanpa bonus tambahan.'),'celebrate',true);
+    return true;
   }
-
   function startEmergencyMode() {
-    const bar = ensureTimerBar();
-    if (!bar) return;
-    stopEmergency(false);
-
-    // Ensure at least Router + Desktop PC exist on canvas so player can immediately troubleshoot
-    const nodes = API()?.getState?.()?.nodes || [];
-    if (nodes.length < 2) {
-      const btns = [...document.querySelectorAll('#nf400List button, #nf400List .nf400-device')];
-      const rBtn = btns.find(b => /Router/i.test(b.textContent || ''));
-      const pcBtn = btns.find(b => /Desktop PC/i.test(b.textContent || ''));
-      if (!nodes.some(n => n.type === 'router') && rBtn) rBtn.click();
-      if (!nodes.some(n => n.type === 'pc' || n.type === 'desktop') && pcBtn) pcBtn.click();
-    }
-
-    emergencyLeft = 60;
-    $('nf44TimerClock').textContent = '01:00';
-    bar.classList.add('active');
-
-    setTimeout(() => spawnOfficeIncident(), 300);
-
-    emergencyTimer = setInterval(() => {
-      emergencyLeft--;
-      const sec = String(Math.max(0, emergencyLeft)).padStart(2, '0');
-      const clk = $('nf44TimerClock');
-      if (clk) clk.textContent = '00:' + sec;
-
-      // Check win condition: 3/3 objective complete AND no active incident overlay
-      const rightText = document.querySelector('.right')?.innerText || '';
-      const passed = rightText.includes('3 / 3') || rightText.includes('MISI TUNTAS');
-      const hasInc = !!document.querySelector('#nf400Canvas .nf41-cat-overlay');
-      if (passed && !hasInc) {
-        stopEmergency(true);
-        return;
-      }
-
-      if (emergencyLeft <= 0) {
-        stopEmergency(false);
-        ALIVE()?.SFX?.errorBonk?.();
-        ALIVE()?.igaReact?.('WAKTU HABIS! Klien keburu pindah ke tethering HP. Klik "🚨 Darurat 60s" lagi buat balas dendam!', 'fail', true);
-      }
-    }, 1000);
+    if(emergencySession)return false;
+    const scope=missionScope(),bar=ensureTimerBar();
+    if(!bar||!['basics','smart','office'].includes(scope)||API()?.getMode?.()!=='mixed')return false;
+    if(API()?.chaosActive?.()||$('nf400Canvas')?.querySelector('.nf41-cat-overlay'))return false;
+    const prior=window.NetForgeOfficeReward.current();
+    if(!spawnOfficeIncident())return false;
+    const incidentId=window.NetForgeOfficeReward.current();
+    if(!incidentId||incidentId===prior)return false;
+    const started=Date.now();emergencySession={scope,started,deadline:started+60000,resolved:false,id:incidentId};
+    emergencyLeft=60;$('nf44TimerClock').textContent='01:00';bar.classList.add('active');
+    emergencyTimer=setInterval(()=>{
+      const session=emergencySession;if(!session||missionScope()!==session.scope){stopEmergency(false);return;}
+      emergencyLeft=Math.max(0,Math.ceil((session.deadline-Date.now())/1000));
+      const clk=$('nf44TimerClock');if(clk)clk.textContent=String(Math.floor(emergencyLeft/60)).padStart(2,'0')+':'+String(emergencyLeft%60).padStart(2,'0');
+      if(emergencyLeft<=0){stopEmergency(false);ALIVE()?.igaReact?.('WAKTU HABIS!','fail',true);return;}
+      if(emergencyComplete(session))stopEmergency(true);
+    },1000);return true;
   }
+  window.addEventListener('netforge:office-resolved',e=>{if(emergencySession&&e.detail?.scope===emergencySession.scope&&e.detail?.id===emergencySession.id)emergencySession.resolved=true;});
+  window.addEventListener('netforge:unified-mission-opened',()=>stopEmergency(false));
 
   // =========================================================================
   // 4. TOKO TEKNISI MODAL (KOSMETIK KABEL NEON & AKSESORI IGA)
@@ -250,21 +254,22 @@
   function renderShop() {
     const modal = $('nf44ShopModal');
     if (!modal) return;
-    $('nf44WalletXP').textContent = '⭐ ' + store.xp + ' XP';
+    const available=refreshEconomy();
+    $('nf44WalletXP').textContent = available ? '⭐ ' + store.xp + ' XP tersedia' : '⚠ Saldo tidak tersedia';
     $('nf44WalletStars').textContent = '🏆 ' + store.stars + ' Bintang';
     $('nf44WalletBest').textContent = store.bestEmergency ? ('⏱️ Rekor Darurat: ' + store.bestEmergency + 'd') : '⏱️ Belum ada rekor Darurat';
 
     const makeGrid = type => SHOP_ITEMS.filter(it => it.type === type).map(it => {
       const owned = store.owned.includes(it.id);
       const equipped = (type === 'cable' && store.cable === it.val) || (type === 'acc' && store.acc === it.val);
-      const canBuy = store.xp >= it.cost;
+      const canBuy = available && store.xp >= it.cost;
       const btnCls = equipped ? 'equipped-btn' : (owned ? 'owned' : '');
       const btnText = equipped ? '✓ Dipakai' : (owned ? 'Pakai' : ('Beli · ' + it.cost + ' XP'));
       return `
         <div class="nf44-item ${equipped ? 'equipped' : ''}">
           <strong>${it.name}</strong>
           <small>${it.desc}</small>
-          <button type="button" class="${btnCls}" data-nf44-item="${it.id}" ${(!owned && !canBuy) || equipped ? 'disabled' : ''}>${btnText}</button>
+          <button type="button" class="${btnCls}" data-nf44-item="${it.id}" ${!available || (!owned && !canBuy) || equipped ? 'disabled' : ''}>${btnText}</button>
         </div>`;
     }).join('');
 
@@ -303,11 +308,9 @@
         if (!btn) return;
         const item = SHOP_ITEMS.find(x => x.id === btn.dataset.nf44Item);
         if (!item) return;
-        if (!store.owned.includes(item.id)) {
-          if (store.xp < item.cost) return;
-          store.xp -= item.cost;
-          store.owned.push(item.id);
-        }
+        const result=window.NetForgeRewardLedger.purchase(item.id);
+        if(!result.ok){renderShop();return;}
+        refreshEconomy();window.NetForgeRewardLedger.publish();
         if (item.type === 'cable') store.cable = item.val;
         if (item.type === 'acc') store.acc = item.val;
         saveStore();
@@ -345,7 +348,7 @@
         eBtn.id = 'nf44EmergencyBtn';
         eBtn.type = 'button';
         eBtn.textContent = '🚨 Darurat 60s';
-        eBtn.title = 'Tantangan Troubleshooting Kilat 60 detik (+100 XP & 3 Bintang)';
+        eBtn.title = 'Tantangan 60 detik — bonus pertama per misi +100 XP & 3 Bintang';
         eBtn.addEventListener('click', startEmergencyMode);
         host.appendChild(eBtn);
       }
@@ -372,7 +375,7 @@
     stopEmergency,
     spawnOfficeIncident,
     openShop,
-    getStore: () => store
+    getStore: () => {refreshEconomy();return {...store,owned:[...store.owned]};}
   };
 
   let tries = 0;
@@ -437,7 +440,7 @@
     saveAch();
     // v0.78.0: route through addReward so canonical XP (netforge.local.xp.v1) and the
     // shop wallet move together; the toast claiming "+XP" must be truthful.
-    try { addReward(ach.xp, 0); } catch (_) {}
+    try { window.NetForgeAddXP?.(ach.xp,'achievement:'+id); } catch (_) {}
     showBadgeToast(ach);
     ALIVE()?.SFX?.catPurrHappy?.();
     return true;
@@ -456,11 +459,9 @@
     }
   }
 
-  // Track incident resolution clicks
+  // Award first incident achievement only on a validated resolution.
+  window.addEventListener('netforge:office-resolved', () => unlock('first_incident'));
   document.addEventListener('click', e => {
-    if (e.target.closest('.nf41-cat-overlay')) {
-      setTimeout(() => unlock('first_incident'), 150);
-    }
     setTimeout(() => {
       updateHealthPill();
       evaluateAchievements();

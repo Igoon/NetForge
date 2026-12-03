@@ -29,7 +29,7 @@ try{
     for(const el of nodes){
       const attr=el.tagName==='LINK'?'href':'src';
       const url=el.getAttribute(attr)||'';
-      const m=url.match(/^(.*[?&]v=)([0-9]+\.[0-9]+\.[0-9]+)(.*)$/);
+      const m=url.match(/^(.*[?&]v=)([0-9]+(?:\.[0-9]+)+)(.*)$/);
       if(!m)continue;
       if(m[2]===ver)continue;
       stale++;
@@ -39,38 +39,71 @@ try{
     let reloaded=false;
     try{reloaded=sessionStorage.getItem(KEY)===ver}catch(_e){}
     if(reloaded)return;
-    try{sessionStorage.setItem(KEY,ver)}catch(_e){}
+    try{sessionStorage.setItem(KEY,ver);if(sessionStorage.getItem(KEY)!==ver)return}catch(_e){return}
     /* Muat ulang sekali agar aset benar-benar diambil dari jaringan. Guard di
        sessionStorage mencegah loop bila server masih menyajikan HTML lama. */
     setTimeout(()=>{try{location.reload()}catch(_e){}},60);
   })();
 }catch(_e){}
-window.NETFORGE_RELEASE = Object.freeze({ version: "0.80.8.3", label: "v0.80.8.3", release: "Patch Stabil: RADIO, Nama, Budget Lab, Konfirmasi Kosongkan" });
+window.NETFORGE_RELEASE = Object.freeze({ version: "0.80.8.3", label: "v0.80.8.3", release: "Deployment Proof & Persistence Trace QA" });
+window.NetForgeCoreBuild = "NF8083-PTRACE-20261203";
 
+/* v0.80.7.53: local office reward gate. Persist claim BEFORE awarding; fail closed. */
+window.NetForgeOfficeReward = (() => {
+  const key = 'netforge.office.reward.v1';
+  const scope = () => window.NetForgeLab?.active?.() ? 'lab:'+(window.NetForgeLab.mode?.()||'free') : (window.NetForgeUniversalInventory?.getProfile?.()||'basics');
+  const read = () => { const raw=localStorage.getItem(key); const v=raw?JSON.parse(raw):{}; if(!v||typeof v!=='object'||Array.isArray(v))throw Error('Invalid reward state'); return v; };
+  const write = v => localStorage.setItem(key,JSON.stringify(v));
+  function begin(restoring=false,expectedId=null) { try { const k=scope(), all=read(), old=all[k];
+    if(restoring)return expectedId&&old?.id===expectedId&&!old.claimed?old.id:null;
+    if(old&&Date.now()-old.at<30000)return null;
+    const id=globalThis.crypto?.randomUUID?.()||String(Date.now())+'-'+Math.random();
+    all[k]={id,at:Date.now(),claimed:false};write(all);return id;
+  }catch{return null;} }
+  function claim(id,expectedScope) { try { const k=scope();if(k!==expectedScope||!id)return false;const all=read(),r=all[k];if(!r||r.id!==id||r.claimed)return false;r.claimed=true;r.at=Date.now();write(all);return true; }catch{return false;} }
+  function notify(id) { window.dispatchEvent(new CustomEvent('netforge:office-resolved',{detail:{id,scope:scope()}})); }
+  return {scope,begin,claim,notify,current:()=>{try{return read()[scope()]?.id||null}catch{return null}}};
+})();
+
+/* v0.80.7.54: canonical local economy; one persisted record per transaction. */
+window.NetForgeRewardLedger = (() => {
+  const KEY='netforge.reward.ledger.v1', LEGACY='netforge.local.xp.v1', SHOP='netforge.shop.v044';
+  const CAP=999999, costs=Object.freeze({cable_default:0,acc_none:0,cable_matrix:50,cable_cyber:100,cable_lava:150,acc_glasses:75,acc_crown:200});
+  const int=(v)=>Number.isSafeInteger(v)&&v>=0&&v<=CAP;
+  const bounded=v=>Number.isFinite(Number(v))?Math.max(0,Math.min(CAP,Math.floor(Number(v)))):0;
+  function valid(s){return s&&s.schema===1&&int(s.lifetime)&&int(s.wallet)&&int(s.stars)&&Array.isArray(s.owned)&&s.owned.every(k=>Object.hasOwn(costs,k))&&new Set(s.owned).size===s.owned.length&&Array.isArray(s.claims)&&s.claims.length<=50000&&s.claims.every(k=>typeof k==='string'&&k.trim()&&k.length<=160)&&new Set(s.claims).size===s.claims.length&&Array.isArray(s.journal)&&s.journal.length<=256;}
+  function write(s){localStorage.setItem(KEY,JSON.stringify(s));}
+  function read(){const raw=localStorage.getItem(KEY);if(raw!==null){const s=JSON.parse(raw);if(!valid(s))throw Error('Invalid reward ledger');return s;}
+    const oldRaw=localStorage.getItem(SHOP),old=oldRaw?JSON.parse(oldRaw):{},xpRaw=localStorage.getItem(LEGACY),lifetime=bounded(xpRaw);
+    const owned=[...new Set(['cable_default','acc_none',...(Array.isArray(old?.owned)?old.owned.filter(k=>Object.hasOwn(costs,k)):[])])];
+    const paid=owned.reduce((n,k)=>n+costs[k],0);
+    // Previous wallet mirrors were unreliable. Conservative migration: subtract known purchases, never grant their value again.
+    const ceiling=Math.max(0,(xpRaw===null?100:lifetime)-paid);
+    const wallet=oldRaw&&old?.xp!==undefined?Math.min(ceiling,bounded(old.xp)):ceiling;
+    const s={schema:1,lifetime,wallet,stars:bounded(old?.stars),owned,claims:[],journal:[]};write(s);return s;
+  }
+  function snapshot(){try{return read()}catch{return null}}
+  function append(s,entry){s.journal.push({...entry,at:Date.now()});s.journal=s.journal.slice(-256);write(s);}
+  function reward(id,xp,stars=0){try{if(typeof id!=='string'||!id.trim()||id.length>160||!Number.isSafeInteger(xp)||xp<0||xp>10000||!Number.isSafeInteger(stars)||stars<0||stars>100||(!xp&&!stars))return {ok:false,reason:'invalid'};
+    const s=read();if(s.claims.includes(id)){try{window.NetForgeRuntimeWatchdog?.record('duplicate-reward')}catch{}return {ok:false,reason:'duplicate'};}if(s.claims.length>=50000)return {ok:false,reason:'claim-limit'};
+    const gain=Math.min(xp,CAP-s.lifetime),starGain=Math.min(stars,CAP-s.stars);s.lifetime+=gain;s.wallet=Math.min(CAP,s.wallet+gain);s.stars+=starGain;s.claims.push(id);append(s,{id,type:'reward',xp:gain,stars:starGain});return {ok:true,xp:gain,stars:starGain,state:s};
+  }catch{return {ok:false,reason:'storage'}}}
+  function purchase(id){try{if(!Object.hasOwn(costs,id))return {ok:false,reason:'invalid'};const s=read();if(s.owned.includes(id))return {ok:true,already:true,state:s};const cost=costs[id];if(s.wallet<cost)return {ok:false,reason:'insufficient'};s.wallet-=cost;s.owned.push(id);append(s,{id:'purchase:'+id,type:'purchase',xp:-cost,stars:0});return {ok:true,state:s};}catch{return {ok:false,reason:'storage'}}}
+  function publish(){const s=snapshot();if(!s)return;try{localStorage.setItem(LEGACY,String(s.lifetime));localStorage.setItem('netforge.bonus.xp.v1',String(s.lifetime));}catch{}try{window.dispatchEvent(new CustomEvent('netforge:xp-changed',{detail:{xp:s.lifetime,wallet:s.wallet,stars:s.stars}}));}catch{}}
+  return {snapshot,reward,purchase,publish};
+})();
 window.NetForgeSyncTotalXP = function() {
-  let cur = 0;
-  try { cur = Math.max(0, Math.min(999999, Number(localStorage.getItem('netforge.local.xp.v1')) || 0)); } catch {}
-  const el = document.getElementById('xp');
-  if (el) el.textContent = cur + ' XP';
-  const lv = document.querySelector('.level-stat strong');
-  if (lv) lv.textContent = 'Lv. ' + (Math.floor(cur / 100) + 1);
+  const state=window.NetForgeRewardLedger.snapshot();
+  if(!state)return null;
+  const cur=state.lifetime;
+  const el=document.getElementById('xp');if(el)el.textContent=cur+' XP';
+  const lv=document.querySelector('.level-stat strong');if(lv)lv.textContent='Lv. '+(Math.floor(cur/100)+1);
   return cur;
 };
-window.NetForgeAddXP = function(pts) {
-  const n = Math.max(0, Number(pts) || 0);
-  let nxt = 0;
-  try {
-    // v0.78.0: netforge.bonus.xp.v1 was write-only (never read anywhere), so it
-    // silently accumulated forever. Keep the key for backwards compatibility but
-    // derive it from the canonical counter instead of double-counting.
-    const cur = Math.max(0, Number(localStorage.getItem('netforge.local.xp.v1')) || 0);
-    nxt = Math.min(999999, cur + n);
-    localStorage.setItem('netforge.local.xp.v1', String(nxt));
-    localStorage.setItem('netforge.bonus.xp.v1', String(nxt));
-  } catch {}
-  window.NetForgeSyncTotalXP(nxt);
-  try { window.dispatchEvent(new CustomEvent('netforge:xp-changed', { detail: { xp: nxt } })); } catch {}
-  return nxt;
+window.NetForgeAddXP = function(pts,id) {
+  const r=window.NetForgeRewardLedger.reward(id,pts);
+  if(r.ok){window.NetForgeRewardLedger.publish();}
+  return window.NetForgeSyncTotalXP();
 };
 ;
 
@@ -186,7 +219,7 @@ function nf364Restore(raw){try{const x=JSON.parse(raw);if(!Array.isArray(x.nodes
 function nf364Travel(kind){const src=kind==='undo'?nf364Undo:nf364Redo,dst=kind==='undo'?nf364Redo:nf364Undo;if(!src.length){toast(kind==='undo'?'Tidak ada tindakan yang bisa dibatalkan.':'Tidak ada tindakan untuk diulangi.');return}const now=nf364Snapshot(),prior=src.pop();dst.push(now);if(!nf364Restore(prior)){dst.pop();src.push(prior);return}nf364Notify();log(kind==='undo'?'Perubahan topologi dibatalkan.':'Perubahan topologi diulangi.');toast(kind==='undo'?'↶ Undo berhasil':'↷ Redo berhasil');}
 window.NetForgeWorkspaceHistory={undo:()=>nf364Travel('undo'),redo:()=>nf364Travel('redo'),state:()=>({undo:nf364Undo.length,redo:nf364Redo.length})};
 
-function addNode(type,x,y){let d=defs[type];if(budget<d.cost){toast('Budget tidak cukup!');say('Waduh, dana proyek kita terbatas. Pilih perangkat dengan bijak.');return}nf364Checkpoint();budget-=d.cost;let n={id:nextId++,type,x,y,broken:false};nodes.push(n);nfGameplaySound('device');render();updateStats();log(d.name+' ditambahkan ke workspace.');say(d.name+' siap dipasang. Jangan lupa hubungkan kabelnya!')}
+function addNode(type,x,y){if(!Number.isSafeInteger(nextId)||nextId<1||nextId>2147483646){toast('Batas ID perangkat tercapai.');return;}let d=defs[type];if(budget<d.cost){toast('Budget tidak cukup!');say('Waduh, dana proyek kita terbatas. Pilih perangkat dengan bijak.');return}nf364Checkpoint();budget-=d.cost;let n={id:nextId++,type,x,y,broken:false};nodes.push(n);nfGameplaySound('device');render();updateStats();log(d.name+' ditambahkan ke workspace.');say(d.name+' siap dipasang. Jangan lupa hubungkan kabelnya!')}
 function openDeviceConfig(n){
  editingNodeId=n.id;
  const d=defs[n.type],c=n.config||{};
@@ -483,8 +516,7 @@ function completeClassicMission(){
 
 if(firstPass){/* v0.78.4: lewatkan lewat NetForgeAddXP agar event netforge:xp-changed terpicu
     (level, lencana, dan dompet toko ikut sinkron). Penulisan langsung hanya sebagai fallback. */
-  let _ok=false;try{if(typeof window.NetForgeAddXP==='function'){xp=window.NetForgeAddXP(reward);_ok=true}}catch{}
-  if(!_ok){try{xp=Math.max(0,Math.min(999999,(Number(localStorage.getItem('netforge.local.xp.v1'))||0)+reward));localStorage.setItem('netforge.local.xp.v1',String(xp));window.dispatchEvent(new CustomEvent('netforge:xp-changed',{detail:{xp}}))}catch{xp+=reward}}
+  xp=window.NetForgeAddXP(reward,'classic-mission:'+mission) ?? xp;
  }else{reward=0;try{xp=Math.max(0,Math.min(999999,Number(localStorage.getItem('netforge.local.xp.v1'))||0))}catch{}}
  updateStats();
  if(mission<6){$('#nextMissionBtn').textContent='➡️ Lanjut ke Mission '+String(mission+1).padStart(2,'0');$('#nextMissionBtn').style.display='block';say('Nah, ngono dong! Jaringannya sudah berfungsi. Lanjut ke tantangan berikutnya!', 'success');toast(firstPass?('MISSION COMPLETE! +'+reward+' XP · Total '+xp+' XP'):('MISSION COMPLETE! (tanpa XP — misi ini sudah pernah lulus) · Total '+xp+' XP'));$('#eventArea').innerHTML='<b style="color:var(--green)">✅ Network test passed</b><p>Semua objective terpenuhi. Misi berikutnya telah terbuka.</p>';}
@@ -563,7 +595,7 @@ function triggerChaos(){
    const btn=document.getElementById('nf4072ChaosRepair');if(btn)btn.onclick=()=>{const r=inv?.chaosRepair?.();if(!r||!r.ok){const _rsn=r?.reason||'Perbaikan gagal.';toast(_rsn);try{if(typeof chaosRepairNote==='function')chaosRepairNote(_rsn);}catch(_e){}if(window.NetForgeChaosStatus?.refresh)window.NetForgeChaosStatus.refresh();return}if(right)queueMicrotask(()=>{right.textContent='Insiden selesai. Area kembali aman (untuk sekarang).';});if(area)area.textContent='Insiden selesai. Area kembali aman (untuk sekarang).';log('Insiden hewan berhasil ditangani. Biaya perbaikan $25.'+(r.emergency?' Dana darurat dipakai (budget minus).':''));window.NetForgeActionFeedback.say('Kabel sudah aman. Insiden selesai — jaringan kembali normal.','success');syncChaosHeader(false)};
    nfGameplaySound('chaos');log(cmsg);say('Waduh! '+animal+' bikin ulah. Kabelnya putus! Ayo kita perbaiki.','panic');toast('CHAOS EVENT! Kabel jaringan terputus.');return;
  }
- if(nodes.length<2){toast('Pasang minimal 2 perangkat dan 1 kabel aktif sebelum memanggil chaos!');return}if(incident){toast('Selesaikan insiden sebelumnya dulu.');return}let kind=Math.random()<0.72?'animal':'power';nfGameplaySound('chaos');if(kind==='power'){powerOut=!upsInstalled;incident={kind:'power'};syncChaosHeader(true);showChaosFx('⚡','TOKEN LISTRIK HABIS');$('#eventArea').innerHTML='<div class="eventbox"><b>⚡ TOKEN LISTRIK HABIS!</b><p>'+(upsInstalled?'UPS mengambil alih daya sementara. Jaringan tetap online, tetapi cadangan baterai terbatas.':'Tidak ada UPS. Host dan layanan kehilangan daya hingga listrik dipulihkan.')+'</p><button class="good" id="repairBtn">🔋 Isi token & pulihkan listrik · $80</button></div>';$('#repairBtn').onclick=()=>{if(budget<80){toast('Dana tidak cukup untuk mengisi token.');return}budget-=80;powerOut=false;incident=null;syncChaosHeader(false);$('#eventArea').textContent='Listrik kembali normal. UPS sedang mengisi baterai.';updateStats();render();log('Listrik pulih setelah token diisi. Biaya $80.');say('Untung UPS masih sempat menyelamatkan server!')};render();log('Token listrik habis. Infrastruktur kehilangan daya.');say('Aduh! Token listrik habis. Cepat pulihkan daya sebelum UPS kehabisan baterai!', 'panic');toast('POWER FAILURE!');return}let choices=links.filter(l=>!l.broken);if(!choices.length){toast('Tidak ada kabel aktif untuk diganggu.');say('Aman... untuk sementara.');return}/* v0.40.92: hewan baru dipilih SETELAH ada kabel aktif — sebelumnya penanda "Kucing pertama" dikonsumsi di sini walau tidak ada kabel yang diganggu, sehingga Chaos pertama yang terlihat bisa bukan Kucing. */let animal=(nf4073ChaosRolls++===0)?'🐈 Kucing Nakal!':['🐈 Kucing','🐭 Tikus','🐓 Ayam','🦎 Cicak','🐒 Monyet','🐕 Anjing','🐦 Burung'][Math.floor(Math.random()*7)];showChaosFx(animal.split(' ')[0],animal+' MENGGANGGU INFRASTRUKTUR');if(cableProtected&&Math.random()<0.65){incident={kind:'animal-safe'};syncChaosHeader(true);$('#eventArea').innerHTML='<div class="eventbox"><b>🐾 Hewan terdeteksi!</b><p>'+animal+' mencoba mengganggu kabel, tetapi pelindung kabel berhasil mencegah kerusakan.</p></div>';log(animal+' gagal merusak kabel berkat cable protector.');say('Hampir saja! Investasi cable protector ternyata berguna.');toast('CABLE PROTECTED!');setTimeout(()=>{if(incident&&incident.kind==='animal-safe'){incident=null;syncChaosHeader(false);$('#eventArea').textContent='Area kembali aman.'}},4200);return}let l=choices[Math.floor(Math.random()*choices.length)];l.broken=true;incident={kind:'animal',animal,link:l};syncChaosHeader(true);let a=nodes.find(n=>n.id===l.a),b=nodes.find(n=>n.id===l.b);let msg=animal+' mengganggu kabel jaringan! Koneksi '+defs[a.type].name+' ↔ '+defs[b.type].name+' terputus.';$('#eventArea').innerHTML=`<div class="eventbox"><b>⚠️ ${animal} — Insiden Kabel</b><p>${msg}</p><button class="good" id="repairBtn">🛠️ Perbaiki kabel · $25</button></div>`;$('#repairBtn').onclick=()=>{if(budget<25){toast('Dana tidak cukup untuk perbaikan.');try{if(typeof chaosRepairNote==='function')chaosRepairNote('Dana tidak cukup untuk perbaikan ($25).');}catch(_e){}return}budget-=25;xp+=20;try{localStorage.setItem('netforge.local.xp.v1',String(Math.max(0,Math.min(999999,xp))))}catch{}l.broken=false;incident=null;$('#eventArea').textContent='Insiden selesai. Area kembali aman (untuk sekarang).';updateStats();render();log('Insiden hewan berhasil ditangani. Biaya perbaikan $25.');window.NetForgeActionFeedback.say('Kabel sudah aman. Insiden selesai — jaringan kembali normal.','success');syncChaosHeader(false)};render();log(msg);say('Waduh! '+animal+' bikin ulah. Kabelnya putus! Ayo kita perbaiki.', 'panic');toast('CHAOS EVENT! Kabel jaringan terputus.')}
+ if(nodes.length<2){toast('Pasang minimal 2 perangkat dan 1 kabel aktif sebelum memanggil chaos!');return}if(incident){toast('Selesaikan insiden sebelumnya dulu.');return}let kind=Math.random()<0.72?'animal':'power';nfGameplaySound('chaos');if(kind==='power'){powerOut=!upsInstalled;incident={kind:'power'};syncChaosHeader(true);showChaosFx('⚡','TOKEN LISTRIK HABIS');$('#eventArea').innerHTML='<div class="eventbox"><b>⚡ TOKEN LISTRIK HABIS!</b><p>'+(upsInstalled?'UPS mengambil alih daya sementara. Jaringan tetap online, tetapi cadangan baterai terbatas.':'Tidak ada UPS. Host dan layanan kehilangan daya hingga listrik dipulihkan.')+'</p><button class="good" id="repairBtn">🔋 Isi token & pulihkan listrik · $80</button></div>';$('#repairBtn').onclick=()=>{if(budget<80){toast('Dana tidak cukup untuk mengisi token.');return}budget-=80;powerOut=false;incident=null;syncChaosHeader(false);$('#eventArea').textContent='Listrik kembali normal. UPS sedang mengisi baterai.';updateStats();render();log('Listrik pulih setelah token diisi. Biaya $80.');say('Untung UPS masih sempat menyelamatkan server!')};render();log('Token listrik habis. Infrastruktur kehilangan daya.');say('Aduh! Token listrik habis. Cepat pulihkan daya sebelum UPS kehabisan baterai!', 'panic');toast('POWER FAILURE!');return}let choices=links.filter(l=>!l.broken);if(!choices.length){toast('Tidak ada kabel aktif untuk diganggu.');say('Aman... untuk sementara.');return}/* v0.40.92: hewan baru dipilih SETELAH ada kabel aktif — sebelumnya penanda "Kucing pertama" dikonsumsi di sini walau tidak ada kabel yang diganggu, sehingga Chaos pertama yang terlihat bisa bukan Kucing. */let animal=(nf4073ChaosRolls++===0)?'🐈 Kucing Nakal!':['🐈 Kucing','🐭 Tikus','🐓 Ayam','🦎 Cicak','🐒 Monyet','🐕 Anjing','🐦 Burung'][Math.floor(Math.random()*7)];showChaosFx(animal.split(' ')[0],animal+' MENGGANGGU INFRASTRUKTUR');if(cableProtected&&Math.random()<0.65){incident={kind:'animal-safe'};syncChaosHeader(true);$('#eventArea').innerHTML='<div class="eventbox"><b>🐾 Hewan terdeteksi!</b><p>'+animal+' mencoba mengganggu kabel, tetapi pelindung kabel berhasil mencegah kerusakan.</p></div>';log(animal+' gagal merusak kabel berkat cable protector.');say('Hampir saja! Investasi cable protector ternyata berguna.');toast('CABLE PROTECTED!');setTimeout(()=>{if(incident&&incident.kind==='animal-safe'){incident=null;syncChaosHeader(false);$('#eventArea').textContent='Area kembali aman.'}},4200);return}let l=choices[Math.floor(Math.random()*choices.length)];l.broken=true;incident={kind:'animal',animal,link:l};syncChaosHeader(true);let a=nodes.find(n=>n.id===l.a),b=nodes.find(n=>n.id===l.b);let msg=animal+' mengganggu kabel jaringan! Koneksi '+defs[a.type].name+' ↔ '+defs[b.type].name+' terputus.';$('#eventArea').innerHTML=`<div class="eventbox"><b>⚠️ ${animal} — Insiden Kabel</b><p>${msg}</p><button class="good" id="repairBtn">🛠️ Perbaiki kabel · $25</button></div>`;$('#repairBtn').onclick=()=>{if(!incident||incident.link!==l||!l.broken)return;if(budget<25){toast('Dana tidak cukup untuk perbaikan.');try{if(typeof chaosRepairNote==='function')chaosRepairNote('Dana tidak cukup untuk perbaikan ($25).');}catch(_e){}return}budget-=25;xp=window.NetForgeAddXP(20,'classic-chaos:'+mission)??xp;l.broken=false;incident=null;$('#eventArea').textContent='Insiden selesai. Area kembali aman (untuk sekarang).';updateStats();render();log('Insiden hewan berhasil ditangani. Biaya perbaikan $25.');window.NetForgeActionFeedback.say('Kabel sudah aman. Insiden selesai — jaringan kembali normal.','success');syncChaosHeader(false)};render();log(msg);say('Waduh! '+animal+' bikin ulah. Kabelnya putus! Ayo kita perbaiki.', 'panic');toast('CHAOS EVENT! Kabel jaringan terputus.')}
 
 // NET FORGE v0.28.0 — View-layer add-ons (does not mutate links or IP configs).
 let nf24PreviousFocus=null;
@@ -693,7 +725,7 @@ function nf26Template(kind){
 }
 window.NetForgeLab={
  enter(mode){
-   const _prevSuppress=!!window.__nf88SuppressSave;try{window.__nf88SuppressSave=true}catch(_e){}
+   const _prevSuppress=!!window.__nf88SuppressSave;window.__nf88SuppressSave=true;try{
    const _ck=m=>'netforge.lab.classic.'+m+'.v1';
    const _saveC=m=>{try{localStorage.setItem(_ck(m),JSON.stringify({format:'NETFORGE-LAB',version:1,nodes,links,nextId}))}catch(_e){}};
    const _loadC=m=>{try{const raw=localStorage.getItem(_ck(m));if(raw){const d=JSON.parse(raw);if(d&&Array.isArray(d.nodes)){nodes=d.nodes;links=Array.isArray(d.links)?d.links:[];nextId=Number.isInteger(d.nextId)?d.nextId:(Math.max(0,...nodes.map(n=>n.id))+1);return;}}}catch(_e){}nodes=[];links=[];nextId=1;};
@@ -707,7 +739,7 @@ window.NetForgeLab={
    $('#nextMissionBtn').style.display='none';$('#newContractBtn').style.display='none';
    log('Masuk Network Lab · '+mode);say('Selamat datang di Lab! Kita bisa bereksperimen tanpa mengorbankan progres Misi.');
    return true;
- try{window.__nf88SuppressSave=_prevSuppress}catch(_e){}
+ }finally{window.__nf88SuppressSave=_prevSuppress;}
  },
  leave(){
    if(!nf26LabActive)return;
@@ -734,7 +766,7 @@ window.NetForgeLab={
    if(data.nodes.length>60||data.links.length>150)throw Error('Topologi terlalu besar.');
    const validTypes=['router','switch','pc','server'];const ids=new Set();
    const cleaned=data.nodes.map(n=>{
-     if(!Number.isSafeInteger(n.id)||n.id<1||ids.has(n.id)||!validTypes.includes(n.type))throw Error('Perangkat tidak valid/ID duplikat.');
+     if(!Number.isSafeInteger(n.id)||n.id<1||n.id>2147483646||ids.has(n.id)||!validTypes.includes(n.type))throw Error('Perangkat tidak valid/ID duplikat.');
      ids.add(n.id);
      if(!Number.isFinite(n.x)||!Number.isFinite(n.y)||n.x<0||n.x>100||n.y<0||n.y>100)throw Error('Posisi perangkat tidak valid.');
      const c=n.config||{};
@@ -748,7 +780,7 @@ window.NetForgeLab={
      for(const key of [l.a+':'+l.portA,l.b+':'+l.portB]){if(used.has(key))throw Error('Port dipakai lebih dari sekali.');used.add(key)}
      return {a:l.a,b:l.b,portA:l.portA,portB:l.portB,broken:!!l.broken};
    });
-   nodes=cleaned;links=cleanedLinks;nextId=Math.max(0,...cleaned.map(n=>n.id))+1;selected=null;pendingPort=null;
+   nodes=cleaned;links=cleanedLinks;nextId=Math.max(Math.max(0,...cleaned.map(n=>n.id))+1,Number.isSafeInteger(data.nextId)&&data.nextId>=1&&data.nextId<=2147483647?data.nextId:1);selected=null;pendingPort=null;
    render();updateStats();/* v0.40.92: jangan klaim sukses bila tidak ada yang dimuat (audit live v0.40.90 butir 3f: resume tanpa cadangan menulis "Topologi Lab berhasil dimuat." padahal 0 perangkat). */if(nodes.length)log('Topologi Lab berhasil dimuat.');else log('Tidak ada topologi Lab yang dimuat (cadangan kosong).');return nodes.length;
  },
  assess(){
@@ -900,10 +932,10 @@ function nf31Save(){
      if(lab){const payload=lab.export(), plain=JSON.parse(payload);delete plain.created;const fingerprint=JSON.stringify(plain)+'|'+lab.mode();
        if(fingerprint!==nf31LastLab){nf365SaveWithRotation(NF31_LAB,NF365_BACKUP_LAB,JSON.stringify({format:'NETFORGE-LAB-AUTOSAVE',schema:1,mode:lab.mode(),savedAt:new Date().toISOString(),payload:JSON.parse(payload)}),'lab');nf31LastLab=fingerprint}
        /* v0.40.92: simpan juga topologi Guided Lab (unified) — autosave Lab di atas hanya menyimpan export() klasik yang KOSONG di mode mixed, sehingga topologi Guided tidak pernah tersimpan (B1). Helper ini punya penjaga fingerprint sendiri (hanya menulis bila graf berubah) dan no-op bila mode bukan guided. */
-       try{if(window.NetForgeGuidedTopologySave)window.NetForgeGuidedTopologySave();}catch(_e){}}
+       try{if(window.NetForgeGuidedTopologySave&&!window.__nf88SuppressSave&&!window.NetForgeGuidedTopologySave())failed=true;}catch(_e){failed=true;}}
    }
  }catch(err){failed=true}
- const chip=document.getElementById('nf31Status');if(chip)chip.textContent=failed?'⚠ Penyimpanan tidak tersedia':'✓ Autosave aktif';
+ const chip=document.getElementById('nf31Status');const label=failed?'⚠ Penyimpanan tidak tersedia':'✓ Autosave aktif';if(chip&&chip.textContent!==label)chip.textContent=label;
 }
 function nf31ReadMission(){
  try{const raw=localStorage.getItem(NF31_MISSION);if(!raw)return null;const d=JSON.parse(raw);if(d.format!=='NETFORGE-MISSION'||d.schema!==1||!Number.isFinite(Date.parse(d.savedAt)))return null;return {savedAt:d.savedAt,progress:nf31ValidatedMission(d.progress)}}catch{return null}
@@ -941,17 +973,18 @@ window.addEventListener('netforge:backup-imported',()=>{nf31Paused=true;const c=
 // v0.27.0 status strip: elapsed session clock and live power state.
 let simStartedAt=(()=>{try{const raw=Number(localStorage.getItem('netforge.session.start.v1'));if(Number.isFinite(raw)&&Date.now()-raw<12*3600*1000)return raw}catch{}const now=Date.now();try{localStorage.setItem('netforge.session.start.v1',String(now))}catch{}return now})();
 function updateSimulationStatus(){
+ if(document.hidden)return;
  const elapsed=Math.max(0,Math.floor((Date.now()-simStartedAt)/1000));
  const mm=String(Math.floor(elapsed/60)).padStart(2,'0');
  const ss=String(elapsed%60).padStart(2,'0');
- const clock=document.getElementById('simClock'); if(clock) clock.textContent=mm+':'+ss;
+ const clock=document.getElementById('simClock'); if(clock&&clock.textContent!==mm+':'+ss) clock.textContent=mm+':'+ss;
  const led=document.getElementById('simLed'),label=document.getElementById('simStatus'),state=document.querySelector('.simstate');
  const online=typeof window.netforgePowerOnline==='function'?window.netforgePowerOnline():true;
- if(label) label.textContent=online?'Online':'Offline';
+ if(label&&label.textContent!==(online?'Online':'Offline')) label.textContent=online?'Online':'Offline';
  if(state) state.classList.toggle('offline',!online);
  if(label) label.style.color=online?'#49ed9a':'#ff7889';
 }
-setInterval(updateSimulationStatus,1000); updateSimulationStatus();
+setInterval(updateSimulationStatus,1000); document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateSimulationStatus()}); updateSimulationStatus();
 ;
 
 /* === script:inline === */
@@ -1133,42 +1166,61 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  const NF4088_GUIDED_TOPO_KEY='netforge.guided.topology.v1';
  let _nf88GuidedTopoFp=null;
  function saveGuidedTopology(){try{
-  if(window.__nf88SuppressSave||window.nf4023Restoring)return false;
+  window.NetForgePersistenceTrace?.record?.("save:attempt");
+  if(window.__nf88SuppressSave||window.nf4023Restoring){window.NetForgePersistenceTrace?.record?.("save:suppressed");return false;}
   if(!(window.NetForgeLab&&window.NetForgeLab.active&&window.NetForgeLab.active()))return false;
   const mode=(window.NetForgeLab.mode&&window.NetForgeLab.mode())||'guided';
   if(mode!=='guided'&&mode!=='free'&&mode!=='challenge')return false;
-  const uni=window.NetForgeUniversalInventory?.exportGraph?.()||null;
+  const api=window.NetForgeUniversalInventory;
+  const mixed=api?.getMode?api.getMode()==='mixed':document.body.classList.contains('nf400-mixed');
+  const uni=mixed?(api?.exportGraph?.()||null):null;
+  if(mixed&&(!uni||!Array.isArray(uni.nodes)||!Array.isArray(uni.edges)))return false;
   let classic=null;try{classic=JSON.parse(window.NetForgeLab.export());if(classic)delete classic.created;}catch(_e){}
   const rec={format:'NETFORGE-GUIDED-TOPOLOGY',schema:1,savedAt:new Date().toISOString(),mode:mode,unified:uni,classic:classic};
   const key='netforge.lab.topology.'+mode+'.v1';
   const fp=JSON.stringify(rec.unified)+'|'+JSON.stringify(rec.classic);
-  try{const _st=JSON.parse(localStorage.getItem(key)||'null');if(_st&&_st.format==='NETFORGE-GUIDED-TOPOLOGY'&&JSON.stringify(_st.unified)+'|'+JSON.stringify(_st.classic)===fp){return true}}catch(_e){}
-  localStorage.setItem(key,JSON.stringify(rec));
+  try{const _st=JSON.parse(localStorage.getItem(key)||'null');if(_st&&_st.format==='NETFORGE-GUIDED-TOPOLOGY'&&JSON.stringify(_st.unified)+'|'+JSON.stringify(_st.classic)===fp){window.NetForgePersistenceTrace?.record?.("save:unchanged");return true}}catch(_e){}
+  const encoded=JSON.stringify(rec);localStorage.setItem(key,encoded);
+  if(localStorage.getItem(key)!==encoded){window.NetForgePersistenceTrace?.record?.("save:readback-failed");return false;}
+  window.NetForgePersistenceTrace?.record?.("save:committed");
   if(mode==='guided')try{localStorage.setItem('netforge.guided.topology.v1',JSON.stringify(rec))}catch(_e2){}
   return true;
- }catch(_e){return false}}
+ }catch(_e){window.NetForgePersistenceTrace?.record?.("save:error",String(_e?.message||_e));return false}}
  function restoreGuidedTopology(){try{
+  window.NetForgePersistenceTrace?.record?.("restore:attempt");
   const mode=(window.NetForgeLab&&window.NetForgeLab.mode&&window.NetForgeLab.mode())||'guided';
   const key='netforge.lab.topology.'+mode+'.v1';
   const order=(mode==='guided')?[key,'netforge.guided.topology.v1']:[key];
   let rec=null;
-  for(const k of order){const raw=localStorage.getItem(k);if(!raw)continue;try{const r=JSON.parse(raw);if(r&&r.format==='NETFORGE-GUIDED-TOPOLOGY'){rec=r;break}}catch(_e){}}
-  if(!rec)return false;
-  if(document.body.classList.contains('nf400-mixed')){
+  for(const k of order){const raw=localStorage.getItem(k);if(!raw)continue;try{const r=JSON.parse(raw);if(r&&r.format==='NETFORGE-GUIDED-TOPOLOGY'){rec=r;window.NetForgePersistenceTrace?.record?.('restore:source',k);break}}catch(_e){window.NetForgePersistenceTrace?.record?.('restore:parse-error',k)}}
+  if(!rec){window.NetForgePersistenceTrace?.record?.("restore:missing");return false;}
+  if(window.NetForgeUniversalInventory?.getMode?window.NetForgeUniversalInventory.getMode()==='mixed':document.body.classList.contains('nf400-mixed')){
     if(rec.unified&&Array.isArray(rec.unified.nodes)&&Array.isArray(rec.unified.edges)){
-      if(window.NetForgeUniversalInventory?.importGraph)window.NetForgeUniversalInventory.importGraph(rec.unified);
-      return true;
+      const ok=!!window.NetForgeUniversalInventory?.importGraph?.(rec.unified);window.NetForgePersistenceTrace?.record?.(ok?"restore:unified-ok":"restore:unified-rejected");return ok;
     }
-    return false;
+    window.NetForgePersistenceTrace?.record?.("restore:unified-missing");return false;
   }
-  if(rec.classic&&Array.isArray(rec.classic.nodes)&&rec.classic.nodes.length){
-    if(window.NetForgeLab?.import)window.NetForgeLab.import(rec.classic);
-    return true;
+  if(rec.classic&&Array.isArray(rec.classic.nodes)&&Array.isArray(rec.classic.links)){
+    if(!window.NetForgeLab?.import)return false;window.NetForgeLab.import(rec.classic);
+    window.NetForgePersistenceTrace?.record?.("restore:classic-ok");return true;
   }
-  return false;
- }catch(_e){return false}}
+  window.NetForgePersistenceTrace?.record?.("restore:classic-missing");return false;
+ }catch(_e){window.NetForgePersistenceTrace?.record?.("restore:error",String(_e?.message||_e));return false}}
  window.NetForgeGuidedTopologySave=saveGuidedTopology;
  window.NetForgeGuidedTopologyRestore=restoreGuidedTopology;
+ // Read-only QA probe: compare the authoritative live graph and the persisted mode record.
+ window.NetForgeLabPersistenceQA=()=>{try{
+  const lab=window.NetForgeLab,api=window.NetForgeUniversalInventory;
+  const mode=lab?.mode?.(),active=!!lab?.active?.(),engine=api?.getMode?.();
+  const key='netforge.lab.topology.'+mode+'.v1';
+  const raw=localStorage.getItem(key),rec=raw?JSON.parse(raw):null;
+  const live=engine==='mixed'?api?.exportGraph?.():JSON.parse(lab.export());
+  const saved=engine==='mixed'?rec?.unified:rec?.classic;
+  const summary=g=>g?{nodes:g.nodes?.length??null,links:(g.edges||g.links)?.length??null,spent:g.spent??null,nextId:g.nextId??null}:null;
+  const stable=g=>{if(!g)return null;const c={...g};delete c.created;return JSON.stringify(c);};
+  return {build:window.NETFORGE_RELEASE?.version||'0.80.8.3',active,mode,engine,cssMixed:document.body.classList.contains('nf400-mixed'),suppressed:!!window.__nf88SuppressSave,key,savedAt:rec?.savedAt||null,live:summary(live),saved:summary(saved),matches:!!saved&&stable(live)===stable(saved)};
+ }catch(e){return {error:String(e.message||e)};}};
+
  /* v0.40.92 B3: simpan topologi Guided Lab pada SETIAP perubahan graf saat Lab guided aktif — bukan hanya tiap 3 detik (autosave) dan saat leave(). Sebelumnya pekerjaan Lab yang dibuat kurang dari 3 detik sebelum reload/navigasi (mis. hapus kabel Chaos lalu reload) belum sempat tersimpan, sehingga masuk ulang Guided memulihkan snapshot lama yang masih berisi kabel Chaos LINK DOWN + kabel yang sudah dihapus (audit live v0.40.91 B3). Penjaga fingerprint di saveGuidedTopology membuat penyimpanan ini murah (lewati tulis bila graf tidak berubah) dan tidak ada rekursi (penyimpanan hanya menulis localStorage, bukan graf). Graf KOSONG sengaja dilewati di sini: penyimpanan kosong ditangani jalur eksplisit leave()/finish dan penghapusan kunci di "Kosongkan"/"Ulang latihan" — bila disimpan di sini, resetCanvas saat masuk Lab berbendera cleared akan menimpa topologi tersimpan yang sah. */
  window.addEventListener('netforge:unified-graph-changed',()=>{try{if(window.NetForgeLab&&window.NetForgeLab.active&&window.NetForgeLab.active())saveGuidedTopology();}catch(_e){}});try{window.addEventListener('beforeunload',()=>{try{if(window.NetForgeLab&&window.NetForgeLab.active&&window.NetForgeLab.active())saveGuidedTopology();}catch(_e){}});}catch(_e){}
  /* v0.40.92: tulis status Lab saat ini ke gelembung Iga — dipanggil sinkron di akhir enter(), sehingga
@@ -1194,18 +1246,18 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    // saat boot tahu misi mana yang harus dipulihkan (snapshot lama
    // tanpa cap hanya bisa ditebak ke 'basics').
    try{if(!localStorage.getItem('netforge.lab.mission-snapshot.v1')){const _g=window.NetForgeUniversalInventory&&window.NetForgeUniversalInventory.exportGraph&&window.NetForgeUniversalInventory.exportGraph();if(_g){try{const _prof=window.NetForgeUniversalInventory.getProfile&&window.NetForgeUniversalInventory.getProfile();if(_prof&&['basics','smart','office'].includes(_prof))_g.profile=_prof}catch(_e2){}/* v0.40.92: sertakan kunci insiden Chaos aktif di snapshot (chaosKey) — sebelumnya importGraph() di leave() selalu mengosongkan chaosBrokenKey, sehingga insiden yang masih aktif hilang dari panel Chaos setelah Lab→Misi (audit live v0.40.89 butir 4: repair ditolak karena dana, kabel Laptop tetap LINK DOWN, panel menulis "Belum ada gangguan"). */try{const _ck=window.NetForgeUniversalInventory?.chaosIncident?.();if(_ck&&_ck.key){_g.chaosKey=_ck.key;if(_ck.animal)_g.chaosAnimal=_ck.animal;}}catch(_e3){}localStorage.setItem('netforge.lab.mission-snapshot.v1',JSON.stringify(_g))}}}catch(_e){}
-   /* v0.40.92: simpan judul misi sebelum Lab menimpanya — leave() classic hanya memulihkan bila missionConfig ada (null di mode unified), sehingga judul + gelembung Iga tetap berlabel Lab setelah '↩ Misi'. */try{const _h={code:$('#missionCode')?.textContent,title:$('#missionTitle')?.textContent,desc:$('#missionDesc')?.textContent,meta:$('#missionMeta')?.textContent};if(_h.title)nf26SavedHeader=_h}catch(_e){}try{window.__nf88SuppressSave=true}catch(_e){}try{lab().enter(mode)}catch(err){alert('Lab gagal dibuka: '+err.message);return}
+   /* v0.40.92: simpan judul misi sebelum Lab menimpanya — leave() classic hanya memulihkan bila missionConfig ada (null di mode unified), sehingga judul + gelembung Iga tetap berlabel Lab setelah '↩ Misi'. */try{const _h={code:$('#missionCode')?.textContent,title:$('#missionTitle')?.textContent,desc:$('#missionDesc')?.textContent,meta:$('#missionMeta')?.textContent};if(_h.title)nf26SavedHeader=_h}catch(_e){}try{window.__nf88SuppressSave=true}catch(_e){}try{lab().enter(mode)}catch(err){window.__nf88SuppressSave=false;alert('Lab gagal dibuka: '+err.message);return}
    // v0.77.3: bila Lab sebelumnya dikosongkan (tombol Kosongkan), mulai Lab
    // dengan canvas kosong — bukan dengan topologi misi sebagai titik awal.
    // Snapshot misi sudah diambil di atas, jadi misi tetap dipulihkan saat
    // keluar Lab.
    /* v0.40.92: bendera cleared kini menyimpan MODE Lab yang dikosongkan — sebelumnya nilainya selalu '1' sehingga "Kosongkan" di Free Lab juga mengosongkan Guided Lab berikutnya (B1). Kini hanya Lab dengan mode yang sama yang mulai kosong; bendera mode lain dibiarkan untuk masuk Lab berikutnya dengan mode itu. Nilai lama '1' tetap dihormati (kompatibel). */
    /* v0.40.92-fix (harness B88-4m): bendera cleared kini PETA mode {"free":true,"guided":true} — satu string mode kehilangan permintaan clear mode lain bila "Kosongkan" kedua menimpanya sebelum mode pertama dimasuki lagi. enter() hanya mengonsumsi entrinya sendiri; kunci dihapus bila peta kosong. Nilai lama '1' (semua mode) dan string mode tunggal tetap dihormati. */
-   try{window.__nf88ClearedForEnter=false}catch(_e){}try{const _cf=localStorage.getItem('netforge.lab.cleared.v1');let _hit=false;if(_cf==='1'){_hit=true;localStorage.removeItem('netforge.lab.cleared.v1')}else if(_cf){try{const _m=JSON.parse(_cf);if(_m&&typeof _m==='object'){if(_m[mode]){_hit=true;delete _m[mode];if(Object.keys(_m).length)localStorage.setItem('netforge.lab.cleared.v1',JSON.stringify(_m));else localStorage.removeItem('netforge.lab.cleared.v1')}}}catch(_e2){if(_cf===mode){_hit=true;localStorage.removeItem('netforge.lab.cleared.v1')}}}if(_hit&&window.NetForgeUniversalInventory?.resetCanvas)window.NetForgeUniversalInventory.resetCanvas(true);try{if(_hit)window.__nf88ClearedForEnter=true}catch(_e2){}}catch(_e){}
+   try{window.__nf88ClearedForEnter=false}catch(_e){}try{const _cf=localStorage.getItem('netforge.lab.cleared.v1');let _hit=false;if(_cf==='1'){_hit=true;localStorage.removeItem('netforge.lab.cleared.v1')}else if(_cf){try{const _m=JSON.parse(_cf);if(_m&&typeof _m==='object'){if(_m[mode]){_hit=true;delete _m[mode];if(Object.keys(_m).length)localStorage.setItem('netforge.lab.cleared.v1',JSON.stringify(_m));else localStorage.removeItem('netforge.lab.cleared.v1')}}}catch(_e2){if(_cf===mode){_hit=true;localStorage.removeItem('netforge.lab.cleared.v1')}}}/* v0.80.8.3: a saved snapshot after clear takes precedence; do not reset before attempting restore. */try{if(_hit)window.__nf88ClearedForEnter=true}catch(_e2){}}catch(_e){}
    /* v0.40.92: pulihkan topologi Guided Lab yang tersimpan (B1) — lihat saveGuidedTopology di atas. */
-   var _nf4092GuidedRestored=false;try{if(!window.__nf88ClearedForEnter)_nf4092GuidedRestored=!!window.NetForgeGuidedTopologyRestore?.();}catch(_e){}try{window.__nf88EnterRestored=!!_nf4092GuidedRestored}catch(_e){}try{if(!_nf4092GuidedRestored&&mode!=='guided'&&window.NetForgeUniversalInventory?.resetCanvas)window.NetForgeUniversalInventory.resetCanvas(true);}catch(_e){}try{window.__nf88SuppressSave=false}catch(_e){}
+   window.NetForgePersistenceTrace?.record?.('enter:before-restore');var _nf4092GuidedRestored=false;try{_nf4092GuidedRestored=!!window.NetForgeGuidedTopologyRestore?.();}catch(_e){}window.NetForgePersistenceTrace?.record?.(_nf4092GuidedRestored?'enter:restored':'enter:no-restore');try{window.__nf88EnterRestored=!!_nf4092GuidedRestored}catch(_e){}try{if(!_nf4092GuidedRestored&&mode!=='guided'&&window.NetForgeUniversalInventory?.resetCanvas)window.NetForgeUniversalInventory.resetCanvas(true);}catch(_e){}try{window.__nf88SuppressSave=false}catch(_e){}
    /* v0.40.92 B1: masuk Guided Lab TANPA cadangan tersimpan HARUS menampilkan canvas Lab kosong — sebelumnya bila tidak ada topologi Guided (mis. setelah "Ulang latihan" yang menghapus kuncinya) DAN tidak ada bendera cleared (Ulang latihan tidak menyetelnya), canvas unified yang sedang aktif (workspace misi: 5 perangkat, budget $-35) tetap terpasang di bawah panel Guided, sehingga "Periksa tahap" menilai perangkat misi (audit live v0.40.91 B1: Tahap 1 GAGAL di canvas Free Lab berisi Router/Switch/PC/Laptop tapi LULUS di canvas Misi dengan perangkat yang sama). resetCanvas() di sini aman: snapshot misi sudah diambil di atas (dipulihkan saat keluar Lab), dan bila ada topologi tersimpan restore di atas sudah mengembalikannya (tidak di-reset). */
-   try{if(mode==='guided'&&!_nf4092GuidedRestored&&window.NetForgeUniversalInventory?.resetCanvas)window.NetForgeUniversalInventory.resetCanvas();}catch(_e){}
+   try{if(mode==='guided'&&!_nf4092GuidedRestored&&window.NetForgeUniversalInventory?.resetCanvas)window.NetForgeUniversalInventory.resetCanvas(true);}catch(_e){}
    shade.hidden=true;toolbar.hidden=false;
    labLink.classList.add('active');if(missionLink)missionLink.classList.remove('active');
    if(mode==='guided'){
@@ -1218,10 +1270,11 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    /* v0.40.92: segarkan panel yang hanya mendengarkan perubahan graf/misi saat masuk Lab — validator (panel Objective) dan coach Iga tidak punya pemicu masuk-Lab, sehingga panel Objective masih menampilkan status misi lama sampai ada perubahan graf dan gelembung bisa mempertahankan pesan Lab sebelumnya (audit live v0.40.87 butir 1 & 3). Event ini sinkron menyegarkan validator render(), nf4034 refresh(), dan nf4040 sync(). */
    try{window.dispatchEvent(new CustomEvent('netforge:unified-graph-changed'))}catch(_e){}
    try{sayLabStatus()}catch(_e){}
+   window.NetForgePersistenceTrace?.record?.('enter:complete');
  }
   function leave(){try{window.NetForgeGuidedTopologySave?.()}catch(_e){}window.NetForgePortConnect?.exit?.();/* v0.40.92: tangkap insiden Chaos yang masih hidup SEBELUM snapshot dipulihkan (dipakai di bawah) — snapshot ditulis saat enter(), sebelum Chaos di Lab terjadi, jadi tidak mengenal insiden ini. */const _liveChaos=(window.NetForgeUniversalInventory&&window.NetForgeUniversalInventory.chaosIncident)?window.NetForgeUniversalInventory.chaosIncident():null;/* v0.40.92: bersihkan toast status link dari Lab (lihat enter()). */try{if(window.NetForgeLinkToastClear)window.NetForgeLinkToastClear();}catch(_e){}/* v0.40.92: simpan topologi Guided Lab SEBELUM snapshot misi dipulihkan — leave() menimpa canvas dengan topologi misi, jadi ini saat terakhir graf Lab masih utuh. Tanpa ini, topologi Guided hanya tersimpan bila autosave 3 detik sempat jalan. */try{if(window.NetForgeGuidedTopologySave)window.NetForgeGuidedTopologySave();}catch(_e){}lab().leave();/* v0.40.92: pulihkan judul misi yang disimpan saat masuk Lab — SEBELUM event unified-mission-opened, agar refresh() Iga membaca judul misi (bukan label Lab). */if(nf26SavedHeader){const _h=nf26SavedHeader;nf26SavedHeader=null;if(_h.code!=null&&$('#missionCode'))$('#missionCode').textContent=_h.code;if(_h.title!=null&&$('#missionTitle'))$('#missionTitle').textContent=_h.title;if(_h.desc!=null&&$('#missionDesc'))$('#missionDesc').textContent=_h.desc;if(_h.meta!=null&&$('#missionMeta'))$('#missionMeta').textContent=_h.meta;}
     // v0.77.3: pulihkan snapshot misi (topologi+budget) yang disimpan saat masuk Lab.
-    try{const _raw=localStorage.getItem('netforge.lab.mission-snapshot.v1');if(_raw){const _g=JSON.parse(_raw);if(window.NetForgeUniversalInventory&&window.NetForgeUniversalInventory.importGraph){window.NetForgeUniversalInventory.importGraph(_g);/* v0.40.92: pulihkan penanda insiden Chaos dari snapshot bila kabelnya masih LINK DOWN (chaosRebind) — importGraph() mengosongkan penanda itu (audit live v0.40.89 butir 4). */try{if(_g.chaosKey&&window.NetForgeUniversalInventory.chaosRebind)window.NetForgeUniversalInventory.chaosRebind(_g.chaosKey)}catch(_e2){}/* v0.40.92: bila penanda masih hilang, pulihkan insiden yang hidup saat leave() (Chaos yang dipicu DI DALAM Lab — snapshot pra-Lab tidak mengenalnya dan graf snapshot berisi kabel LINK UP; audit live v0.40.90 butir 1). chaosRestoreLive menonaktifkan lagi kabel yang sama di graf misi + menandai flag-nya, sehingga panel Chaos tetap menampilkan insiden sampai benar-benar diperbaiki. */try{if(!(window.NetForgeUniversalInventory.chaosActive&&window.NetForgeUniversalInventory.chaosActive())&&_liveChaos&&window.NetForgeUniversalInventory.chaosRestoreLive)window.NetForgeUniversalInventory.chaosRestoreLive(_liveChaos);}catch(_e4){}}localStorage.removeItem('netforge.lab.mission-snapshot.v1')}}catch(_e){}
+    try{const _raw=localStorage.getItem('netforge.lab.mission-snapshot.v1');if(_raw){const _g=JSON.parse(_raw);if(window.NetForgeUniversalInventory&&window.NetForgeUniversalInventory.importGraph){if(!window.NetForgeUniversalInventory.importGraph(_g))throw Error('Snapshot misi tidak valid; cadangan dipertahankan.');/* v0.40.92: pulihkan penanda insiden Chaos dari snapshot bila kabelnya masih LINK DOWN (chaosRebind) — importGraph() mengosongkan penanda itu (audit live v0.40.89 butir 4). */try{if(_g.chaosKey&&window.NetForgeUniversalInventory.chaosRebind)window.NetForgeUniversalInventory.chaosRebind(_g.chaosKey)}catch(_e2){}/* v0.40.92: bila penanda masih hilang, pulihkan insiden yang hidup saat leave() (Chaos yang dipicu DI DALAM Lab — snapshot pra-Lab tidak mengenalnya dan graf snapshot berisi kabel LINK UP; audit live v0.40.90 butir 1). chaosRestoreLive menonaktifkan lagi kabel yang sama di graf misi + menandai flag-nya, sehingga panel Chaos tetap menampilkan insiden sampai benar-benar diperbaiki. */try{if(!(window.NetForgeUniversalInventory.chaosActive&&window.NetForgeUniversalInventory.chaosActive())&&_liveChaos&&window.NetForgeUniversalInventory.chaosRestoreLive)window.NetForgeUniversalInventory.chaosRestoreLive(_liveChaos);}catch(_e4){}}localStorage.removeItem('netforge.lab.mission-snapshot.v1')}}catch(_e){}
     toolbar.hidden=true;tip.hidden=true;if(missionLink)missionLink.classList.add('active');labLink.classList.remove('active');if(labReturnMixed){labReturnMixed=false;try{if(window.NetForgeUniversalInventory?.setMode)window.NetForgeUniversalInventory.setMode('mixed')}catch{}}if(typeof updateStats==='function')updateStats();if(typeof updateBudgetUI==='function')updateBudgetUI();/* v0.40.92: beri tahu coach Iga bahwa misi kembali aktif — sebelumnya keluar Lab tidak memicu refresh() nf4034 (hanya MutationObserver judul/objective, yang tidak menulis gelembung bila misi sudah lulus), sehingga gelembung tetap menampilkan pesan Lab ('Misi Free Lab · Eksperimen Bebas'). Event yang sama dipakai openMission, jadi validator dan panel lain ikut segar. */try{window.dispatchEvent(new CustomEvent('netforge:unified-mission-opened',{detail:{profile:window.NetForgeUniversalInventory?.getProfile?.()||'basics'}}))}catch(_e){}}
  // v0.77.3: expose leave() agar openMission()/resume bisa keluar Lab lewat
  // jalur UI (snapshot misi dipulihkan), bukan hanya classic leave().
@@ -1235,14 +1288,14 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  window.addEventListener('netforge:guided-progress',()=>{try{syncGuidedBadge()}catch(_e){}});syncGuidedBadge();/* v0.40.92: lencana kartu dialog segar saat progres Guided berubah. */
  $('#nf26Back').onclick=leave;
  $('#nf26Template').onchange=e=>{if(!e.target.value)return;const _uniN=(window.NetForgeUniversalInventory?.getState?.().nodes||[]).length;const _clsN=(()=>{try{return document.querySelectorAll('#board .node, .nf26-node, #board [data-id]').length}catch(_e){return 0}})();if(_uniN>0||_clsN>0){const _msg='Topologi Lab yang sudah ada dipertahankan; gunakan Ulang latihan untuk mulai dari kosong.';note(_msg);try{window.netforgeIgaSay?.(_msg,'think')}catch(_e){}e.target.value='';return}lab().template(e.target.value);note('Template '+e.target.selectedOptions[0].text+' dimuat')};
- let _nf26BlankArmedAt=0;$('#nf26Blank').onclick=()=>{const _btn=$('#nf26Blank');if(!_btn||Date.now()-_nf26BlankArmedAt>10000){_nf26BlankArmedAt=Date.now();if(_btn){_btn.dataset.armed='1';_btn.textContent='⚠ Yakin kosongkan? Klik lagi (10 dtk)'}note('Klik Kosongkan sekali lagi dalam 10 detik untuk mengonfirmasi.');setTimeout(()=>{if(Date.now()-_nf26BlankArmedAt>=10000&&_btn&&_btn.isConnected){_btn.dataset.armed='';_btn.textContent='🗑️ Kosongkan'}},10100);return;}_nf26BlankArmedAt=0;if(_btn){_btn.dataset.armed='';_btn.textContent='🗑️ Kosongkan'}lab().clear();/* v0.40.92: Kosongkan dulunya hanya membersihkan state klasik (nodes/links/budget) — canvas unified tetap menampilkan perangkat dan autosave Lab memulihkan semuanya saat masuk lagi. Kini: hapus kunci simpanan eksperimen Lab, bersihkan canvas unified, hapus progres panduan, dan tandai agar Lab berikutnya mulai kosong. Misi tetap aman (snapshot misi dipulihkan saat keluar Lab). *//* v0.40.92: Kosongkan hanya menghapus simpanan mode Lab yang SEDANG aktif — sebelumnya kunci progres Guided (netforge.guided.progress.v1) ikut dihapus walau yang dikosongkan Free Lab, dan bendera cleared '1' mengosongkan Lab berikutnya apa pun modenya, sehingga masuk ulang Guided menunjukkan Tahap 1/5 + canvas kosong padahal lencana/validator masih mencatat Selesai · 5/5 (audit live v0.40.87 B1). Kini: progres + topologi Guided hanya dihapus bila mode aktif 'guided'; autosave Lab dipertahankan bila isinya mode 'guided'; bendera cleared menyimpan mode. Gelembung Iga juga ditulis eksplisit di sini (bukan hanya lewat refresh coach) agar pesan Kosongkan tidak tertinggal setelah aksi lain. */try{const _m=lab().mode();const _keys=['netforge.lab.v026','netforge.lab.classic.'+_m+'.v1','netforge.lab.topology.'+_m+'.v1'];let _keepAutosave=false;try{const _as=JSON.parse(localStorage.getItem('netforge.lab.autosave.v031')||'null');if(_as&&_as.mode==='guided')_keepAutosave=true;}catch(_e){}if(!_keepAutosave)_keys.push('netforge.lab.autosave.v031','netforge.lab.previous.v0365');if(_m==='guided')_keys.push('netforge.guided.progress.v1','netforge.guided.topology.v1');_keys.forEach(k=>localStorage.removeItem(k));}catch(_e){}try{if(window.NetForgeUniversalInventory?.resetCanvas)window.NetForgeUniversalInventory.resetCanvas(true)}catch{}try{const _cm=lab().mode()||'free';let _map={};try{const _old=localStorage.getItem('netforge.lab.cleared.v1');if(_old==='1')_map={free:true,guided:true,challenge:true};else if(_old){let _p=null;try{_p=JSON.parse(_old)}catch(_e2){}if(_p&&typeof _p==='object')_map=_p;else if(_old==='free'||_old==='guided'||_old==='challenge')_map[_old]=true}}catch(_e){}_map[_cm]=true;localStorage.setItem('netforge.lab.cleared.v1',JSON.stringify(_map))}catch{}try{if(typeof window.netforgeIgaSay==='function')window.netforgeIgaSay('Canvas Lab dikosongkan. Progres misi tetap tersimpan.','think')}catch(_e){}note('Canvas Lab dikosongkan. Progres misi tetap tersimpan.')};
+ let _nf26BlankArmedAt=0;$('#nf26Blank').onclick=()=>{const _btn=$('#nf26Blank');if(!_btn||Date.now()-_nf26BlankArmedAt>10000){_nf26BlankArmedAt=Date.now();if(_btn){_btn.dataset.armed='1';_btn.textContent='⚠ Yakin kosongkan? Klik lagi (10 dtk)'}note('Klik Kosongkan sekali lagi dalam 10 detik untuk mengonfirmasi.');setTimeout(()=>{if(Date.now()-_nf26BlankArmedAt>=10000&&_btn&&_btn.isConnected){_btn.dataset.armed='';_btn.textContent='🗑️ Kosongkan'}},10100);return;}_nf26BlankArmedAt=0;if(_btn){_btn.dataset.armed='';_btn.textContent='🗑️ Kosongkan'}window.NetForgePersistenceTrace?.record?.('clear:before');lab().clear();/* v0.40.92: Kosongkan dulunya hanya membersihkan state klasik (nodes/links/budget) — canvas unified tetap menampilkan perangkat dan autosave Lab memulihkan semuanya saat masuk lagi. Kini: hapus kunci simpanan eksperimen Lab, bersihkan canvas unified, hapus progres panduan, dan tandai agar Lab berikutnya mulai kosong. Misi tetap aman (snapshot misi dipulihkan saat keluar Lab). *//* v0.40.92: Kosongkan hanya menghapus simpanan mode Lab yang SEDANG aktif — sebelumnya kunci progres Guided (netforge.guided.progress.v1) ikut dihapus walau yang dikosongkan Free Lab, dan bendera cleared '1' mengosongkan Lab berikutnya apa pun modenya, sehingga masuk ulang Guided menunjukkan Tahap 1/5 + canvas kosong padahal lencana/validator masih mencatat Selesai · 5/5 (audit live v0.40.87 B1). Kini: progres + topologi Guided hanya dihapus bila mode aktif 'guided'; autosave Lab dipertahankan bila isinya mode 'guided'; bendera cleared menyimpan mode. Gelembung Iga juga ditulis eksplisit di sini (bukan hanya lewat refresh coach) agar pesan Kosongkan tidak tertinggal setelah aksi lain. */try{const _m=lab().mode();const _keys=['netforge.lab.v026','netforge.lab.classic.'+_m+'.v1','netforge.lab.topology.'+_m+'.v1'];let _keepAutosave=false;try{const _as=JSON.parse(localStorage.getItem('netforge.lab.autosave.v031')||'null');if(_as&&_as.mode==='guided')_keepAutosave=true;}catch(_e){}if(!_keepAutosave)_keys.push('netforge.lab.autosave.v031','netforge.lab.previous.v0365');if(_m==='guided')_keys.push('netforge.guided.progress.v1','netforge.guided.topology.v1');_keys.forEach(k=>localStorage.removeItem(k));}catch(_e){}try{if(window.NetForgeUniversalInventory?.resetCanvas)window.NetForgeUniversalInventory.resetCanvas(true)}catch{}try{const _cm=lab().mode()||'free';let _map={};try{const _old=localStorage.getItem('netforge.lab.cleared.v1');if(_old==='1')_map={free:true,guided:true,challenge:true};else if(_old){let _p=null;try{_p=JSON.parse(_old)}catch(_e2){}if(_p&&typeof _p==='object')_map=_p;else if(_old==='free'||_old==='guided'||_old==='challenge')_map[_old]=true}}catch(_e){}_map[_cm]=true;localStorage.setItem('netforge.lab.cleared.v1',JSON.stringify(_map))}catch{}try{if(typeof window.netforgeIgaSay==='function')window.netforgeIgaSay('Canvas Lab dikosongkan. Progres misi tetap tersimpan.','think')}catch(_e){}const _clearSaved=saveGuidedTopology();window.NetForgePersistenceTrace?.record?.(_clearSaved?'clear:committed':'clear:save-failed');note(_clearSaved?'Canvas Lab dikosongkan. Progres misi tetap tersimpan.':'Canvas dikosongkan, tetapi snapshot gagal disimpan.')};
  $('#nf26Check').onclick=()=>{const _bk=$('#nf26Blank');if(_bk&&_bk.dataset&&_bk.dataset.armed==='1'){note('\u26a0 Kosongkan belum dikonfirmasi: klik tombol "Kosongkan" sekali lagi untuk mengonfirmasi, atau tunggu 10 detik lalu Periksa kembali.');return;}
    const r=lab().assess();const items=[['Terhubung ke router',r.wired],['Semua kabel sehat',r.noBad],['IP valid & unik',r.configured],['Subnet & gateway sesuai',r.subnet]];
    note(items.map(([name,ok])=>(ok?'✅ ':'❌ ')+name).join(' • '));
    tip.hidden=false;tip.textContent=r.pass?'🏆 Semua pemeriksaan dasar berhasil! Lanjutkan tes PING untuk memvalidasi perilaku jaringan.':'💡 Iga: '+items.filter(i=>!i[1]).map(i=>i[0]).join(', ')+' perlu diperiksa.';
  };
- $('#nf26Save').onclick=()=>{try{localStorage.setItem(key,lab().export());try{if(window.NetForgeLab&&window.NetForgeLab.active&&window.NetForgeLab.active()){const _m=window.NetForgeLab.mode&&window.NetForgeLab.mode()||'free';const _uni=window.NetForgeUniversalInventory&&window.NetForgeUniversalInventory.exportGraph?window.NetForgeUniversalInventory.exportGraph():null;let _classic=null;try{_classic=JSON.parse(lab().export())}catch(_e1){}const _rec={format:'NETFORGE-GUIDED-TOPOLOGY',schema:1,savedAt:new Date().toISOString(),mode:_m,unified:_uni,classic:_classic};localStorage.setItem('netforge.lab.topology.'+_m+'.v1',JSON.stringify(_rec));}}catch(_e2){}note('Tersimpan di browser ini.')}catch(e){note('Gagal menyimpan: '+e.message)}};
- $('#nf26Load').onclick=()=>{try{const _mixed=document.body.classList.contains('nf400-mixed');let n=0;if(!_mixed){const saved=localStorage.getItem(key);if(saved){try{n=lab().import(saved)}catch(_e0){n=0}}}if(!n){const _m=window.NetForgeLab&&window.NetForgeLab.mode&&window.NetForgeLab.mode()||'free';const _rec=JSON.parse(localStorage.getItem('netforge.lab.topology.'+_m+'.v1')||'null');if(_rec&&_rec.unified&&Array.isArray(_rec.unified.nodes)&&_rec.unified.nodes.length){window.NetForgeUniversalInventory&&window.NetForgeUniversalInventory.importGraph&&window.NetForgeUniversalInventory.importGraph(_rec.unified);n=_rec.unified.nodes.length;}}if(!n)throw Error('Belum ada eksperimen tersimpan.');note(n+' perangkat dimuat dari browser.')}catch(e){note('Gagal memuat: '+e.message)}};
+ $('#nf26Save').onclick=()=>{try{if(!saveGuidedTopology())throw Error('Snapshot Lab gagal disimpan.');const q=window.NetForgeLabPersistenceQA();if(!q.matches)throw Error('Snapshot tidak cocok dengan graf aktif.');note('Tersimpan di browser ini. '+q.saved.nodes+' perangkat · '+q.saved.links+' kabel.')}catch(e){note('Gagal menyimpan: '+e.message)}};
+ $('#nf26Load').onclick=()=>{try{const mixed=window.NetForgeUniversalInventory?.getMode?window.NetForgeUniversalInventory.getMode()==='mixed':document.body.classList.contains('nf400-mixed');const mode=lab().mode();const raw=localStorage.getItem('netforge.lab.topology.'+mode+'.v1');if(!raw)throw Error('Belum ada eksperimen tersimpan.');const rec=JSON.parse(raw);const graph=mixed?rec.unified:rec.classic;if(!graph||!Array.isArray(graph.nodes))throw Error('Snapshot Lab tidak tersedia untuk mode aktif.');const old=window.__nf88SuppressSave;window.__nf88SuppressSave=true;try{if(!restoreGuidedTopology())throw Error('Snapshot Lab tidak valid.');}finally{window.__nf88SuppressSave=old;}note(graph.nodes.length+' perangkat dimuat dari browser.')}catch(e){note('Gagal memuat: '+e.message)}};
  $('#nf26Export').onclick=()=>{const blob=new Blob([lab().export()],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='net-forge-lab.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);note('Topologi diekspor sebagai JSON.')} ;
  $('#nf26Import').onclick=()=>file.click();
  file.onchange=async()=>{if(!file.files||!file.files[0])return;try{const raw=await file.files[0].text();const n=lab().import(raw);note('Impor berhasil: '+n+' perangkat')}catch(e){note('Impor gagal: '+e.message)}finally{file.value=''}};
@@ -1334,7 +1387,7 @@ function init(){
  saveProgress();render()});
  $('nf27Hint').addEventListener('click',()=>{if(finished){const done='Latihan sudah selesai (5/5, skor 100/100). Klik Ulang latihan untuk berlatih lagi dari awal.';setMessage(done);say(done,'success');return}setMessage(steps[index].hint);say(steps[index].hint)});
  let restartArmed=false,restartTimer=null;
- $('nf27Restart').addEventListener('click',()=>{if(lab().mode()!=='guided')return;const btn=$('nf27Restart');if(!restartArmed){restartArmed=true;if(btn)btn.textContent='⚠ Yakin ulang? Klik lagi';setMessage('Klik Ulang latihan sekali lagi untuk menghapus progres dan topologi Lab (termasuk canvas).');restartTimer=setTimeout(()=>{restartArmed=false;if(btn)btn.textContent='↺ Ulang latihan'},10000);/* v0.40.92: jendela arm 5 -> 10 detik (disamakan dengan konfirmasi dua-klik lain: Kosongkan, Hapus Kabel, update). Di browser uji yang lambat, jeda arm->konfirmasi mudah melewati 5 detik sehingga klik kedua hanya meng-arm ulang. */return;}clearTimeout(restartTimer);restartArmed=false;if(btn)btn.textContent='↺ Ulang latihan';lab().clear();try{if(window.NetForgeUniversalInventory?.resetCanvas)window.NetForgeUniversalInventory.resetCanvas(true)}catch{}reset();clearProgress();try{localStorage.removeItem('netforge.guided.progress.v1');localStorage.removeItem('netforge.lab.classic.guided.v1');localStorage.removeItem('netforge.lab.topology.guided.v1');const _b=document.getElementById('nf27Counter');if(_b){_b.textContent='Tahap 1 / 5';_b.classList.remove('done');}document.querySelectorAll('.nf4075-guided-badge,[data-nf-guided-badge]').forEach(el=>{el.textContent='Tahap 1 / 5';el.classList.remove('done');});window.dispatchEvent(new CustomEvent('netforge:guided-progress-changed'));}catch(_e){}/* v0.40.92 B1 (lapis kedua): "Ulang latihan" juga menyetel bendera cleared untuk mode guided — sebelumnya hanya kunci progres + topologi yang dihapus, tanpa bendera, sehingga masuk ulang Guided mengandalkan tidak adanya topologi saja (audit live v0.40.91 B1). Dengan bendera ini, Lab berikutnya mulai kosong lewat jalur yang sama seperti "Kosongkan". */try{var _m92='guided',_map92={};try{var _old92=localStorage.getItem('netforge.lab.cleared.v1');if(_old92==='1')_map92={free:true,guided:true,challenge:true};else if(_old92){var _p92=null;try{_p92=JSON.parse(_old92)}catch(_e92){}if(_p92&&typeof _p92==='object')_map92=_p92;else if(_old92==='free'||_old92==='guided'||_old92==='challenge')_map92[_old92]=true;}}catch(_e){}_map92[_m92]=true;localStorage.setItem('netforge.lab.cleared.v1',JSON.stringify(_map92));}catch(_e){}say('Latihan diulang dari awal. Mulai dari tahap 1: siapkan router, switch, dan dua PC.','think');setMessage('Latihan diulang dari awal. Workspace Lab dan canvas dibersihkan. Topologi misi aman — dipulihkan saat keluar Lab.');});
+ $('nf27Restart').addEventListener('click',()=>{if(lab().mode()!=='guided')return;const btn=$('nf27Restart');if(!restartArmed){restartArmed=true;if(btn)btn.textContent='⚠ Yakin ulang? Klik lagi';setMessage('Klik Ulang latihan sekali lagi untuk menghapus progres dan topologi Lab (termasuk canvas).');restartTimer=setTimeout(()=>{restartArmed=false;if(btn)btn.textContent='↺ Ulang latihan'},10000);/* v0.40.92: jendela arm 5 -> 10 detik (disamakan dengan konfirmasi dua-klik lain: Kosongkan, Hapus Kabel, update). Di browser uji yang lambat, jeda arm->konfirmasi mudah melewati 5 detik sehingga klik kedua hanya meng-arm ulang. */return;}clearTimeout(restartTimer);restartArmed=false;if(btn)btn.textContent='↺ Ulang latihan';lab().clear();try{if(window.NetForgeUniversalInventory?.resetCanvas)window.NetForgeUniversalInventory.resetCanvas(true)}catch{}reset();clearProgress();try{localStorage.removeItem('netforge.guided.progress.v1');localStorage.removeItem('netforge.lab.classic.guided.v1');localStorage.removeItem('netforge.lab.topology.guided.v1');localStorage.removeItem('netforge.guided.topology.v1');const _b=document.getElementById('nf27Counter');if(_b){_b.textContent='Tahap 1 / 5';_b.classList.remove('done');}document.querySelectorAll('.nf4075-guided-badge,[data-nf-guided-badge]').forEach(el=>{el.textContent='Tahap 1 / 5';el.classList.remove('done');});window.dispatchEvent(new CustomEvent('netforge:guided-progress-changed'));}catch(_e){}/* v0.40.92 B1 (lapis kedua): "Ulang latihan" juga menyetel bendera cleared untuk mode guided — sebelumnya hanya kunci progres + topologi yang dihapus, tanpa bendera, sehingga masuk ulang Guided mengandalkan tidak adanya topologi saja (audit live v0.40.91 B1). Dengan bendera ini, Lab berikutnya mulai kosong lewat jalur yang sama seperti "Kosongkan". */try{var _m92='guided',_map92={};try{var _old92=localStorage.getItem('netforge.lab.cleared.v1');if(_old92==='1')_map92={free:true,guided:true,challenge:true};else if(_old92){var _p92=null;try{_p92=JSON.parse(_old92)}catch(_e92){}if(_p92&&typeof _p92==='object')_map92=_p92;else if(_old92==='free'||_old92==='guided'||_old92==='challenge')_map92[_old92]=true;}}catch(_e){}_map92[_m92]=true;localStorage.setItem('netforge.lab.cleared.v1',JSON.stringify(_map92));}catch(_e){}say('Latihan diulang dari awal. Mulai dari tahap 1: siapkan router, switch, dan dua PC.','think');setMessage('Latihan diulang dari awal. Workspace Lab dan canvas dibersihkan. Topologi misi aman — dipulihkan saat keluar Lab.');});
  function reset(){index=0;pingSuccess=false;finished=false;startedAt=Date.now();lastPing='';saveProgress();render()}
  // Observe mode transition from existing Lab buttons; defer until underlying handler completes.
  document.querySelectorAll('[data-nfmode]').forEach(btn=>btn.addEventListener('click',()=>setTimeout(()=>{if(lab().active()&&lab().mode()==='guided'){if(loadProgress()){render();setMessage(finished?'Latihan sudah selesai. Klik Ulang latihan untuk mulai dari awal.':'Lanjutkan dari tahap '+(index+1)+' (progres tersimpan).')}else{reset();setMessage('Mulai dari tahap pertama.')}}else coach.hidden=true},0)));
@@ -1615,8 +1668,9 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
        /* v0.40.92: fallback ke topologi Guided yang tersimpan (netforge.guided.topology.v1) bila cadangan klasik kosong/tidak ada — sebelumnya handler ini HANYA membaca kunci autosave klasik (netforge.lab.autosave.v031 via readLab()); autosave 3-detik menulis lab().export() yang KOSONG di mode mixed, sehingga setelah "Simpan" + hard reload resume masuk Free Lab kosong (0 perangkat, BUDGET LAB $1.000) padahal klaim "Topologi Guided Lab dipulihkan di Free Lab" tetap ditampilkan (audit live v0.40.88 butir 2b). Topologi Guided yang sebenarnya tersimpan di netforge.guided.topology.v1 (ditulis autosave 3-detik, leave(), dan saat Guided selesai — v0.40.88) dan handler ini tidak pernah membacanya. */
        const restoreGuidedTopo=()=>{/* Kembalikan topologi Guided yang tersimpan (graf unified + spent) ke canvas Lab aktif; kembalikan jumlah perangkat yang dipulihkan, 0 bila tidak ada. */try{if(typeof window.NetForgeGuidedTopologyRestore==='function'){const _r=window.NetForgeGuidedTopologyRestore();/* v0.40.92-perbaikan (harness B89-2d/2f): restoreGuidedTopology() mengembalikan BOOLEAN (true bila graf diimpor, false bila tidak ada), BUKAN jumlah node — asumsi awal (angka) membuat klaim pemulihan selalu salah ("Belum ada cadangan LAB...") walau topologi berhasil dipulihkan. Bila true, hitung perangkat dari canvas setelah impor. */if(_r===true){try{return (window.NetForgeUniversalInventory?.getState?.().nodes||[]).length;}catch(_e){return 1;}}if(typeof _r==='number')return _r;return 0;}}catch(_e){}return 0;};
        const hasGuidedTopo=()=>{/* Ada topologi Guided yang tersimpan (punya perangkat)? Dibaca langsung dari kunci netforge.guided.topology.v1 — dipakai jalur tanpa autosave: bila ada, resume masuk Lab dan memulihkannya; bila tidak ada cadangan apa pun, perilaku lama dipertahankan (alasan di dialog, dialog tetap terbuka — tes R80-2). */try{const _r=JSON.parse(localStorage.getItem('netforge.guided.topology.v1')||'null');if(!_r||_r.format!=='NETFORGE-GUIDED-TOPOLOGY')return false;const _u=_r.unified&&Array.isArray(_r.unified.nodes)?_r.unified.nodes.length:0;const _c=_r.classic&&Array.isArray(_r.classic.nodes)?_r.classic.nodes.length:0;return (_u+_c)>0;}catch(_e){return false;}};
-       const _bestUni=(()=>{try{let best=null;for(const m of ['free','guided','challenge']){const raw=localStorage.getItem('netforge.lab.topology.'+m+'.v1');if(!raw)continue;const r=JSON.parse(raw);const t=Date.parse(r.savedAt||'')||0;if(r&&r.unified&&Array.isArray(r.unified.nodes)&&r.unified.nodes.length&&(!best||t>best.t))best={m,t,uni:r.unified};}return best;}catch(_e){return null}})();
-       if(_bestUni){const _mode=_bestUni.m==='guided'?'free':_bestUni.m;const _sel=labShade.querySelector('[data-nfmode="'+_mode+'"]');if(_sel){st.textContent='';_sel.click();setTimeout(()=>{try{window.NetForgeUniversalInventory&&window.NetForgeUniversalInventory.importGraph&&window.NetForgeUniversalInventory.importGraph(_bestUni.uni);}catch(_e){}const _s=document.getElementById('nf26Status');if(_s)_s.textContent='Eksperimen tersimpan berhasil dipulihkan.';},250);return;}}
+       // v0.80.8.3: resume the canonical per-mode snapshot, including explicit empty graphs.
+       const _bestUni=(()=>{try{let best=null;for(const m of ['free','guided','challenge']){const raw=localStorage.getItem('netforge.lab.topology.'+m+'.v1');if(!raw)continue;const r=JSON.parse(raw);const t=Date.parse(r.savedAt||'')||0;if(r?.format!=='NETFORGE-GUIDED-TOPOLOGY'||r.mode!==m)continue;if(!((Array.isArray(r.unified?.nodes)&&Array.isArray(r.unified?.edges))||(Array.isArray(r.classic?.nodes)&&Array.isArray(r.classic?.links))))continue;if(m==='free')return {m,t};if(!best||t>best.t)best={m,t};}return best;}catch(_e){return null}})();
+       if(_bestUni){const _mode=_bestUni.m;const _sel=labShade.querySelector('[data-nfmode="'+_mode+'"]');if(_sel){st.textContent='';_sel.click();const _s=document.getElementById('nf26Status');if(_s)_s.textContent=window.__nf88EnterRestored?'Eksperimen tersimpan berhasil dipulihkan.':'Eksperimen tersimpan gagal dipulihkan.';return;}}
        const labData=readLab();
        if(!labData){/* v0.40.92: tidak ada cadangan klasik — bila topologi Guided tersimpan, masuk Lab dan pulihkan (kuncinya bertahan walau autosave dihapus "Kosongkan" Free Lab, sesuai desain v0.40.88); bila tidak ada cadangan apa pun, perilaku lama dipertahankan: alasan tertulis di dialog dan dialog tetap terbuka. */if(!hasGuidedTopo()){st.textContent='Belum ada cadangan LAB yang dapat dipulihkan (Lab pernah dikosongkan atau belum pernah disimpan).';return}const mode='free';const selector=labShade.querySelector('[data-nfmode="'+mode+'"]');if(!selector){st.textContent='Mode Lab "'+mode+'" tidak ditemukan di dialog ini.';return}st.textContent='';selector.click();const _n=restoreGuidedTopo();const _st26=document.getElementById('nf26Status');if(_st26)_st26.textContent=_n>0?'Topologi Guided Lab dipulihkan di Free Lab (tahap panduan tidak tersimpan).':'Belum ada cadangan LAB yang dapat dipulihkan (Lab pernah dikosongkan atau belum pernah disimpan).';return}
        const previousMode=['free','guided','challenge'].includes(labData.mode)?labData.mode:'free';
@@ -1629,7 +1683,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
        if(_payloadEmpty91&&previousMode==='guided'&&!hasGuidedTopo()){st.textContent='Belum ada cadangan LAB yang dapat dipulihkan (Lab pernah dikosongkan atau belum pernah disimpan).';const _st26=document.getElementById('nf26Status');if(_st26)_st26.textContent='Cadangan LAB kosong (0 perangkat) — tidak ada topologi Guided untuk dipulihkan.';return}
        st.textContent='';
        selector.click();
-       try{window.NetForgeLab.import(labData.payload);/* v0.40.92: putuskan dari MUATAN AUTOSAVE klasik, bukan dari isi canvas — di mode mixed, payload klasik selalu KOSONG (0 perangkat) walau topologi Guided tersimpan, dan import() payload kosong membiarkan canvas lama tetap di tempat; gate lama (_after===0, jumlah canvas) tidak pernah lolos saat Free Lab masih berisi topologi lama, sehingga fallback Guided tidak jalan dan status salah menuduh "Cadangan LAB kosong" (audit live v0.40.89 butir 1: Guided 4 perangkat/$405 tidak pulih, Free Lab lama 5 perangkat/2 koneksi yang tampil). Kini: bila payload klasik kosong dan mode sebelumnya Guided, pulihkan topologi Guided yang tersimpan (menggantikan isi Free Lab saat ini); klaim "Cadangan LAB kosong" hanya ditulis bila cadangan Guided memang tidak ada. */const _payloadEmpty=!(labData.payload&&Array.isArray(labData.payload.nodes)&&labData.payload.nodes.length);let _restored=0;if(_payloadEmpty&&previousMode==='guided')_restored=restoreGuidedTopo();try{if(!_payloadEmpty&&document.body.classList.contains('nf400-mixed')&&window.NetForgeUniversalInventory?.importGraph){const _nd=(labData.payload.nodes||[]).map(n=>({id:n.id,type:n.type,x:n.x,y:n.y,name:(n.config&&n.config.name)||'',ip:(n.config&&n.config.mode==='static')?(n.config.ip||''):'',ipMode:'static',mask:'255.255.255.0',gateway:n.type==='router'?'':((n.config&&n.config.gateway)||''),dns:(n.config&&n.config.dns)||''}));const _ed=(labData.payload.links||[]).map(e=>({uid:'res'+e.a+'-'+e.b+'-'+Math.random().toString(36).slice(2,6),a:e.a,b:e.b,medium:'ethernet',portA:e.portA||'LAN1',portB:e.portB||'ETH0',disabled:!!e.broken}));window.NetForgeUniversalInventory.importGraph({nodes:_nd,edges:_ed,nextId:Math.max(0,..._nd.map(n=>n.id))+1,spent:0});}}catch(_e){}const _st26=document.getElementById('nf26Status');if(_st26)_st26.textContent=previousMode==='guided'?(_restored>0?'Topologi Guided Lab dipulihkan di Free Lab (tahap panduan tidak tersimpan).':'Cadangan LAB kosong (0 perangkat) — tidak ada topologi Guided untuk dipulihkan.'):'Eksperimen tersimpan berhasil dipulihkan.'}catch(e){st.textContent='Eksperimen tersimpan tidak dapat dipulihkan: '+e.message}
+       try{window.NetForgeLab.import(labData.payload);/* v0.40.92: putuskan dari MUATAN AUTOSAVE klasik, bukan dari isi canvas — di mode mixed, payload klasik selalu KOSONG (0 perangkat) walau topologi Guided tersimpan, dan import() payload kosong membiarkan canvas lama tetap di tempat; gate lama (_after===0, jumlah canvas) tidak pernah lolos saat Free Lab masih berisi topologi lama, sehingga fallback Guided tidak jalan dan status salah menuduh "Cadangan LAB kosong" (audit live v0.40.89 butir 1: Guided 4 perangkat/$405 tidak pulih, Free Lab lama 5 perangkat/2 koneksi yang tampil). Kini: bila payload klasik kosong dan mode sebelumnya Guided, pulihkan topologi Guided yang tersimpan (menggantikan isi Free Lab saat ini); klaim "Cadangan LAB kosong" hanya ditulis bila cadangan Guided memang tidak ada. */const _payloadEmpty=!(labData.payload&&Array.isArray(labData.payload.nodes)&&labData.payload.nodes.length);let _restored=0;if(_payloadEmpty&&previousMode==='guided')_restored=restoreGuidedTopo();try{if(!_payloadEmpty&&document.body.classList.contains('nf400-mixed')&&window.NetForgeUniversalInventory?.importGraph){const _nd=(labData.payload.nodes||[]).map(n=>({id:n.id,type:n.type,x:n.x,y:n.y,name:(n.config&&n.config.name)||'',ip:(n.config&&n.config.mode==='static')?(n.config.ip||''):'',ipMode:'static',mask:'255.255.255.0',gateway:n.type==='router'?'':((n.config&&n.config.gateway)||''),dns:(n.config&&n.config.dns)||''}));const _ed=(labData.payload.links||[]).map(e=>({uid:'res'+e.a+'-'+e.b+'-'+Math.random().toString(36).slice(2,6),a:e.a,b:e.b,medium:'ethernet',portA:e.portA||'LAN1',portB:e.portB||'ETH0',disabled:!!e.broken}));window.NetForgeUniversalInventory.importGraph({nodes:_nd,edges:_ed,nextId:Math.max(Math.max(0,..._nd.map(n=>n.id))+1,Number.isSafeInteger(labData.payload.nextId)&&labData.payload.nextId>=1&&labData.payload.nextId<=2147483647?labData.payload.nextId:1),spent:0});}}catch(_e){}const _st26=document.getElementById('nf26Status');if(_st26)_st26.textContent=previousMode==='guided'?(_restored>0?'Topologi Guided Lab dipulihkan di Free Lab (tahap panduan tidak tersimpan).':'Cadangan LAB kosong (0 perangkat) — tidak ada topologi Guided untuk dipulihkan.'):'Eksperimen tersimpan berhasil dipulihkan.'}catch(e){st.textContent='Eksperimen tersimpan tidak dapat dipulihkan: '+e.message}
       };
       const box=labShade.querySelector('.nf26-modal')||labShade.firstElementChild;
       if(box){box.appendChild(b);box.appendChild(st);}
@@ -1716,7 +1770,11 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   if(document.body.classList.contains('nf400-mixed'))return document.querySelectorAll('#nf400Wires line.nf400-wire.nf4017-live').length;
   return document.querySelectorAll('#wires .wire:not(.down)').length;
  }catch(_e){return 0}}
- function draw(time){raf=requestAnimationFrame(draw);
+ function syncGraphicsLoop(){
+  if(paused||document.hidden||mode==='off'){if(raf)cancelAnimationFrame(raf);raf=0;return;}
+  if(!raf){frames=0;lastFpsStamp=performance.now();lastFrame=0;lowFpsSince=0;raf=requestAnimationFrame(draw);}
+ }
+ function draw(time){raf=0;if(paused||document.hidden||mode==='off')return;raf=requestAnimationFrame(draw);
  // v0.77.3: FPS diukur SELALU (termasuk saat FX mati) — dulu draw() langsung
  // return saat mode 'off', sehingga HUD membeku di angka terakhir ("WebGL2 · 6
  // FPS") dan angka basi itu yang terlihat berjam-jam. Auto-tune juga tidak
@@ -1754,12 +1812,12 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  }
  // v0.77.3: listener(auto) — perubahan OTOMATIS (auto-tune) tidak disimpan
  // ke localStorage; hanya pilihan manual pemain yang disimpan.
- const listener=(auto)=>{mode=select.value;if(!auto){try{localStorage.setItem(KEY,mode)}catch{}}canvas.style.display=(enabled&&mode!=='off')?'block':'none';hud.textContent=mode==='off'?'FX: SVG saja':enabled?'WebGL2 active':'SVG fallback';};
+ const listener=(auto)=>{mode=select.value;if(!auto){try{localStorage.setItem(KEY,mode)}catch{}}canvas.style.display=(enabled&&mode!=='off')?'block':'none';hud.textContent=mode==='off'?'FX: SVG saja':enabled?'WebGL2 active':'SVG fallback';syncGraphicsLoop();};
  select.addEventListener('change',()=>listener(false));listener(false);
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();enabled=false;canvas.style.display='none';hud.textContent='GPU context lost · SVG fallback';});
- document.addEventListener('visibilitychange',()=>{paused=document.hidden;});
+ document.addEventListener('visibilitychange',()=>{paused=document.hidden;syncGraphicsLoop();});
  if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){select.value='off';listener(true);}
- raf=requestAnimationFrame(draw);
+ syncGraphicsLoop();
  window.NetForgeGraphics={getMode:()=>mode,setMode:value=>{if(value in quality){select.value=value;listener()}},getLiveWires:liveWireCount,getStatus:()=>({webgl2:!!gl,active:enabled&&mode!=='off',fps:Math.round(fpsAvg),auto:autoQuality})};
 })();
 ;
@@ -2059,9 +2117,16 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  // This constant is compiled into the RUNNING HTML shell.
  const current=window.NETFORGE_RELEASE?.version||'unknown';
  const secure=location.protocol==='https:'||['localhost','127.0.0.1'].includes(location.hostname);
- let deferredInstall=null,reg=null,waiting=null,reloaded=false,remote=null,checking=false,activeNew=false;
+ let deferredInstall=null,reg=null,waiting=null,reloaded=false,remote=null,checking=false,activeNew=false,applying=false,approval=null,lastAutoCheck=0;
+ const validVersion=v=>typeof v==='string'&&/^\d{1,9}(?:\.\d{1,9}){2,3}$/.test(v);
+ const readSession=k=>{try{return sessionStorage.getItem(k)}catch{return null}};
+ const writeSession=(k,v)=>{try{sessionStorage.setItem(k,v)}catch{}};
+ const removeSession=k=>{try{sessionStorage.removeItem(k)}catch{}};
+ const getText=async(name,timeout=20000)=>{const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),timeout);try{const response=await fetch(name,{cache:'no-store',signal:controller.signal});if(!response.ok)throw Error(name+' HTTP '+response.status);return await response.text()}finally{clearTimeout(timer)}};
+ // Approval belongs to the current page and a specific target, never to an earlier reload.
+ removeSession('nf4041.approved');
  const $=id=>document.getElementById(id);
- const compare=(a,b)=>{const x=String(a||'0').split('.').map(Number),y=String(b||'0').split('.').map(Number);for(let i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)-(y[i]||0)}return 0};
+ const compare=(a,b)=>{if(!validVersion(a)||!validVersion(b))return 0;const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)-(y[i]||0)}return 0};
  const notes=[
    'Pusat Diagnostik: status PWA, versi aktif/terbaru, penyimpanan, audio, profil Google, dan koneksi API.',
    'Perbaikan: pemulihan LAB membaca data terbaru saat tombol digunakan.',
@@ -2094,14 +2159,14 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    // v0.77.3: jangan tampilkan banner "update tersedia" bila versi server sama dengan versi aktif.
    if(remote&&remote.version===current){banner.hidden=true;return}
    const target=remote?.version||'unknown';
-   if(sessionStorage.getItem(deferredKey)===target){banner.hidden=true;return}
+   if(readSession(deferredKey)===target){banner.hidden=true;return}
    $('nf4039BannerTitle').textContent='🔔 Update NET FORGE'+(remote?.version?' v'+remote.version:'')+' tersedia';
    $('nf4039BannerBody').textContent='Versi aktif v'+current+' tetap berjalan sampai Anda memilih perbarui.';
    banner.hidden=false;
   };
   $('nf4039Details').onclick=()=>{banner.hidden=true;display()};
-  $('nf4039Later').onclick=()=>{sessionStorage.setItem(deferredKey,remote?.version||'unknown');banner.hidden=true};
-  if(sessionStorage.getItem('nf4039.justUpdated')==='1'){sessionStorage.removeItem('nf4039.justUpdated');status.textContent='NET FORGE v'+current+' aktif. Jika versi belum sesuai, buka Diagnostik update.';}
+  $('nf4039Later').onclick=()=>{writeSession(deferredKey,remote?.version||'unknown');banner.hidden=true};
+  if(readSession('nf4039.justUpdated')==='1'){removeSession('nf4039.justUpdated');status.textContent='NET FORGE v'+current+' aktif. Jika versi belum sesuai, buka Diagnostik update.';}
   // Correct any visible 'current version' badges from the compiled shell, not server metadata.
   for(const el of document.querySelectorAll('[data-nf-release-label]'))el.textContent="IGA'S NETWORK ADVENTURE · v"+current;
   const say=t=>{status.textContent=t};
@@ -2110,13 +2175,13 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   function display(){
    $('nf361Current').textContent='v'+current;
    $('nf361Latest').textContent=remote?'v'+remote.version:'Belum diketahui';
-   const ready=Boolean(reg?.waiting&&navigator.serviceWorker.controller)||activeNew; waiting=ready?reg.waiting:null;
+   const ready=Boolean(reg?.waiting&&navigator.serviceWorker.controller)||activeNew; waiting=reg?.waiting||null;
    const state=ready?(newer()?'Versi baru sudah diunduh. Aktifkan untuk mulai memakai rilis terbaru.':'Paket pembaruan siap diaktifkan; versi server belum dapat dipastikan.'):newer()?'Rilis baru tersedia. Game masih menjalankan v'+current+'.':remote?'Game sudah memakai rilis terbaru.':'Versi server belum ditemukan/terbaca. Periksa deployment dan gunakan Pemulihan PWA. Data pemain tidak dihapus.';
    $('nf361UpdateState').textContent=state;
    const changes=remote?[remote.title,remote.notes,...(Array.isArray(remote.changes)?remote.changes:[])].filter(Boolean):notes;
    $('nf363ChangeHeading').textContent=newer()?'Apa yang baru di v'+remote.version+'?':'Perubahan pada versi yang sedang berjalan';
    setNotes(changes.length?changes:notes);
-   const apply=$('nf361UpdateApply');apply.hidden=!ready&&!newer();apply.disabled=false;
+   const apply=$('nf361UpdateApply');apply.hidden=!ready&&!newer();apply.disabled=applying||Boolean(approval);
    apply.textContent=ready?'Aktifkan pembaruan': 'Unduh dan siapkan update';
    $('nf367UpdateRepair').hidden=false;
    modal.hidden=false;$('nf361UpdateClose').focus();
@@ -2128,9 +2193,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    if(!navigator.onLine){remote=null;return null}
    try{
     // Not intercepted by the SW. Always fetch latest server metadata separately.
-    const r=await fetch('./version.json?t='+Date.now(),{cache:'no-store'});
-    if(!r.ok)throw Error('metadata HTTP '+r.status);
-    const data=await r.json();if(typeof data.version!=='string'||!/^\d+\.\d+\.\d+$/.test(data.version))throw Error('bad version');
+    const data=JSON.parse(await getText('./version.json?t='+Date.now()));if(!validVersion(data.version))throw Error('bad version');
     remote=data;return data;
    }catch{remote=null;return null}
   }
@@ -2138,19 +2201,12 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   // No local player state is written or deleted by this check.
   async function verifyServerBundle(){
    const token=Date.now().toString(36);
-   const get=async name=>{
-    const response=await fetch('./'+name+'?verify='+token,{cache:'no-store'});
-    if(!response.ok)throw Error(name+' HTTP '+response.status);
-    return response;
-   };
-   const [metaResponse,coreResponse,swResponse]=await Promise.all([get('version.json'),get('js/core-engine.js'),get('sw.js')]);
-   const meta=await metaResponse.json();
-   const coreTxt=await coreResponse.text();
-   const worker=await swResponse.text();
-   const wanted=String(meta.version||'');
-   if(!/^\d+\.\d+\.\d+$/.test(wanted))throw Error('version.json tidak valid');
-   const match=coreTxt.match(/window\.NETFORGE_RELEASE\s*=\s*Object\.freeze\(\{\s*version:\s*["']([^"']+)["']/);
-   if(match?.[1]!==wanted)throw Error('Core v'+(match?.[1]||'?')+' tidak sesuai metadata v'+wanted);
+   const get=name=>getText('./'+name+'?verify='+token);
+   const [metaText,coreTxt,worker,html]=await Promise.all([get('version.json'),get('js/core-engine.js'),get('sw.js'),get('index.html')]);
+   const meta=JSON.parse(metaText),wanted=String(meta.version||'');
+   if(!validVersion(wanted))throw Error('version.json tidak valid');
+   const marker=/window\.NETFORGE_RELEASE\s*=\s*Object\.freeze\(\{\s*version:\s*["']([^"']+)["']/;
+   if(coreTxt.match(marker)?.[1]!==wanted||html.match(marker)?.[1]!==wanted)throw Error('HTML / Core belum sesuai metadata v'+wanted);
    const swMatch=worker.match(/const\s+RELEASE\s*=\s*['"]([^'"]+)['"]/);
    if(swMatch?.[1]!==wanted)throw Error('Service Worker belum sesuai v'+wanted);
    return wanted;
@@ -2171,9 +2227,9 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    if(!reg)return false;
    if(reg.waiting&&navigator.serviceWorker.controller){waiting=reg.waiting;return true}
    return await new Promise(resolve=>{
-    let done=false;const stop=(ready)=>{if(done)return;done=true;clearInterval(tick);clearTimeout(limit);reg.removeEventListener('updatefound',onFound);resolve(ready)};
+    let done=false;const observed=new Set();const stop=(ready)=>{if(done)return;done=true;clearInterval(tick);clearTimeout(limit);reg.removeEventListener('updatefound',onFound);for(const worker of observed)worker.removeEventListener('statechange',probe);resolve(ready)};
     const probe=()=>{if(reg.waiting&&navigator.serviceWorker.controller){waiting=reg.waiting;stop(true)}};
-    const onFound=()=>{const installing=reg.installing;if(installing)installing.addEventListener('statechange',probe);probe()};
+    const onFound=()=>{const installing=reg.installing;if(installing&&!observed.has(installing)){observed.add(installing);installing.addEventListener('statechange',probe)}probe()};
     reg.addEventListener('updatefound',onFound);
     const tick=setInterval(probe,200);
     const limit=setTimeout(()=>stop(false),ms);
@@ -2181,11 +2237,11 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    });
   }
   // v0.77.3: tanyakan versi SW yang sedang mengontrol lewat MessageChannel.
-  function workerVersion(worker){return new Promise(resolve=>{if(!worker)return resolve(null);const ch=new MessageChannel();const timer=setTimeout(()=>resolve(null),1500);ch.port1.onmessage=e=>{clearTimeout(timer);resolve(e.data?.version||null)};try{worker.postMessage({type:'GET_VERSION'},[ch.port2])}catch{clearTimeout(timer);resolve(null)}})}
+  function workerVersion(worker){return new Promise(resolve=>{if(!worker)return resolve(null);const ch=new MessageChannel();let done=false;const finish=v=>{if(done)return;done=true;clearTimeout(timer);ch.port1.onmessage=null;ch.port1.close();try{ch.port2.close()}catch{}resolve(validVersion(v)?v:null)};const timer=setTimeout(()=>finish(null),1500);ch.port1.onmessage=e=>finish(e.data?.version);try{worker.postMessage({type:'GET_VERSION'},[ch.port2])}catch{finish(null)}})}
   // v0.77.3: SW baru bisa aktif sendiri (skipWaiting saat install) sehingga
   // reg.waiting bisa kosong padahal SW baru sudah mengontrol halaman. Deteksi
   // itu lewat versi SW aktif — tanpa ini tombol update mengira belum siap.
-  async function detectActiveNew(){activeNew=false;try{if(!reg?.active)return false;const v=await workerVersion(reg.active);activeNew=!!(v&&compare(v,current)>0);return activeNew}catch{return false}}
+  async function detectActiveNew(){activeNew=false;try{if(!navigator.serviceWorker.controller)return false;const v=await workerVersion(navigator.serviceWorker.controller);activeNew=!!(v&&compare(v,current)>0);return activeNew}catch{return false}}
   async function tryStageUpdate(){
    if(!reg)return false;
    try{await reg.update()}catch(err){console.warn('[NET FORGE] gagal mengunduh SW:',err)}
@@ -2200,7 +2256,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   }
   $('nf367UpdateRepair').onclick=recoverUpdate;
   async function checkUpdate(show=false){
-   if(checking){if(show)display();return}checking=true;
+   if(checking||applying||approval){if(show)display();return}if(!show&&(document.hidden||(lastAutoCheck&&Date.now()-lastAutoCheck<30000)))return;lastAutoCheck=Date.now();checking=true;
    try{
     await metadata();
     if(newer()){
@@ -2218,7 +2274,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
      say('Sedang memainkan v'+current+' · rilis v'+remote.version+' tersedia.');showBanner();
     }else if(!waiting){
      update.hidden=true;banner.hidden=true;
-     say(remote?'NET FORGE v'+current+' — versi aktif terverifikasi.':'NET FORGE v'+current+' — tidak dapat memeriksa versi server.');
+     say(remote?'NET FORGE v'+current+' — versi metadata sesuai.':'NET FORGE v'+current+' — tidak dapat memeriksa versi server.');
     }
     if(show)display();
    }finally{checking=false}
@@ -2226,13 +2282,13 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   check.onclick=()=>checkUpdate(true);
   update.onclick=()=>checkUpdate(true);
   $('nf361UpdateApply').onclick=async()=>{
-   const apply=$('nf361UpdateApply'),state=$('nf361UpdateState');
+   const apply=$('nf361UpdateApply'),state=$('nf361UpdateState');if(applying||approval||reloaded)return;
    // v0.77.3: konfirmasi dua-klik di dalam dialog — window.confirm() auto-dismiss
    // di beberapa browser sehingga tombol "Aktifkan pembaruan" tampak mati.
    const _armedAt=Number(apply.dataset.armedAt||0);
    if(apply.dataset.armed!=='1'||Date.now()-_armedAt>10000){apply.dataset.armed='1';apply.dataset.armedAt=String(Date.now());const _normal=apply.textContent;state.textContent='Progres tersimpan otomatis. Klik "Perbarui sekarang" sekali lagi dalam 10 detik untuk mengonfirmasi pembaruan.';apply.textContent='Klik lagi untuk mengonfirmasi';setTimeout(()=>{if(apply.dataset.armed==='1'){apply.dataset.armed='';apply.textContent=_normal}},10100);return;}
-   apply.dataset.armed='';
-   sessionStorage.removeItem(deferredKey);banner.hidden=true;
+   apply.dataset.armed='';applying=true;
+   removeSession(deferredKey);banner.hidden=true;
    apply.disabled=true;apply.textContent='Menyiapkan update…';
    $('nf367UpdateRepair').hidden=false;
    state.textContent='Mengunduh dan memasang berkas pembaruan. Periksa koneksi internet…';
@@ -2245,7 +2301,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     if(!ready)ready=await tryStageUpdate();
     // v0.77.3: SW baru sudah aktif sendiri (skipWaiting saat install) — tidak
     // ada waiting worker; halaman lama cukup dimuat ulang.
-    if(activeNew){state.textContent='Versi baru sudah aktif di latar belakang. Memuat ulang ke v'+(remote?.version||'terbaru')+'…';sessionStorage.setItem('nf4041.approved','1');sessionStorage.setItem('nf4039.justUpdated','1');location.replace('./index.html?updated='+Date.now());return;}
+    if(activeNew){const controlled=await workerVersion(navigator.serviceWorker.controller);if(controlled!==deployed)throw Error('Worker aktif tidak sesuai target update');state.textContent='Memuat ulang ke v'+deployed+'…';reloaded=true;writeSession('nf4039.justUpdated','1');location.replace('./index.html?updated='+Date.now());return;}
     if(ready&&reg?.waiting){
      waiting=reg.waiting;
      // Never activate an unverified waiting worker. Old SW may be a stale version.
@@ -2255,24 +2311,25 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       $('nf367UpdateRepair').hidden=false;apply.disabled=false;return;
      }
      state.textContent='Berkas siap. Mengaktifkan versi baru…';
-     sessionStorage.setItem('nf4041.approved','1');
-     waiting.postMessage({type:'SKIP_WAITING'});
+     approval={version:deployed,expires:Date.now()+15000};
+     waiting.postMessage({type:'SKIP_WAITING',version:deployed});
      setTimeout(()=>{
-      if(sessionStorage.getItem('nf4041.approved')==='1'){
+      if(approval?.version===deployed&&!reloaded){approval=null;
        state.textContent='Aktivasi terlalu lama. Gunakan Pemulihan PWA untuk memuat rilis baru langsung dari server tanpa menghapus data pemain.';
        $('nf367UpdateRepair').hidden=false;
        apply.disabled=false;
       }
-     },8000);
+     },15000);
      return;
     }
     // Do not strand users on a vague retry loop: offer safe, explicit recovery.
-    state.textContent='Rilis tersedia di server tetapi Service Worker belum siap. Coba muat ulang halaman (Ctrl+Shift+R) — shell baru dimuat dari server; bila tetap gagal, gunakan Pemulihan PWA untuk mengunduh ulang shell aplikasi secara aman; progres lokal tidak dihapus.';
+    state.textContent='Rilis tersedia tetapi paket belum siap. Periksa koneksi atau gunakan Pemulihan PWA. Versi lama tetap berjalan dari snapshot terpasang.';
     $('nf367UpdateRepair').hidden=false;
    }catch(err){
+    approval=null;
     state.textContent='Update tidak dapat disiapkan: '+String(err?.message||err)+'. Buka Pemulihan PWA.';
     $('nf367UpdateRepair').hidden=false;
-   }finally{apply.disabled=false;apply.textContent='Coba unduh ulang'}
+   }finally{applying=false;apply.disabled=Boolean(approval)||reloaded;if(!approval&&!reloaded)apply.textContent='Coba unduh ulang'}
   };
   if(!secure){say('Mode HTML lokal · v'+current+' — cek update memerlukan HTTPS.');return}
   if(!('serviceWorker' in navigator)){say('NET FORGE v'+current+' — Service Worker tidak tersedia.');return}
@@ -2285,10 +2342,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    // Do not reload on initial SW registration, tab focus, or other uncontrolled takeover.
    // v0.77.3: SW baru bisa aktif sendiri di latar belakang (skipWaiting) — bila
    // dialog update sedang terbuka, segarkan tombolnya agar siap diaktifkan.
-   if(sessionStorage.getItem('nf4041.approved')!=='1'){detectActiveNew().then(()=>{if(activeNew&&!$('nf361UpdateDialog').hidden)display()}).catch(()=>{});return;}
-   reloaded=true;sessionStorage.removeItem('nf4041.approved');
-   sessionStorage.setItem('nf4039.justUpdated','1');
-   location.replace('./index.html?updated='+Date.now());
+   const pending=approval;if(!pending||Date.now()>pending.expires){detectActiveNew().then(()=>{if(activeNew&&!$('nf361UpdateDialog').hidden)display()}).catch(()=>{});return;}
+   workerVersion(navigator.serviceWorker.controller).then(version=>{if(reloaded||approval!==pending||Date.now()>pending.expires||version!==pending.version)return;reloaded=true;approval=null;writeSession('nf4039.justUpdated','1');location.replace('./index.html?updated='+Date.now())}).catch(()=>{});
   });
   navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).then(r=>{
    reg=r;found();
@@ -3770,7 +3825,7 @@ function nf4072BudgetStart(){/* v0.80.1: Free/Sandbox harus selalu $1500. Dulu l
 // perangkat cadangan untuk dijual terkunci total. Pembelian perangkat tetap
 // butuh budget penuh (harganya besar dan selalu bisa dijual kembali).
 const NF4076_EMERGENCY_FLOOR=-50;
-function canAfford(cost){return budgetNow()-cost>=NF4076_EMERGENCY_FLOOR}
+function canAfford(cost){return Number.isFinite(cost)&&cost>=0&&budgetNow()-cost>=NF4076_EMERGENCY_FLOOR}
 // v0.77.3: angka dana darurat = sisa budget sebenarnya (budgetNow()).
 // Rumus lama budgetNow()-cost menghitung biaya dua kali karena kedua
 // pemanggil sudah memotong biaya kabel sebelum memanggil (push dulu).
@@ -3802,28 +3857,59 @@ let inspectorVisible=false,lastClickId=null,lastClickAt=0;
 const PROFILE_PREFIX='netforge.universal.mission.v2.';
 const emptyGraph=()=>({nodes:[],edges:[],nextId:1,spent:0});
 const profileKey=p=>PROFILE_PREFIX+p;
-const sanitizeGraph=raw=>{
- if(!raw||!Array.isArray(raw.nodes)||!Array.isArray(raw.edges))return emptyGraph();
- // v0.77.3: clamp posisi saat muat — simpanan lama bisa menyimpan node di
- // y=90 yang terpotong di tepi bawah (kartu berpusat di titiknya, setengah
- // kartu ~60px berada di bawah titik). y dibatasi 12..84 agar kartu utuh.
- const nodes=raw.nodes.filter(n=>n&&registry[n.type]&&Number.isFinite(n.x)&&Number.isFinite(n.y)&&Number.isFinite(Number(n.id))).map(n=>({...n,x:Math.max(8,Math.min(92,n.x)),y:Math.max(12,Math.min(84,n.y))})).slice(0,80);
- const ids=new Set(nodes.map(n=>String(n.id)));
- const edges=nf4092EnsureEdgeUids(raw.edges.filter(e=>e&&ids.has(String(e.a))&&ids.has(String(e.b))&&String(e.a)!==String(e.b)).map(e=>({...e})).slice(0,150));
- const maxId=nodes.reduce((m,n)=>Math.max(m,Number(n.id)||0),0);
- return {nodes,edges,nextId:Math.max(maxId+1,Number(raw.nextId)||1),spent:Math.max(0,Number(raw.spent)||0)};
-};
+// v0.80.7.55: one bounded validator for import, restore and history.
+const NF55_MAX_NODES=80,NF55_MAX_EDGES=150,NF55_MAX_ID=2147483646,NF55_MAX_SPENT=1000000;
+function nf55ValidateGraph(raw,strict=false){
+ const fail=reason=>({ok:false,reason});
+ if(!raw||!Array.isArray(raw.nodes)||!Array.isArray(raw.edges))return fail('Format graf tidak valid.');
+ if(raw.nodes.length>NF55_MAX_NODES||raw.edges.length>NF55_MAX_EDGES)return fail('Graf melebihi batas perangkat/kabel.');
+ const spent=raw.spent===undefined?0:raw.spent;
+ if(strict&&(!Number.isSafeInteger(spent)||spent<0||spent>NF55_MAX_SPENT))return fail('Pengeluaran graf tidak valid.');
+ // Legacy saves may have an invalid negative spent. Never turn it into credit.
+ const cleanSpent=Number.isSafeInteger(spent)?Math.max(0,Math.min(NF55_MAX_SPENT,spent)):0;
+ const nodes=[],edges=[],ids=new Map(),uids=new Set(),ports=new Set(),pairs=new Set();
+ const idOf=v=>(typeof v==='number'||typeof v==='string'&&/^\d+$/.test(v))?Number(v):NaN;
+ for(const n of raw.nodes){
+  const id=idOf(n?.id);
+  if(!n||typeof n.type!=='string'||!Object.prototype.hasOwnProperty.call(registry,n.type)||!Number.isSafeInteger(id)||id<1||id>NF55_MAX_ID||ids.has(id)||!Number.isFinite(n.x)||!Number.isFinite(n.y))return fail('Perangkat atau ID graf tidak valid/duplikat.');
+  const copy={...n,id,x:Math.max(8,Math.min(92,n.x)),y:Math.max(12,Math.min(84,n.y))};nodes.push(copy);ids.set(id,copy);
+ }
+ for(const e of raw.edges){
+  const a=idOf(e?.a),b=idOf(e?.b),na=ids.get(a),nb=ids.get(b),medium=e?.medium||'ethernet';
+  if(!e||!na||!nb||a===b||!['ethernet','wifi','poe','fiber'].includes(medium))return fail('Endpoint atau media kabel tidak valid.');
+  const pair=Math.min(a,b)+':'+Math.max(a,b);
+  if(pairs.has(pair))return fail('Pasangan kabel duplikat.');
+  const validPort=(n,p)=>medium==='wifi'?p==='RADIO'&&!!(registry[n.type].wifi||n.type==='pc'&&n.wifiAdapter):registry[n.type].ports.includes(p)&&(medium==='fiber'?p.startsWith('SFP'):!p.startsWith('SFP'));
+  const pick=(n,p)=>p|| (medium==='wifi'?'RADIO':registry[n.type].ports.find(q=>validPort(n,q)&&!ports.has(n.id+':'+q)));
+  const portA=pick(na,e.portA),portB=pick(nb,e.portB);
+  if(!validPort(na,portA)||!validPort(nb,portB))return fail('Port kabel tidak valid.');
+  const ka=a+':'+portA,kb=b+':'+portB;
+  // A radio can serve several clients; physical ports are exclusive, even DOWN.
+  if(medium!=='wifi'&&(ports.has(ka)||ports.has(kb)))return fail('Port fisik telah dipakai.');
+  let uid=e.uid;
+  if(uid!==undefined&&uid!==null&&uid!==''&&(typeof uid!=='string'||uid.length>128||uids.has(uid)))return fail('UID kabel tidak valid/duplikat.');
+  if(!uid){for(let attempt=0;attempt<=NF55_MAX_EDGES;attempt++){uid=nf4092EdgeUid();if(!uids.has(uid))break;}if(uids.has(uid))return fail('UID kabel tidak dapat dibuat.');}
+  const copy={...e,a,b,medium,portA,portB,uid,disabled:e.disabled===true,chaos:e.chaos===true&&e.disabled===true};
+  if(!copy.chaos)copy.chaosAnimal='';
+  edges.push(copy);uids.add(uid);pairs.add(pair);if(medium!=='wifi'){ports.add(ka);ports.add(kb);}
+ }
+ const maxId=nodes.reduce((m,n)=>Math.max(m,n.id),0),next=idOf(raw.nextId??1);
+ if(strict&&(!Number.isSafeInteger(next)||next<1||next>NF55_MAX_ID+1))return fail('nextId tidak valid.');
+ return {ok:true,graph:{nodes,edges,nextId:Math.max(maxId+1,Number.isSafeInteger(next)&&next>=1&&next<=NF55_MAX_ID+1?next:1),spent:cleanSpent}};
+}
+const sanitizeGraph=raw=>{const result=nf55ValidateGraph(raw);if(!result.ok){if(raw)console.warn('NET FORGE: invalid stored graph',result.reason);return emptyGraph()}return result.graph;};
 function loadProfile(profile){
+ let saved=null;
  try{
-  let saved=localStorage.getItem(profileKey(profile));
+  saved=localStorage.getItem(profileKey(profile));
   // One-time backward-compatible migration: shared v0.40.28 topology belongs to Basics.
   // Never delete the old key, so rollback still has the original topology.
   if(saved===null&&profile==='basics'){
    const legacy=localStorage.getItem(KEY);
    if(legacy!==null){saved=legacy;localStorage.setItem(profileKey('basics'),legacy)}
   }
-  return sanitizeGraph(saved===null?null:JSON.parse(saved));
- }catch{return emptyGraph()}
+  if(saved===null)return emptyGraph();const checked=nf55ValidateGraph(JSON.parse(saved));if(!checked.ok){try{localStorage.setItem(profileKey(profile)+'.invalid-backup',saved)}catch{}console.warn('NET FORGE: stored graph rejected',checked.reason);return emptyGraph()}return checked.graph;
+ }catch(err){if(saved!==null)try{localStorage.setItem(profileKey(profile)+'.invalid-backup',saved)}catch{}console.warn('NET FORGE: profile load failed',err);return emptyGraph()}
 }
 const nf4023Undo=[],nf4023Redo=[];let nf4023Baseline=null,nf4023Restoring=false;
 const nf4023HistoryEvent=()=>window.dispatchEvent(new CustomEvent('netforge:unified-history-state',{detail:{undo:nf4023Undo.length,redo:nf4023Redo.length,profile:activeProfile}}));
@@ -3843,10 +3929,10 @@ function nodeHasActiveLink(n){return state.edges.some(e=>(e.a===n.id||e.b===n.id
    yang diam (node yang baru digeser); node lain yang bergerak menjauhinya. */
 function spreadNodes(exceptId,anchorId){let changed=false;for(let pass=0;pass<8;pass++){let moved=false;for(let i=0;i<state.nodes.length;i++){const a=state.nodes[i];for(let j=i+1;j<state.nodes.length;j++){const b=state.nodes[j];if(a.id===exceptId||b.id===exceptId)continue;if(Math.abs(a.x-b.x)<15&&Math.abs(a.y-b.y)<24){let t;if(a.id===anchorId)t=b;else if(b.id===anchorId)t=a;else t=b;t.x=t.x+16>92?9:t.x+16;if(Math.abs(a.x-b.x)<15&&Math.abs(a.y-b.y)<24)t.y=t.y+25>84?14:t.y+25;moved=true;changed=true}}}if(!moved)break}return changed}
 const parse=()=>{activeProfile='basics';state=loadProfile('basics');spreadNodes();nf4023ResetHistory();};
-const persist=()=>{const client=state.nodes.find(n=>n.type!=='router'&&n.type!=='switch'&&addressMode(n)==='dhcp'&&dhcpRouter(n));if(client)dhcpLease(client);const now=JSON.stringify(state);if(!nf4023Restoring&&nf4023Baseline!==null&&now!==nf4023Baseline){nf4023Undo.push(nf4023Baseline);if(nf4023Undo.length>80)nf4023Undo.shift();nf4023Redo.length=0;nf4023HistoryEvent();}nf4023Baseline=now;const _labActive=(()=>{try{return !!window.NetForgeLab?.active?.()}catch{return false}})();if(!_labActive){try{localStorage.setItem(profileKey(activeProfile),now)}catch{}};updateBudgetUI();notifyGraphChange()};
-function nf4023Travel(kind){if(kind==='undo'&&chaosEdge()){msg('⚠ Perbaiki atau selesaikan insiden Chaos aktif sebelum Undo.');try{say('Perbaiki insiden Chaos aktif terlebih dahulu sebelum Undo.','confused');}catch{}return false;}const from=kind==='undo'?nf4023Undo:nf4023Redo,to=kind==='undo'?nf4023Redo:nf4023Undo;if(!from.length){msg('Tidak ada perubahan yang dapat '+(kind==='undo'?'dibatalkan.':'diulangi.'));return false}const prev=from.pop();to.push(JSON.stringify(state));nf4023Restoring=true;try{state=sanitizeGraph(JSON.parse(prev));spreadNodes();selected=null;source=null;inspectorVisible=false;rebindChaosFromEdges();persist();draw();msg(kind==='undo'?'↶ Perubahan Unified Canvas dibatalkan.':'↷ Perubahan Unified Canvas diulangi.');return true}finally{nf4023Restoring=false;nf4023HistoryEvent()}}
+const persist=()=>{const client=state.nodes.find(n=>n.type!=='router'&&n.type!=='switch'&&addressMode(n)==='dhcp'&&dhcpRouter(n));if(client)dhcpLease(client);const now=JSON.stringify(state);if(!nf4023Restoring&&nf4023Baseline!==null&&now!==nf4023Baseline&&JSON.parse(nf4023Baseline).spent!==state.spent){nf4023Undo.length=0;nf4023Redo.length=0;nf4023HistoryEvent();}else if(!nf4023Restoring&&nf4023Baseline!==null&&now!==nf4023Baseline){nf4023Undo.push(nf4023Baseline);if(nf4023Undo.length>80)nf4023Undo.shift();nf4023Redo.length=0;nf4023HistoryEvent();}nf4023Baseline=now;const _labActive=(()=>{try{return !!window.NetForgeLab?.active?.()}catch{return false}})();if(!_labActive){try{localStorage.setItem(profileKey(activeProfile),now)}catch{}}else if(mode==='mixed'&&!window.__nf88SuppressSave){try{window.NetForgeGuidedTopologySave?.()}catch(_e){}};updateBudgetUI();notifyGraphChange()};
+function nf4023Travel(kind){if(chaosEdge()){msg('⚠ Perbaiki atau selesaikan insiden Chaos aktif sebelum Undo.');try{say('Perbaiki insiden Chaos aktif terlebih dahulu sebelum Undo.','confused');}catch{}return false;}const from=kind==='undo'?nf4023Undo:nf4023Redo,to=kind==='undo'?nf4023Redo:nf4023Undo;if(!from.length){msg('Tidak ada perubahan yang dapat '+(kind==='undo'?'dibatalkan.':'diulangi.'));return false}const prev=from[from.length-1];const checked=nf55ValidateGraph(JSON.parse(prev),true);if(!checked.ok||checked.graph.spent!==state.spent){msg('Riwayat tidak valid atau melewati transaksi biaya permanen.');return false;}from.pop();to.push(JSON.stringify(state));nf4023Restoring=true;try{state=checked.graph;spreadNodes();selected=null;source=null;inspectorVisible=false;rebindChaosFromEdges();persist();draw();msg(kind==='undo'?'↶ Perubahan Unified Canvas dibatalkan.':'↷ Perubahan Unified Canvas diulangi.');return true}finally{nf4023Restoring=false;nf4023HistoryEvent()}}
 function switchProfile(profile){
- if(activeProfile===profile){const _labA=(()=>{try{return !!window.NetForgeLab?.active?.()}catch(_e){return false}})();if(!_labA){try{const stored=localStorage.getItem(profileKey(profile));if(stored!==null){const fresh=sanitizeGraph(JSON.parse(stored));const cur=JSON.stringify({nodes:state.nodes,edges:state.edges});const nxt=JSON.stringify({nodes:fresh.nodes,edges:fresh.edges});if(cur!==nxt){state=fresh;selected=null;source=null;drag=null;inspectorVisible=false;nf4023ResetHistory();chaosBrokenKey=null;rebindChaosFromEdges();draw();notifyGraphChange();return true;}}}catch(_e){}}if(spreadNodes()){persist();draw()}return false;}
+ if(activeProfile===profile){const _labA=(()=>{try{return !!window.NetForgeLab?.active?.()}catch(_e){return false}})();if(!_labA){try{const stored=localStorage.getItem(profileKey(profile));if(stored!==null){const checked=nf55ValidateGraph(JSON.parse(stored));if(!checked.ok){console.warn('NET FORGE: invalid stored graph ignored',checked.reason);return false;}const fresh=checked.graph;const cur=JSON.stringify({nodes:state.nodes,edges:state.edges,spent:state.spent,nextId:state.nextId});const nxt=JSON.stringify({nodes:fresh.nodes,edges:fresh.edges,spent:fresh.spent,nextId:fresh.nextId});if(cur!==nxt){state=fresh;selected=null;source=null;drag=null;inspectorVisible=false;nf4023ResetHistory();chaosBrokenKey=null;rebindChaosFromEdges();draw();notifyGraphChange();return true;}}}catch(_e){}}if(spreadNodes()){persist();draw()}return false;}
  // Preserve the prior mission exactly before loading a different mission.
  try{localStorage.setItem(profileKey(activeProfile),JSON.stringify(state))}catch{}
  state=loadProfile(profile);activeProfile=profile;spreadNodes();try{localStorage.setItem('netforge.universal.active-profile.v1',profile)}catch{}nf4023ResetHistory();chaosBrokenKey=null;rebindChaosFromEdges();/* v0.40.92: profil yang dimuat bisa membawa insiden Chaos tersimpan (flag e.chaos di kabelnya) — sebelumnya kunci selalu dikosongkan di sini, sehingga insiden hilang saat pindah misi bolak-balik (audit live v0.40.90 butir 1). */
@@ -3911,15 +3997,15 @@ function pairValid(a,b,medium){const da=registry[a.type],db=registry[b.type];if(
 const DEFAULT_WIFI={ssid:'NETFORGE-LAB',password:'NetForge123',band:'2.4'};
 function wifiProfile(n){return {ssid:String(n.wifiSSID||DEFAULT_WIFI.ssid),password:String(n.wifiPassword||DEFAULT_WIFI.password),band:String(n.wifiBand||DEFAULT_WIFI.band)}}
 function wifiStatus(a,b){if(!pairValid(a,b,'wifi'))return {ok:false,reason:'Perangkat membutuhkan radio Wi-Fi atau adaptor. Hubungkan ke Router/AP.'};const ap=['router','ap'].includes(a.type)?a:b;const client=ap===a?b:a;const network=wifiProfile(ap),station=wifiProfile(client);if(!ap.wifiEnabled&&ap.wifiEnabled!==undefined)return {ok:false,reason:'Radio Router/AP dinonaktifkan.'};if(network.ssid!==station.ssid)return {ok:false,reason:'SSID berbeda. Periksa nama jaringan Wi-Fi.'};if(network.password!==station.password)return {ok:false,reason:'Password Wi-Fi tidak sesuai.'};if(network.band!==station.band)return {ok:false,reason:'Band Wi-Fi berbeda. Samakan 2.4 GHz atau 5 GHz.'};return {ok:true,reason:'Asosiasi Wi-Fi berhasil.'}}
-function linkReason(e){if(e.disabled)return 'Link dinonaktifkan untuk simulasi kegagalan.';const a=node(e.a),b=node(e.b);if(!a||!b)return 'Perangkat ujung kabel tidak ditemukan.';if(!pairValid(a,b,e.medium))return 'Jenis media tidak kompatibel atau adaptor Wi-Fi tidak tersedia.';if(e.portA&&e.portB){const c=nf4031Compatible(a,e.portA,b,e.portB,e.medium,nf4031Difficulty()==='hard');if(!c.ok)return c.reason;}if(e.medium==='wifi'){const w=wifiStatus(a,b);if(!w.ok)return w.reason}return null}
+function linkReason(e){if(e.disabled)return 'Link dinonaktifkan untuk simulasi kegagalan.';const a=node(e.a),b=node(e.b);if(!a||!b)return 'Perangkat ujung kabel tidak ditemukan.';if(e.medium==='fiber'?!(registry[a.type].ports.some(p=>p.startsWith('SFP'))&&registry[b.type].ports.some(p=>p.startsWith('SFP'))):!pairValid(a,b,e.medium))return 'Jenis media tidak kompatibel atau adaptor Wi-Fi tidak tersedia.';if(e.portA&&e.portB){const c=nf4031Compatible(a,e.portA,b,e.portB,e.medium,nf4031Difficulty()==='hard');if(!c.ok)return c.reason;}if(e.medium==='wifi'){const w=wifiStatus(a,b);if(!w.ok)return w.reason}return null}
 function linkActive(e){return !linkReason(e)}
 function cableBudgetWarning(){return 'Budget tidak cukup untuk kabel ($'+NF4072_CABLE_COST+'). Sisa budget $'+budgetNow()+'. '+emergencyShort(NF4072_CABLE_COST,'kabel');}
 function rejectCableBudget(){const warning=cableBudgetWarning();msg('Iga: '+warning);window.netforgeIgaSay?.(warning,'confused');const t=document.getElementById('toast');if(t){t.textContent=warning;t.classList.add('show');clearTimeout(t.__nfCableTimer);t.__nfCableTimer=setTimeout(()=>t.classList.remove('show'),5000);}return false;}
 function connect(a,b){if(!canAfford(NF4072_CABLE_COST))return rejectCableBudget();/* v0.80.0: bila elemen Media tidak ada (panel belum dirender), .value melempar TypeError dan seluruh connect() gagal TANPA pesan. Fallback ke ethernet. */const _mEl=document.getElementById('nf400Medium');const medium=(_mEl&&_mEl.value)||'ethernet';if(a.id===b.id)return msg('Iga: Pilih dua perangkat berbeda.');if(state.edges.some(e=>!e.disabled&&((e.a===a.id&&e.b===b.id)||(e.a===b.id&&e.b===a.id))))return msg('Iga: Pasangan perangkat sudah terhubung. Putuskan koneksi terlebih dahulu.');if(state.edges.some(e=>e.disabled&&((e.a===a.id&&e.b===b.id)||(e.a===b.id&&e.b===a.id))))return msg('Iga: Pasangan ini sudah punya kabel yang sedang rusak (LINK DOWN). Aktifkan kembali lewat panel kabel, atau hapus kabelnya lalu sambung ulang.');if(!pairValid(a,b,medium))return msg('Iga: Media '+medium+' tidak kompatibel atau port belum tersedia.');if(medium==='wifi'){const w=wifiStatus(a,b);if(!w.ok)return msg('Iga: '+w.reason)}
-const pa=available(a,medium),pb=available(b,medium);if(!pa.length||!pb.length)return msg('Iga: Port fisik habis atau tidak tersedia.');function commit(x,y){const c=nf4031Compatible(a,x,b,y,medium,nf4031Difficulty()==='hard');if(!c.ok)return msg('⚠ '+c.reason);if(!canAfford(NF4072_CABLE_COST))return rejectCableBudget();state.edges.push({uid:nf4092EdgeUid(),a:a.id,b:b.id,medium,portA:x,portB:y});const _em=emergencyNote(NF4072_CABLE_COST);persist();draw();msg('✓ '+(window.nfDevLabel?window.nfDevLabel(a):registry[a.type].name)+':'+x+' ↔ '+(window.nfDevLabel?window.nfDevLabel(b):registry[b.type].name)+':'+y+' ('+medium+'). '+c.reason+(_em||(' Sisa budget $'+budgetNow().toLocaleString('en-US')+'.')));window.dispatchEvent(new CustomEvent('netforge:link-created',{detail:{from:a.id,to:b.id}}));}
+const pa=available(a,medium),pb=available(b,medium);if(!pa.length||!pb.length)return msg('Iga: Port fisik habis atau tidak tersedia.');function commit(x,y){if(node(a.id)!==a||node(b.id)!==b||state.edges.length>=NF55_MAX_EDGES||state.edges.some(e=>(e.a===a.id&&e.b===b.id)||(e.a===b.id&&e.b===a.id))||(medium!=='wifi'&&(used(a.id,x)||used(b.id,y))))return msg('⚠ Pilihan koneksi sudah berubah. Pilih ulang port.');const c=nf4031Compatible(a,x,b,y,medium,nf4031Difficulty()==='hard');if(!c.ok)return msg('⚠ '+c.reason);if(!canAfford(NF4072_CABLE_COST))return rejectCableBudget();state.edges.push({uid:nf4092EdgeUid(),a:a.id,b:b.id,medium,portA:x,portB:y});const _em=emergencyNote(NF4072_CABLE_COST);persist();draw();msg('✓ '+(window.nfDevLabel?window.nfDevLabel(a):registry[a.type].name)+':'+x+' ↔ '+(window.nfDevLabel?window.nfDevLabel(b):registry[b.type].name)+':'+y+' ('+medium+'). '+c.reason+(_em||(' Sisa budget $'+budgetNow().toLocaleString('en-US')+'.')));window.dispatchEvent(new CustomEvent('netforge:link-created',{detail:{from:a.id,to:b.id}}));}
 if(nf4031Difficulty()==='easy'){for(const x of pa)for(const y of pb){if(nf4031Compatible(a,x,b,y,medium).ok)return commit(x,y)}return msg('⚠ Tidak ditemukan pasangan port yang kompatibel.')}nf4031PortDialog(a,b,medium,commit);}
 
-function add(type,p){const d=registry[type];if(!d||!d.mixed)return;if(budgetNow()<(d.cost||0)){const warning='Budget tidak cukup: '+(d.name||type)+' ($'+(d.cost||0)+'). Sisa $'+budgetNow()+'.';try{window.netforgeIgaSay?.(warning,'confused');const t=document.getElementById('toast');if(t){t.textContent=warning;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),5000)}}catch{}msg('Iga: Budget tidak cukup untuk '+(d.name||type)+' ($'+(d.cost||0)+'). Sisa budget $'+budgetNow().toLocaleString('en-US')+'. Hapus perangkat lain atau kosongkan canvas. Dana darurat (−$50) hanya berlaku untuk kabel ($10) dan perbaikan Chaos ($25), bukan pembelian perangkat.');return false}const id=state.nextId++;state.nodes.push({id,type,x:p?.x??clamp(16+(state.nodes.length%4)*21,9,90),y:p?.y??clamp(18+Math.floor(state.nodes.length/4)*26,12,72),name:'',ip:'',wifiSSID:DEFAULT_WIFI.ssid,wifiPassword:DEFAULT_WIFI.password,wifiBand:DEFAULT_WIFI.band,wifiEnabled:true});spreadNodes(id);selected=id;source=null;inspectorVisible=false;persist();draw();requestAnimationFrame(()=>{const cv=$('nf400Canvas'),el=cv?.querySelector('[data-node="'+id+'"]');if(!cv||!el)return;const a=cv.getBoundingClientRect(),b=el.getBoundingClientRect();if(b.left<a.left||b.right>a.right||b.top<a.top||b.bottom>a.bottom)window.NetForgeUnifiedViewport?.reset?.();});msg('✓ '+d.name+' ditambahkan ke workspace aktif ($'+(d.cost||0)+'). Geser perangkat untuk mengubah posisi.');}
+function add(type,p){const d=registry[type];if(!d||!d.mixed)return;if(state.nodes.length>=NF55_MAX_NODES||state.nextId>NF55_MAX_ID){msg('Batas perangkat atau ID tercapai.');return false;}if(budgetNow()<(d.cost||0)){const warning='Budget tidak cukup: '+(d.name||type)+' ($'+(d.cost||0)+'). Sisa $'+budgetNow()+'.';try{window.netforgeIgaSay?.(warning,'confused');const t=document.getElementById('toast');if(t){t.textContent=warning;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),5000)}}catch{}msg('Iga: Budget tidak cukup untuk '+(d.name||type)+' ($'+(d.cost||0)+'). Sisa budget $'+budgetNow().toLocaleString('en-US')+'. Hapus perangkat lain atau kosongkan canvas. Dana darurat (−$50) hanya berlaku untuk kabel ($10) dan perbaikan Chaos ($25), bukan pembelian perangkat.');return false}const id=state.nextId++;state.nodes.push({id,type,x:Number.isFinite(p?.x)?clamp(p.x,8,92):clamp(16+(state.nodes.length%4)*21,9,90),y:Number.isFinite(p?.y)?clamp(p.y,12,84):clamp(18+Math.floor(state.nodes.length/4)*26,12,72),name:'',ip:'',wifiSSID:DEFAULT_WIFI.ssid,wifiPassword:DEFAULT_WIFI.password,wifiBand:DEFAULT_WIFI.band,wifiEnabled:true});spreadNodes(id);selected=id;source=null;inspectorVisible=false;persist();draw();requestAnimationFrame(()=>{const cv=$('nf400Canvas'),el=cv?.querySelector('[data-node="'+id+'"]');if(!cv||!el)return;const a=cv.getBoundingClientRect(),b=el.getBoundingClientRect();if(b.left<a.left||b.right>a.right||b.top<a.top||b.bottom>a.bottom)window.NetForgeUnifiedViewport?.reset?.();});msg('✓ '+d.name+' ditambahkan ke workspace aktif ($'+(d.cost||0)+'). Geser perangkat untuk mengubah posisi.');}
 function deleteSelected(){try{window.NetForgeOfficeCatClear?.()}catch(_e){}const n=node(selected);if(!n){msg('Iga: Pilih satu perangkat di canvas terlebih dahulu.');return false}const count=state.edges.filter(e=>e.a===n.id||e.b===n.id).length;state.nodes=state.nodes.filter(v=>v.id!==n.id);state.edges=state.edges.filter(e=>e.a!==n.id&&e.b!==n.id);if(chaosBrokenKey&&!state.edges.some(e=>chaosEdgeKey(e)===chaosBrokenKey))chaosBrokenKey=null;selected=null;source=null;drag=null;inspectorVisible=false;persist();draw();msg('✓ '+(window.nfDevLabel?window.nfDevLabel(n):registry[n.type].name)+' dihapus bersama '+count+' kabel terkait. Perangkat lain tetap ada.');window.NetForgeActionFeedback?.say((window.nfDevLabel?window.nfDevLabel(n):registry[n.type].name)+' berhasil dihapus. '+count+' kabel terkait dihapus.','talk');return true}
 function act(n){const tool=$('nf400Tool').value;const now=Date.now();const doubleSelected=lastClickId===n.id&&now-lastClickAt<550;lastClickId=n.id;lastClickAt=now;selected=n.id;inspectorVisible=doubleSelected;if(tool==='delete'){deleteSelected();return}if(mode==='mixed'){try{if(window.NetForgeActionPanel&&window.NetForgeActionPanel.sync)window.NetForgeActionPanel.sync(n.id)}catch(e){}}
  if(tool==='disconnect'||tool==='connect'){
@@ -3988,32 +4074,63 @@ function inspector(){const el=$('nf400Inspector');if(!el)return;el.replaceChildr
  const hint=document.createElement('p');hint.textContent='Sambungkan: pilih Router/AP, lalu gunakan Hubungkan → Wi-Fi dan klik klien. Kredensial hanya untuk simulasi lokal; jangan gunakan password asli.';wifi.append(hint);el.append(wifi);
  }
  const info=document.createElement('p');info.textContent='IP, DHCP dan ping adalah simulasi graf lokal, bukan paket ICMP asli. Static routing antar-router dan simulasi link failure tersedia. OSPF belum tersedia. Skor misi lama belum disatukan.';el.append(info);}
-function validIP(v){const a=v.split('.');return a.length===4&&a.every(x=>/^\d{1,3}$/.test(x)&&+x<=255)}
+function validIP(v){if(typeof v!=='string')return false;const a=v.split('.');return a.length===4&&a.every(x=>/^\d{1,3}$/.test(x)&&+x<=255)}
 function validMask(mask){if(!validIP(mask))return false;const binary=mask.split('.').map(x=>(+x).toString(2).padStart(8,'0')).join('');return /^1*0*$/.test(binary)&&binary.includes('1')}
 function sameSubnet(a,b,m){if(!validIP(a)||!validIP(b)||!validMask(m))return false;const aa=a.split('.').map(Number),bb=b.split('.').map(Number),mm=m.split('.').map(Number);return aa.every((v,i)=>(v&mm[i])===(bb[i]&mm[i]))}
 function pathBetween(a,b){if(!a||!b)return null;if(a.id===b.id)return [a.id];const queue=[[a.id]],seen=new Set([a.id]);while(queue.length){const path=queue.shift(),v=path.at(-1);for(const e of state.edges){if(!linkActive(e))continue;const u=e.a===v?e.b:e.b===v?e.a:null;if(u===null||seen.has(u)||!node(u))continue;const next=[...path,u];if(u===b.id)return next;seen.add(u);queue.push(next)}}return null}
-function dhcpRouter(n){return state.nodes.find(r=>r.type==='router'&&r.dhcp!==false&&pathBetween(n,r))||null}
+function dhcpRouter(n){return n?nf57DhcpSnapshot().routers.get(n.id)||null:null}
 function ipv4ToInt(ip){if(!validIP(ip))return null;return ip.split('.').reduce((v,x)=>((v<<8)>>>0)+Number(x),0)>>>0}
 function intToIPv4(value){return [24,16,8,0].map(n=>(value>>>n)&255).join('.')}
 function networkOf(ip,mask){const a=ipv4ToInt(ip),m=ipv4ToInt(mask);return a===null||m===null?null:(a&m)>>>0}
 function addressMode(n){return n.ipMode||((n.ip||'')?'static':'dhcp')}
 function routerIP(r){return validIP(r.ip||'')?r.ip:'192.168.10.1'}
 function routerMask(r){return validMask(r.mask||'')?r.mask:'255.255.255.0'}
-function dhcpLease(n){const router=dhcpRouter(n);if(!router)return null;
-// v0.77.3: lease harus unik se-jaringan, bukan per-router. Sebelumnya tiap
-// router memulai poolnya sendiri di net+100, sehingga dua klien yang dilayani
-// router berbeda sama-sama mendapat .100 (duplikat — terbukti pada topologi
-// dua router). Kini peta lease dibangun global: semua klien DHCP diurutkan
-// (router id, lalu client id); tiap lease diambil dari pool routernya dengan
-// melewati alamat yang sudah dipakai (statis, IP router, dan lease klien
-// lain). Klien tanpa jalur aktif tidak diberi lease semu.
-const taken=new Set();
-state.nodes.forEach(v=>{if(addressMode(v)==='static'&&validIP(v.ip||''))taken.add(v.ip)});
-state.nodes.forEach(v=>{if(v.type==='router')taken.add(routerIP(v))});
-const routers=[...state.nodes.filter(v=>v.type==='router')].sort((a,b)=>a.id-b.id);
-const leaseMap=new Map();
-for(const r of routers){const mask=routerMask(r),base=ipv4ToInt(routerIP(r)),bits=ipv4ToInt(mask),net=(base&bits)>>>0,broadcast=(net|(~bits>>>0))>>>0;const start=(net+100)>>>0,first=(net+1)>>>0,last=(broadcast-1)>>>0;if(last<first||last-first>65536)continue;const clients=state.nodes.filter(v=>v.id!==r.id&&addressMode(v)!=='static'&&dhcpRouter(v)?.id===r.id&&v.type!=='router'&&v.type!=='switch').sort((a,b)=>a.id-b.id);/* v0.40.92: lease MENETAP (sticky). Sebelumnya peta dibangun ulang dari nol tiap pemanggilan, sehingga setelah satu klien diubah statis, klien lain BERGESER (PC#4 .102 -> .101 setelah PC#3 jadi statis .10) — dibaca berurutan, kedua dialog menampilkan .101 dan tampak duplikat, padahal tak pernah simultan. Kini lease tersimpan di node (n.dhcpLease, ikut tersimpan lewat persist()) dan dipakai ulang bila masih valid (satu subnet dengan routernya, belum dipakai alamat statis/IP router/klien lain); klien tanpa lease valid mendapat alamat bebas pertama seperti sebelumnya. */const pending=[];for(const c of clients){const _keep=validIP(c.dhcpLease||'')&&sameSubnet(c.dhcpLease,routerIP(r),mask)&&ipv4ToInt(c.dhcpLease)>=first&&ipv4ToInt(c.dhcpLease)<=last&&!taken.has(c.dhcpLease);if(_keep){leaseMap.set(c.id,c.dhcpLease);taken.add(c.dhcpLease)}else pending.push(c)}const usable=[];for(let x=start;x<=last&&usable.length<pending.length;x++){const ip=intToIPv4(x);if(!taken.has(ip))usable.push(ip)}for(let x=first;x<start&&x<=last&&usable.length<pending.length;x++){const ip=intToIPv4(x);if(!taken.has(ip))usable.push(ip)}for(let i=0;i<pending.length;i++){const ip=usable[i];if(!ip)continue;leaseMap.set(pending[i].id,ip);taken.add(ip);pending[i].dhcpLease=ip}}
-return leaseMap.get(n.id)||null}
+// DHCP cache keyed by connectivity/configuration, including in-place mutations.
+// No dependence on render events or timers; position/name changes do not invalidate.
+let nf57Cache=null;
+function nf57DhcpKey(){return JSON.stringify([typeof nf4031Difficulty==='function'?nf4031Difficulty():'',state.nodes.map(n=>[n.id,n.type,n.ip,n.ipMode,n.mask,n.dhcp,n.dhcpLease,n.wifiAdapter,n.wifiEnabled,n.wifiSSID,n.wifiPassword,n.wifiBand]),state.edges.map(e=>[e.a,e.b,e.medium,e.portA,e.portB,e.disabled])])}
+function nf57Pool(r){
+ const base=ipv4ToInt(routerIP(r)),bits=ipv4ToInt(routerMask(r));
+ const net=(base&bits)>>>0,broadcast=(net|(~bits>>>0))>>>0;
+ // Arithmetic bounds must not be coerced to unsigned 32-bit: /31,/32
+ // have no conventional DHCP host pool, and net+100 can overflow IPv4.
+ if(broadcast-net<3)return null;
+ const first=net+1,last=broadcast-1;
+ if(last-first>65536)return null; // retain existing simulator pool-size limit
+ return {first,last,start:net+100<=last?net+100:first};
+}
+function nf57DhcpSnapshot(){
+ const key=nf57DhcpKey();
+ if(nf57Cache&&nf57Cache.state===state&&nf57Cache.nodes===state.nodes&&nf57Cache.key===key)return nf57Cache;
+ const routers=new Map(),leaseMap=new Map(),adj=new Map(state.nodes.map(n=>[n.id,[]]));
+ for(const e of state.edges)if(adj.has(e.a)&&adj.has(e.b)&&linkActive(e)){adj.get(e.a).push(e.b);adj.get(e.b).push(e.a);}
+ const seen=new Set(),byId=new Map(state.nodes.map(n=>[n.id,n]));
+ // Build each connected component only once, choosing the first enabled
+ // router in graph order as before (no new VLAN/DHCP relay simulation).
+ const order=new Map(state.nodes.map((n,i)=>[n.id,i]));
+ for(const n of state.nodes){if(seen.has(n.id))continue;const component=[n.id];seen.add(n.id);
+  for(let i=0;i<component.length;i++)for(const id of adj.get(component[i]))if(!seen.has(id)){seen.add(id);component.push(id);}
+  let r=null;for(const id of component){const v=byId.get(id);if(v.type==='router'&&v.dhcp!==false&&(!r||order.get(id)<order.get(r.id)))r=v;}
+  if(r)for(const id of component)routers.set(id,r);
+ }
+ const taken=new Set();
+ for(const v of state.nodes){if(addressMode(v)==='static'&&validIP(v.ip||''))taken.add(ipv4ToInt(v.ip));if(v.type==='router')taken.add(ipv4ToInt(routerIP(v)));}
+ const groups=new Map();
+ for(const c of state.nodes){const r=routers.get(c.id);if(r&&c.type!=='router'&&c.type!=='switch'&&addressMode(c)!=='static'){if(!groups.has(r.id))groups.set(r.id,[]);groups.get(r.id).push(c);}}
+ const pending=[];
+ // Reserve all surviving leases before allocating any new ones, including
+ // leases served by a different router with an overlapping pool.
+ for(const [id,clients] of [...groups].sort((a,b)=>a[0]-b[0])){const pool=nf57Pool(byId.get(id));if(!pool)continue;
+  for(const c of clients.sort((a,b)=>a.id-b.id)){const ip=ipv4ToInt(c.dhcpLease||'');if(ip!==null&&ip>=pool.first&&ip<=pool.last&&!taken.has(ip)){leaseMap.set(c.id,intToIPv4(ip));taken.add(ip);c.dhcpLease=intToIPv4(ip);}else pending.push({c,pool});}
+ }
+ // Search at most the bounded pool; never wrap to zero or allocate network/broadcast.
+ const cursors=new Map();
+ for(const {c,pool} of pending){const pk=pool.first+':'+pool.last;let cursor=cursors.get(pk)??0;const size=pool.last-pool.first+1;
+  while(cursor<size){const ip=pool.first+(pool.start-pool.first+cursor++)%size;if(taken.has(ip))continue;taken.add(ip);const address=intToIPv4(ip);leaseMap.set(c.id,address);c.dhcpLease=address;break;}cursors.set(pk,cursor);
+ }
+ nf57Cache={state,nodes:state.nodes,key:nf57DhcpKey(),routers,leaseMap};return nf57Cache;
+}
+function dhcpLease(n){return n?nf57DhcpSnapshot().leaseMap.get(n.id)||null:null}
 function effectiveIP(n){if(!n)return null;if(addressMode(n)==='static')return validIP(n.ip||'')?n.ip:null;if(n.type==='router')return routerIP(n);return dhcpLease(n)}
 function effectiveMask(n){if(addressMode(n)==='dhcp'){const r=n.type==='router'?n:dhcpRouter(n);return r?routerMask(r):null}return validMask(n.mask||'')?n.mask:'255.255.255.0'}
 function effectiveGateway(n){if(n.type==='router')return null;if(addressMode(n)==='dhcp')return dhcpRouter(n)?routerIP(dhcpRouter(n)):null;return n.gateway||null}
@@ -4083,7 +4200,7 @@ function openMission(profile='free'){window.NetForgePortConnect?.exit?.();
   // switchProfile() early-return tanpa memuat ulang kunci, dan
   // langkah "preserve"-nya malah menimpa kunci pemilik dengan
   // state basi yang kosong.
-  if(!window.NetForgeLab?.active?.()){try{const _raw=localStorage.getItem('netforge.lab.mission-snapshot.v1');if(_raw){const _g=JSON.parse(_raw);if(_g&&Array.isArray(_g.nodes)&&_g.nodes.length){const _own=(_g.profile||_g.mission||null);let _target=null;if(_own&&['basics','smart','office'].includes(_own))_target=_own;else if(profile&&['basics','smart','office'].includes(profile))_target=profile;else{try{const _b=JSON.parse(localStorage.getItem('netforge.universal.mission.v2.basics')||'null');if(!_b||!Array.isArray(_b.nodes)||!_b.nodes.length)_target='basics'}catch(_e2){_target='basics'}}if(_target){localStorage.setItem('netforge.universal.mission.v2.'+_target,JSON.stringify(_g));if(activeProfile===_target&&window.NetForgeUniversalInventory?.importGraph){window.NetForgeUniversalInventory.importGraph(_g);/* v0.40.92: pulihkan penanda insiden Chaos dari snapshot (seperti leave()). */try{if(_g.chaosKey&&window.NetForgeUniversalInventory.chaosRebind)window.NetForgeUniversalInventory.chaosRebind(_g.chaosKey)}catch(_e3){}/* v0.40.92: fallback seperti leave() (butir 1) — bila graf snapshot berisi kabel LINK UP, terapkan ulang insiden dari kunci snapshot. */try{if(!(window.NetForgeUniversalInventory.chaosActive&&window.NetForgeUniversalInventory.chaosActive())&&_g.chaosKey&&window.NetForgeUniversalInventory.chaosRestoreLive)window.NetForgeUniversalInventory.chaosRestoreLive({key:_g.chaosKey,animal:_g.chaosAnimal});}catch(_e4){}}}}localStorage.removeItem('netforge.lab.mission-snapshot.v1')}}catch(_e){}}
+  if(!window.NetForgeLab?.active?.()){try{const _raw=localStorage.getItem('netforge.lab.mission-snapshot.v1');if(_raw){const _g=JSON.parse(_raw);if(_g&&Array.isArray(_g.nodes)&&_g.nodes.length){const _own=(_g.profile||_g.mission||null);let _target=null;if(_own&&['basics','smart','office'].includes(_own))_target=_own;else if(profile&&['basics','smart','office'].includes(profile))_target=profile;else{try{const _b=JSON.parse(localStorage.getItem('netforge.universal.mission.v2.basics')||'null');if(!_b||!Array.isArray(_b.nodes)||!_b.nodes.length)_target='basics'}catch(_e2){_target='basics'}}if(_target){const _checked=nf55ValidateGraph(_g,true);if(!_checked.ok)throw Error('Snapshot misi ditolak: '+_checked.reason);localStorage.setItem('netforge.universal.mission.v2.'+_target,JSON.stringify(_checked.graph));if(activeProfile===_target&&window.NetForgeUniversalInventory?.importGraph){window.NetForgeUniversalInventory.importGraph(_g);/* v0.40.92: pulihkan penanda insiden Chaos dari snapshot (seperti leave()). */try{if(_g.chaosKey&&window.NetForgeUniversalInventory.chaosRebind)window.NetForgeUniversalInventory.chaosRebind(_g.chaosKey)}catch(_e3){}/* v0.40.92: fallback seperti leave() (butir 1) — bila graf snapshot berisi kabel LINK UP, terapkan ulang insiden dari kunci snapshot. */try{if(!(window.NetForgeUniversalInventory.chaosActive&&window.NetForgeUniversalInventory.chaosActive())&&_g.chaosKey&&window.NetForgeUniversalInventory.chaosRestoreLive)window.NetForgeUniversalInventory.chaosRestoreLive({key:_g.chaosKey,animal:_g.chaosAnimal});}catch(_e4){}}}}localStorage.removeItem('netforge.lab.mission-snapshot.v1')}}catch(_e){}}
  if(!['basics','smart','office','free'].includes(profile))profile='free';
  const switched=switchProfile(profile);
  if($('nf400Category'))$('nf400Category').value='Semua';if($('nf400Search'))$('nf400Search').value='';
@@ -4121,7 +4238,7 @@ function init(){if(booted||!document.querySelector('.panel.left .panelbody')||!$
  routeButton.addEventListener('click',()=>{const routers=state.nodes.filter(n=>n.type==='router');detail.textContent=routers.length?routers.map(r=>(r.name||'Router')+' (#'+r.id+')\nDESTINATION          MASK             VIA        PORT / IPv4\n'+routingTable(r).map(t=>[t.network.padEnd(20),t.mask.padEnd(16),t.via.padEnd(10),(t.port+' / '+t.ip)].join(' ')).join('\n')).join('\n\n'):'Belum ada router. Tambahkan router dan atur IP pada port masing-masing.';});
 
  $('nf403RunMission').addEventListener('click',()=>{if(activeProfile==='free')return;const d=$('nf402Mission');if(d)d.value=activeProfile;window.NetForgeMissionValidator?.run?.();$('nf402MissionPanel')?.scrollIntoView?.({behavior:'smooth',block:'nearest'})});$('nf403ChooseMission').addEventListener('click',()=>{const opener=$('nf372Switch');opener?.click()});$('nf400Search').addEventListener('input',renderInventory);$('nf400Category').addEventListener('change',renderInventory);
- $('nf400Basic').addEventListener('click',()=>openMission('basics'));$('nf400Smart').addEventListener('click',()=>openMission('smart'));$('nf403Office').addEventListener('click',()=>openMission('office'));$('nf400Mixed').addEventListener('click',()=>openMission('free'));$('nf400ResetTerpadu').addEventListener('click',()=>{const btn=$('nf400ResetTerpadu');const now=Date.now();if(!btn||now-(Number(btn.dataset.armed)||0)>10000){if(btn){btn.dataset.armed=String(now);btn.textContent='⚠ Yakin reset? Klik lagi'}setTimeout(()=>{if(btn&&btn.isConnected&&Date.now()-(Number(btn.dataset.armed)||0)>=10000){btn.dataset.armed='';btn.textContent='↺ Reset Terpadu $1500'}},10100);return;}btn.dataset.armed='';btn.textContent='↺ Reset Terpadu $1500';try{localStorage.removeItem('netforge.lab.topology.free.v1')}catch(_e){}const _empty={nodes:[],edges:[],nextId:1,spent:0};try{const _api=window.NetForgeUniversalInventory;if(_api&&_api.getProfile&&_api.getProfile()==='free'&&_api.importGraph)_api.importGraph(_empty);}catch(_e){}try{localStorage.setItem('netforge.universal.mission.v2.free',JSON.stringify(_empty))}catch(_e){}try{const _st=document.getElementById('nf400Status');if(_st)_st.textContent='Free Lab Terpadu direset ke $1500 (kosong).';}catch(_e){}});
+ $('nf400Basic').addEventListener('click',()=>openMission('basics'));$('nf400Smart').addEventListener('click',()=>openMission('smart'));$('nf403Office').addEventListener('click',()=>openMission('office'));$('nf400Mixed').addEventListener('click',()=>openMission('free'));$('nf400ResetTerpadu').addEventListener('click',()=>{const btn=$('nf400ResetTerpadu');const now=Date.now();if(!btn||now-(Number(btn.dataset.armed)||0)>10000){if(btn){btn.dataset.armed=String(now);btn.textContent='⚠ Yakin reset? Klik lagi'}setTimeout(()=>{if(btn&&btn.isConnected&&Date.now()-(Number(btn.dataset.armed)||0)>=10000){btn.dataset.armed='';btn.textContent='↺ Reset Terpadu $1500'}},10100);return;}btn.dataset.armed='';btn.textContent='↺ Reset Terpadu $1500';const _empty={nodes:[],edges:[],nextId:1,spent:0};try{const _api=window.NetForgeUniversalInventory;if(_api&&_api.getProfile&&_api.getProfile()==='free'&&_api.importGraph)_api.importGraph(_empty);}catch(_e){}try{localStorage.setItem('netforge.universal.mission.v2.free',JSON.stringify(_empty))}catch(_e){}try{const _st=document.getElementById('nf400Status');if(_st)_st.textContent='Free Lab Terpadu direset ke $1500 (kosong).';}catch(_e){}});
  let _lockedHintFor=null;/* v0.40.92: kunci dedupe pesan panduan mode kabel (butir 5) — nilainya "tool:id-sumber-terkunci", direset saat tool kembali ke Pindah. */
  $('nf400Tool').addEventListener('change',()=>{if($('nf400Tool').value==='move')_lockedHintFor=null;source=null;if($('nf400Tool').value!=='move')inspectorVisible=false;draw();msg($('nf400Tool').value==='delete'?'Iga: Klik perangkat yang ingin dihapus, atau gunakan Hapus Terpilih.':$('nf400Tool').value==='connect'?'Iga: MODE KABEL AKTIF. '+(window.NetForgeActionPanel?.getLockedSource?.()!=null?'Sumber terkunci. Klik perangkat tujuan pada canvas.':'Pilih perangkat sumber pada canvas, lalu klik perangkat tujuan.'):'Alat diubah.');});// v0.77.3: batalkan mode kabel — tombol TERLIHAT + Escape. Sebelumnya
  // tool 'connect'/'disconnect' tidak punya jalan keluar yang terlihat:
@@ -4139,7 +4256,7 @@ $('nf4014ConfigSelected').addEventListener('click',()=>{if(!node(selected)){msg(
    Chaos yang SUDAH dibayar ($25) kembali secara gratis - pemain bisa mengosongkan
    kanvas untuk 'refund' biaya repair. Biaya sunk (spent) kini dipertahankan; hanya
    topologi yang dikosongkan. Undo tetap bisa membatalkan. */
-try{window.NetForgeOfficeCatClear?.()}catch(_e){}state={nodes:[],edges:[],nextId:1,spent:0};selected=null;source=null;chaosBrokenKey=null;persist();draw();msg('Canvas dikosongkan. Budget direset ke $1.500.');});
+try{window.NetForgeOfficeCatClear?.()}catch(_e){}state=Object.assign(emptyGraph(),{spent:state.spent});selected=null;source=null;chaosBrokenKey=null;persist();draw();msg('Canvas dikosongkan. Biaya perbaikan yang telah dibayar tetap tercatat.');});
  canvas.addEventListener('dragover',e=>{if((e.dataTransfer?.types||[]).includes('text/plain'))e.preventDefault()});canvas.addEventListener('drop',e=>{const raw=e.dataTransfer?.getData('text/plain')||'';if(!raw.startsWith('netforge-device:'))return;e.preventDefault();add(raw.slice(16),point(e))});
  canvas.addEventListener('pointerdown',e=>{/* v0.40.92: bersihkan penanda ignoreClick yang tertinggal — bila pointerup terlewat, klik berikutnya tidak boleh ditelan selamanya. */if(drag?.ignoreClick)drag=null;const b=e.target.closest('[data-node]');if(!b||e.button!==0||$('nf400Tool').value!=='move')return;if(e.target.closest('.nf400-node-gear'))return;const n=node(b.dataset.node);if(!n)return;drag={id:n.id,pointerId:e.pointerId,startX:e.clientX,startY:e.clientY,x:n.x,y:n.y,moved:false};/* v0.40.92: setPointerCapture DIHAPUS — capture mengalihkan mousedown/mouseup/click/dblclick ke canvas sehingga handler click/dblclick tidak pernah melihat node di tool Pilih/Geser. Drag tetap jalan karena pointermove/pointerup terdaftar di canvas dan event dari node menggelembung ke canvas. */});
  canvas.addEventListener('pointermove',e=>{if(!drag)return;const n=node(drag.id),r=canvas.getBoundingClientRect();if(!n)return;if(Math.abs(e.clientX-drag.startX)+Math.abs(e.clientY-drag.startY)>5)drag.moved=true;if(!drag.moved)return;n.x=clamp(drag.x+(e.clientX-drag.startX)/r.width*100/(window.NetForgeUnifiedViewport?.scale?.()||1),8,92);n.y=clamp(drag.y+(e.clientY-drag.startY)/r.height*100/(window.NetForgeUnifiedViewport?.scale?.()||1),12,84);const moving=canvas.querySelector('[data-node="'+n.id+'"]');if(moving){moving.style.left=n.x+'%';moving.style.top=n.y+'%'}for(const line of canvas.querySelectorAll('#nf400Wires line')){const ei=Number(line.dataset.edge);if(!Number.isInteger(ei))continue;const edge=state.edges[ei];if(!edge)continue;const a=node(edge.a),b=node(edge.b);if(a&&b){line.setAttribute('x1',a.x);line.setAttribute('y1',a.y);line.setAttribute('x2',b.x);line.setAttribute('y2',b.y)}}});
@@ -4205,6 +4322,7 @@ document.addEventListener('click',e=>{
 function nf4044ConnectPorts(aId,pa,bId,pb,medium){
  if(!['ethernet','poe','fiber','wifi'].includes(medium))return {ok:false,reason:'Mode Port mendukung Ethernet, PoE, Fiber, atau Wi-Fi.'};
  if(mode!=='mixed')return {ok:false,reason:'Buka workspace jaringan terlebih dahulu.'};
+ if(state.edges.length>=150)return {ok:false,reason:'Batas jumlah kabel tercapai.'};
  const a=node(Number(aId)),b=node(Number(bId));
  if(!a||!b||a.id===b.id)return {ok:false,reason:'Pilih port pada dua perangkat yang berbeda.'};
  if(state.edges.some(e=>!e.disabled&&((e.a===a.id&&e.b===b.id)||(e.a===b.id&&e.b===a.id))))return {ok:false,reason:'Kedua perangkat sudah terhubung. Putuskan link sebelumnya jika ingin mengganti port.'};
@@ -4297,7 +4415,7 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
 function nf78UnifiedLabel(d,n){try{const same=state.nodes.filter(x=>x.type===n.type);const i=same.findIndex(x=>x.id===n.id);return (d?.name||n.type)+' '+(i>=0?i+1:same.length+1)}catch(_){return d?.name||n.type}}
 window.NetForgeDeviceLabelUnified=(d,n)=>nf78UnifiedLabel(d,n);
 window.nfDevLabel=window.nfDevLabel||function(n){try{var cat=(window.NetForgeUniversalInventory&&window.NetForgeUniversalInventory.catalog)||[];var d=cat.find(function(x){return x.id===n.type})||{name:(n&&n.name)||n.type};return window.NetForgeDeviceLabelUnified?window.NetForgeDeviceLabelUnified(d,n):((d&&d.name)||n.type);}catch(_e){return (n&&(n.name||n.type))||'Perangkat'}};
-window.NetForgeUniversalInventory={version:'0.40.47',catalog,getMode:()=>mode,getProfile:()=>activeProfile,setMode,openMission,add:(type,p)=>{if(mode==='mixed')add(type,p);else addCurrent(type)},audit,diagnose,ping,routingTable,routerInterfaces,routeFor,forwardRoute,exportGraph:()=>structuredClone(state),importGraph:(g)=>{if(!g||!Array.isArray(g.nodes)||!Array.isArray(g.edges))return false;state={nodes:structuredClone(g.nodes),edges:nf4092EnsureEdgeUids(structuredClone(g.edges)),nextId:Number.isInteger(g.nextId)?g.nextId:1,spent:Number.isFinite(g.spent)?g.spent:0};selected=null;source=null;drag=null;inspectorVisible=false;chaosBrokenKey=null;rebindChaosFromEdges();nf4023ResetHistory();persist();draw();return true},getState:()=>structuredClone(state),classicView:()=>{const maskToPrefix=m=>{if(!validMask(m||''))return '24';return String(m.split('.').reduce((s,o)=>s+Number(o).toString(2).replace(/0/g,'').length,0))};const nodes=state.nodes.map(n=>{const ip=effectiveIP(n)||'';const cfg={ip:n.type==='router'?(validIP(n.ip||'')?n.ip:''):ip,prefix:maskToPrefix(effectiveMask(n)),gateway:effectiveGateway(n)||'',mode:addressMode(n),dhcp:n.dhcp!==false,dns:n.dns||'',vlan:n.vlan||'',iface:n.iface||''};return {id:n.id,type:(n.type==='laptop'?'pc':n.type),x:n.x,y:n.y,name:n.name,config:cfg}});const links=state.edges.map(e=>({a:e.a,b:e.b,portA:e.portA,portB:e.portB,broken:!!e.disabled}));return {nodes,links}},getSelected:()=>selected,selectNode:(id)=>{const n=node(id);if(!n)return false;selected=n.id;draw();return true},deleteNode:(id)=>{const n=node(id);if(!n)return false;selected=n.id;return deleteSelected();},/* v0.78.5: resetCanvas() memakai emptyGraph() yang me-reset spent ke 0, sehingga biaya
+window.NetForgeUniversalInventory={diagnosticSnapshot:()=>mode==='mixed'?{nodes:state.nodes.map(n=>({id:n.id,type:n.type,x:n.x,y:n.y})),edges:state.edges.map(e=>({a:e.a,b:e.b,uid:e.uid,medium:e.medium,portA:e.portA,portB:e.portB})),spent:state.spent,nextId:state.nextId,budget:budgetNow(),start:nf4072BudgetStart(),cableCost:NF4072_CABLE_COST,costs:Object.fromEntries(catalog.map(d=>[d.id,d.cost]))}:null,version:'0.40.47',catalog,getMode:()=>mode,getProfile:()=>activeProfile,setMode,openMission,add:(type,p)=>{if(mode==='mixed')add(type,p);else addCurrent(type)},audit,diagnose,ping,routingTable,routerInterfaces,routeFor,forwardRoute,exportGraph:()=>structuredClone(state),importGraph:(g)=>{const checked=nf55ValidateGraph(g,true);if(!checked.ok){msg('Import ditolak: '+checked.reason);return false;}state=structuredClone(checked.graph);selected=null;source=null;drag=null;inspectorVisible=false;chaosBrokenKey=null;rebindChaosFromEdges();nf4023ResetHistory();persist();draw();return true},getState:()=>structuredClone(state),classicView:()=>{const maskToPrefix=m=>{if(!validMask(m||''))return '24';return String(m.split('.').reduce((s,o)=>s+Number(o).toString(2).replace(/0/g,'').length,0))};const nodes=state.nodes.map(n=>{const ip=effectiveIP(n)||'';const cfg={ip:n.type==='router'?(validIP(n.ip||'')?n.ip:''):ip,prefix:maskToPrefix(effectiveMask(n)),gateway:effectiveGateway(n)||'',mode:addressMode(n),dhcp:n.dhcp!==false,dns:n.dns||'',vlan:n.vlan||'',iface:n.iface||''};return {id:n.id,type:(n.type==='laptop'?'pc':n.type),x:n.x,y:n.y,name:n.name,config:cfg}});const links=state.edges.map(e=>({a:e.a,b:e.b,portA:e.portA,portB:e.portB,broken:!!e.disabled}));return {nodes,links}},getSelected:()=>selected,selectNode:(id)=>{const n=node(id);if(!n)return false;selected=n.id;draw();return true},deleteNode:(id)=>{const n=node(id);if(!n)return false;selected=n.id;return deleteSelected();},/* v0.78.5: resetCanvas() memakai emptyGraph() yang me-reset spent ke 0, sehingga biaya
    perbaikan Chaos yang sudah dibayar hilang (uang kembali secara gratis) lewat
    'Ulang latihan', 'Kosongkan Lab', dan pemulihan Guided. Reset topologi tetap, tetapi
    biaya sunk dipertahankan. */
@@ -4428,7 +4546,7 @@ function syncXP(){if(typeof window.NetForgeSyncTotalXP==='function'){window.NetF
 function render(){const root=$('nf404Progress');if(!root)return;syncXP();root.querySelector('.nf404-grid').replaceChildren();let finished=0;for(const k of PROFILES){const v=memory[k]||{attempts:0,best:0,completed:false};if(v.completed)finished++;const card=document.createElement('div');card.className='nf404-card';const label=document.createElement('strong');label.textContent=NAMES[k];const detail=document.createElement('span');detail.textContent=(v.completed?'✓ Selesai':'Belum selesai')+' · Skor terbaik '+v.best+'/100 · '+v.attempts+' evaluasi';const time=document.createElement('span');time.textContent=v.firstCompleted?'Pertama lulus: '+new Date(v.firstCompleted).toLocaleString('id-ID'):'Belum ada kelulusan';card.append(label,detail,time);root.querySelector('.nf404-grid').append(card)}root.querySelector('.nf404-summary').textContent=finished+' / 3 misi pernah diselesaikan (catatan lokal, tanpa XP resmi)';root.querySelector('.nf404-storage').textContent=stored?'Riwayat tersimpan di browser ini.':'Penyimpanan browser tidak tersedia; riwayat hanya bertahan selama sesi aktif.';window.dispatchEvent(new CustomEvent('netforge:unified-local-update',{detail:snapshot()}))}
 function record(report){if(!report||!PROFILES.includes(report.profile)||!Array.isArray(report.results)||!report.results.length)return false;const k=report.profile;const counted=report.results.filter(r=>r&&!r.na);const total=counted.length,passes=counted.filter(r=>r&&r.ok===true).length;const score=total?Math.round(passes/total*100):0;const complete=total>0&&passes===total;const now=new Date().toISOString();const prev=memory[k]||{attempts:0,best:0,completed:false,firstCompleted:null,lastRun:null};const firstComplete=complete&&!prev.completed&&!everCompleted(k);memory[k]={attempts:Math.min(999999,prev.attempts+1),best:Math.max(prev.best,score),completed:prev.completed||complete,firstCompleted:prev.firstCompleted||(complete?now:null),lastRun:now};save();render();if(firstComplete){markEverCompleted(k);/* v0.78.8: sama seperti completeClassicMission - lewat NetForgeAddXP agar
    event netforge:xp-changed terpicu (level, lencana, dompet toko ikut sinkron).
-   Penulisan langsung hanya fallback bila API tidak tersedia. */let _ok=false;try{if(typeof window.NetForgeAddXP==='function'){window.NetForgeAddXP(100);_ok=true}}catch{}if(!_ok){try{const xk='netforge.local.xp.v1';localStorage.setItem(xk,String(Math.max(0,Number(localStorage.getItem(xk))||0)+100));}catch{}}}syncXP();return true}
+   Penulisan langsung hanya fallback bila API tidak tersedia. */window.NetForgeAddXP(100,'validator:'+k);}syncXP();return true}
 function exportProgress(){const data={format:'netforge-local-progress-v1',version:'0.40.31',exportedAt:new Date().toISOString(),official:false,profiles:snapshot()};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='netforge-unified-progress-v0.77.3.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
  // v0.77.3: "Hapus Catatan Lokal" dulunya hanya memanggil confirm() native
  // (sering auto-dismiss di browser uji sehingga tombol tampak tidak berfungsi)
@@ -5332,10 +5450,10 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  const NS='http://www.w3.org/2000/svg';
  const $=id=>document.getElementById(id);
  const api=()=>window.NetForgeUniversalInventory;
- let generation=0,raf=0,timeout=0;
+ let generation=0,raf=0,timeout=0,pendingLeg=null;
  const reduced=()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches||document.body.classList.contains('motion-off');
  function status(title,body,ok){const p=$('nf4047Status');if(!p)return;p.hidden=false;p.dataset.ok=String(ok);p.querySelector('strong').textContent=title;p.querySelector('.nf4047-text').textContent=body;}
- function clear(){generation++;if(raf)cancelAnimationFrame(raf);if(timeout)clearTimeout(timeout);raf=0;document.querySelectorAll('#nf400Wires .nf4047-traffic').forEach(n=>n.remove());document.querySelectorAll('#nf400Wires .nf4047-fault').forEach(n=>n.classList.remove('nf4047-fault'));document.querySelectorAll('#nf400Canvas .nf4047-hop').forEach(n=>n.classList.remove('nf4047-hop'));}
+ function clear(){generation++;if(raf)cancelAnimationFrame(raf);if(timeout)clearTimeout(timeout);raf=0;timeout=0;const finish=pendingLeg;pendingLeg=null;if(finish)finish();document.querySelectorAll('#nf400Wires .nf4047-traffic').forEach(n=>n.remove());document.querySelectorAll('#nf400Wires .nf4047-fault').forEach(n=>n.classList.remove('nf4047-fault'));document.querySelectorAll('#nf400Canvas .nf4047-hop').forEach(n=>n.classList.remove('nf4047-hop'));}
  function pathSegments(path){const graph=api()?.getState?.(),svg=$('nf400Wires');if(!graph||!svg||!Array.isArray(path))return [];
    const lines=[...svg.querySelectorAll('line.nf400-wire')],list=[];
    for(let k=1;k<path.length;k++){
@@ -5353,12 +5471,13 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    if(token!==generation||reduced()){resolve();return}
    const svg=$('nf400Wires');if(!svg||!leg.line.isConnected){resolve();return}
    const dot=document.createElementNS(NS,'circle');dot.classList.add('nf4047-traffic');dot.setAttribute('r','5');dot.setAttribute('fill',color);dot.setAttribute('stroke','#fff');dot.setAttribute('stroke-width','1.6');svg.appendChild(dot);
-   const start=performance.now();let previous=-1;
-   function tick(now){if(token!==generation||!dot.isConnected||!leg.line.isConnected){dot.remove();resolve();return}
+   const start=performance.now();
+   const finish=()=>{if(pendingLeg===finish)pendingLeg=null;dot.remove();resolve();};pendingLeg=finish;
+   function tick(now){raf=0;if(token!==generation||!dot.isConnected||!leg.line.isConnected){finish();return}
      const t=Math.min(1,(now-start)/duration);const p=t*t*(3-2*t);
      const x=leg.a.x+(leg.b.x-leg.a.x)*p,y=leg.a.y+(leg.b.y-leg.a.y)*p;
      dot.setAttribute('cx',String(x));dot.setAttribute('cy',String(y));
-     if(t<1)raf=requestAnimationFrame(tick);else{dot.remove();resolve()}
+     if(t<1)raf=requestAnimationFrame(tick);else finish()
    }raf=requestAnimationFrame(tick);
  });}
  async function animatePath(path,returnTrip,trace){clear();const token=generation;const seg=pathSegments(path);if(!seg.length)return;
@@ -5400,7 +5519,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    window.addEventListener('netforge:network-test',onTest);
    window.addEventListener('netforge:link-changed',(ev)=>{clear();const fault=highlightFault(ev&&ev.detail?ev.detail.index:undefined);if(fault)status('⚠ Link bermasalah','Iga: '+fault,false);else{const _p=$('nf4047Status');if(_p)_p.hidden=true;}});/* v0.40.92: bila tidak ada kabel DOWN, sembunyikan toast (sebelumnya menampilkan "Status link diperbarui" yang menempel tanpa batas — audit live v0.40.90 butir 10). */
    window.addEventListener('netforge:unified-graph-changed',()=>{/* v0.40.92: backstop — mutasi graf yang TIDAK mendispatch link-changed (importGraph, undo/redo, pemulihan snapshot) bisa meninggalkan toast fault basi; bila panel sedang menampilkan fault "Link bermasalah" tapi sudah tidak ada kabel DOWN, sembunyikan. Tidak pernah memunculkan toast (menghormati tombol ✕) dan tidak menyentuh status hasil tes. */const _p=$('nf4047Status');if(!_p||_p.hidden||_p.dataset.ok!=='false')return;const _t=_p.querySelector('strong');if(!_t||_t.textContent!=='⚠ Link bermasalah')return;if(!highlightFault()){_p.hidden=true;clear();}});
-   window.addEventListener('netforge:link-created',()=>{clear();try{status('✓ Kabel tersambung','Kabel berhasil dibuat pada workspace ini.',true);const _p=$('nf4047Status');if(_p){setTimeout(()=>{try{if(_p.dataset.ok==='true')_p.hidden=true;}catch(_e){}},2600);}}catch(_e){const _p=$('nf4047Status');if(_p)_p.hidden=true;}});
+   window.addEventListener('netforge:link-created',()=>{clear();try{status('✓ Kabel tersambung','Kabel berhasil dibuat pada workspace ini.',true);const _p=$('nf4047Status');if(_p){const token=generation;timeout=setTimeout(()=>{timeout=0;try{if(token===generation&&_p.dataset.ok==='true')_p.hidden=true;}catch(_e){}},2600);}}catch(_e){const _p=$('nf4047Status');if(_p)_p.hidden=true;}});
    window.addEventListener('netforge:unified-mission-opened',()=>{clear();p.hidden=true;});/* v0.40.92: toast status link ('⚠ Link bermasalah' / '✓ Status link diperbarui') adalah milik canvas/mode sebelumnya — sebelumnya tidak ada yang membersihkannya saat ganti misi, sehingga bisa menempel di workspace misi berikutnya. */
    window.NetForgeLinkToastClear=()=>{clear();p.hidden=true;};/* v0.40.92: ekspos pembersih toast agar enter()/leave() Lab bisa memanggilnya (butir 6). */
    // Existing network engine owns device repositioning and redraw. Stop any stale animation immediately.
