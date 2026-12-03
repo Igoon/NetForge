@@ -94,7 +94,7 @@
 
   // ---- v0.80.5: insiden Overheat/Streaming kini BERTAHAN setelah reload ----
   const INC_KEY = 'netforge.office.incident.v1';
-  const incProfile = () => API()?.getProfile?.() || 'basics';
+  const incProfile = () => { try{ if(window.NetForgeLab?.active?.()){ const m=window.NetForgeLab.mode?.()||'free'; return 'lab:'+m; } }catch(_e){} return API()?.getProfile?.() || 'basics'; };
   const readIncs = () => { try { return JSON.parse(localStorage.getItem(INC_KEY) || '{}'); } catch { return {}; } };
   function saveInc(v) { const all = readIncs(); if (v) all[incProfile()] = v; else delete all[incProfile()]; try { localStorage.setItem(INC_KEY, JSON.stringify(all)); } catch (_) {} }
 
