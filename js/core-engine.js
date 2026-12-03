@@ -45,7 +45,7 @@ try{
     setTimeout(()=>{try{location.reload()}catch(_e){}},60);
   })();
 }catch(_e){}
-window.NETFORGE_RELEASE = Object.freeze({ version: "0.80.7.46", label: "v0.80.7.46", release: "Patch Stabil: RADIO, Nama, Budget Lab, Konfirmasi Kosongkan" });
+window.NETFORGE_RELEASE = Object.freeze({ version: "0.80.7.47", label: "v0.80.7.47", release: "Patch Stabil: RADIO, Nama, Budget Lab, Konfirmasi Kosongkan" });
 
 window.NetForgeSyncTotalXP = function() {
   let cur = 0;
@@ -697,7 +697,7 @@ window.NetForgeLab={
    const _saveC=m=>{try{localStorage.setItem(_ck(m),JSON.stringify({format:'NETFORGE-LAB',version:1,nodes,links,nextId}))}catch(_e){}};
    const _loadC=m=>{try{const raw=localStorage.getItem(_ck(m));if(raw){const d=JSON.parse(raw);if(d&&Array.isArray(d.nodes)){nodes=d.nodes;links=Array.isArray(d.links)?d.links:[];nextId=Number.isInteger(d.nextId)?d.nextId:(Math.max(0,...nodes.map(n=>n.id))+1);return;}}}catch(_e){}nodes=[];links=[];nextId=1;};
    if(!nf26LabActive){nf26MissionSnapshot.value=nf26Snapshot();nf26LabActive=true;nf26ResetLab();_loadC(mode);}else{const _prev=nf26LabMode;_saveC(_prev);try{const _sp=window.__nf88SuppressSave;window.__nf88SuppressSave=false;window.NetForgeGuidedTopologySave?.();window.__nf88SuppressSave=_sp;}catch(_e){}_loadC(mode);}
-   nf26LabMode=mode;missionConfig=null;updateObjectives();
+   nf26LabMode=mode;try{window.nfUpdateWorkspaceHeader?.(false)}catch(_e){}missionConfig=null;updateObjectives();
    $('#missionCode').textContent='NETWORK LAB · SANDBOX';
    $('#missionTitle').textContent=mode==='guided'?'Guided Lab · Jaringan Dasar':mode==='challenge'?'Challenge Lab · Troubleshooting':'Free Lab · Eksperimen Bebas';
    $('#missionDesc').textContent=mode==='guided'?'Susun perangkat, atur IP, dan lakukan pengujian koneksi.':'Eksperimen bebas dengan router, switch, PC, server, port dan kabel.';
@@ -711,7 +711,7 @@ window.NetForgeLab={
    if(!nf26LabActive)return;
    try{localStorage.setItem('netforge.lab.classic.'+nf26LabMode+'.v1',JSON.stringify({format:'NETFORGE-LAB',version:1,nodes,links,nextId}))}catch(_e){}
    if(nf26MissionSnapshot.value){nf26Restore(nf26MissionSnapshot.value);nf26MissionSnapshot.value=null}
-   nf26LabActive=false;nf26LabMode='free';
+   nf26LabActive=false;nf26LabMode='free';try{window.nfUpdateWorkspaceHeader?.(false)}catch(_e){}
    if(missionConfig){
      $('#missionCode').textContent='NETWORKING FUNDAMENTALS · '+String(mission).padStart(2,'0')+'/05';
      $('#missionTitle').textContent='Mission '+String(mission).padStart(2,'0')+' · '+missionConfig.title;
@@ -1106,6 +1106,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  const missionLink=nav.find(a=>a.textContent.includes('Misi'));
  const shade=$('#nf26Shade');
  if(!labLink||!shade)return;
+ labLink.addEventListener('click',(e)=>{try{e.preventDefault()}catch(_e){}try{shade.hidden=false;shade.classList.add('open')}catch(_e){}});
  const workspace=$('.workspace-shell');
  const toolbar=document.createElement('div'); toolbar.className='nf26-lab-toolbar';toolbar.hidden=true;
  toolbar.innerHTML='<strong>🧪 NETWORK LAB</strong><select id="nf26Template"><option value="">Pilih template…</option><option value="direct">2 perangkat langsung</option><option value="star">Topologi Star (3 PC)</option><option value="server">Jaringan Client-Server</option><option value="broken">Troubleshooting (rusak)</option></select><button id="nf26Blank">🗑️ Kosongkan</button><button id="nf26Check">✅ Periksa</button><button id="nf26Save">💾 Simpan</button><button id="nf26Load">📂 Muat</button><button id="nf26Export">⬇️ Ekspor JSON</button><button id="nf26Import">⬆️ Impor</button><button class="nf26-back" id="nf26Back">↩ Misi</button><span class="nf26-status" id="nf26Status">Mode eksperimen • data misi terpisah</span>';
@@ -3038,7 +3039,7 @@ function refresh(){
  const virtual=currentVirtualization();
  for(const el of document.querySelectorAll('[data-nf372-virtual]'))el.hidden=!virtual;
  const header=left.querySelector('.panelhead h3');if(header)header.textContent=smart?'▤ PERANGKAT & ALAT SMART HOME':'▤ INVENTORI PERANGKAT';
- const active=$('nf372Active');if(active)active.textContent=smart?'🏠 N01 · Smart Home Hybrid · Normal':'🌐 Network Basics / Free Lab · Topology View';
+ try{window.nfUpdateWorkspaceHeader?.(smart)}catch(_e){}
  const title=document.querySelector('.workspace-shell .workspace-panel .panelhead h3');if(title)title.textContent=smart?'🏠 WORKSPACE · SMART HOME':'🏢 WORKSPACE · SIMULASI JARINGAN';
  const r=$('nf372Return');if(r)r.hidden=!smart;
  if(!smart){
@@ -4046,6 +4047,7 @@ function renderInventory(){const filter=$('nf400Category').value.toLowerCase(),q
  for(const [k,id] of [['basics','nf400Basic'],['smart','nf400Smart'],['office','nf403Office'],['free','nf400Mixed']])$(id)?.setAttribute('aria-pressed',String(mode==='mixed'&&activeProfile===k));
  $('nf400InventoryTip').textContent=mode==='mixed'?(activeProfile==='free'?'Semua perangkat dapat digabung pada satu canvas.':'Perangkat untuk '+activeProfile+' diprioritaskan; workspace terpisah per misi dan tersimpan otomatis. Klik atau tarik untuk menambah perangkat.'):mode==='smart'?'Perangkat di katalog yang didukung Smart Home bisa langsung ditambahkan ke denah.':'Network Basics: Router/AP dan klien Desktop PC, Laptop, Tablet, atau Smartphone. Pilih Ethernet atau Wi-Fi sesuai adaptor.';
 }
+window.nfUpdateWorkspaceHeader=function(smart){try{const el=document.getElementById('nf372Active');if(!el)return;const lab=(()=>{try{return window.NetForgeLab?.active?.()?window.NetForgeLab.mode?.():null}catch(_e){return null}})();const prof=(()=>{try{return window.NetForgeUniversalInventory?.getProfile?.()||'basics'}catch(_e){return 'basics'}})();const labName={guided:'Guided Lab',free:'Free Lab',challenge:'Challenge Lab'}[lab];const profName={basics:'Network Basics',smart:'Smart Home',office:'Office Starter',free:'Free Lab Terpadu'}[prof]||'Network Basics';el.textContent=lab?('🧪 '+labName+' · Topology'):(smart?'🏠 Smart Home · Topology View':('🌐 '+profName+' · Topology View'));}catch(_e){}};
 function setMode(next){try{const _c=document.getElementById('nf4043Card');if(_c)_c.hidden=true;if(typeof syncChaosHeader==='function')syncChaosHeader(!!chaosEdge?.());}catch{}setTimeout(()=>{try{const _t=document.getElementById('missionTitle')?.textContent||'';const _d=document.getElementById('missionDesc')?.textContent||'';const _it=document.getElementById('igaTalk');if(window.NetForgeUniversalInventory?.chaosActive?.()){window.NetForgeChaosStatus?.refresh?.();return;}if(_it&&_t&&!window.NetForgeLab?.active?.()&&!/Si Oyen/.test(_it.textContent)&&!(_it.textContent||'').includes('workspace lain'))_it.textContent='Misi aktif: '+_t+(_d?' — '+_d:'');}catch(_e){}},120);if(!['basic','smart','mixed'].includes(next))return;const leavingMixed=mode==='mixed'&&next!=='mixed';if(next!=='mixed')inspectorVisible=false;if(mode==='smart'&&next!=='smart')window.NetForgeSmartHome?.close?.();if(next==='smart'){mode='smart';window.NetForgeSmartHome?.open?.();}else{mode=next;window.NetForgeMissionUI?.activate?.('basic');}document.body.classList.toggle('nf400-mixed',mode==='mixed');if($('nf4012CableTools'))$('nf4012CableTools').hidden=mode!=='mixed';$('nf400Panel').hidden=mode!=='mixed';if($('nf403MissionBanner'))$('nf403MissionBanner').hidden=mode!=='mixed';renderInventory();draw();updateBudgetUI();if(typeof updateStats==='function')updateStats();if(leavingMixed)window.dispatchEvent(new CustomEvent('netforge:unified-mode-left'));}
 function openMission(profile='free'){window.NetForgePortConnect?.exit?.();
  // v0.77.3: bila Lab masih aktif, keluar dulu lewat leave() UI agar snapshot
