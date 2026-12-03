@@ -45,7 +45,7 @@ try{
     setTimeout(()=>{try{location.reload()}catch(_e){}},60);
   })();
 }catch(_e){}
-window.NETFORGE_RELEASE = Object.freeze({ version: "0.80.7.41", label: "v0.80.7.41", release: "Patch Stabil: RADIO, Nama, Budget Lab, Konfirmasi Kosongkan" });
+window.NETFORGE_RELEASE = Object.freeze({ version: "0.80.7.42", label: "v0.80.7.42", release: "Patch Stabil: RADIO, Nama, Budget Lab, Konfirmasi Kosongkan" });
 
 window.NetForgeSyncTotalXP = function() {
   let cur = 0;
@@ -4160,7 +4160,7 @@ try{window.NetForgeOfficeCatClear?.()}catch(_e){}state={nodes:[],edges:[],nextId
  // snapshot misi atau profil misi berisi perangkat, boot kembali
  // ke misi terakhir — bukan Lab kosong (regresi ronde lalu: hard
  // reload berhenti di Lab kosong dengan "Lanjut Bermain" mati).
- let _bootProfile=_savedProfile;if(_savedProfile==='free'){try{const _snap=localStorage.getItem('netforge.lab.mission-snapshot.v1');if(_snap){const _g=JSON.parse(_snap);const _own=_g&&(_g.profile||_g.mission);if(_own&&['basics','smart','office'].includes(_own)&&_g.nodes&&_g.nodes.length)_bootProfile=_own;else if(_g&&_g.nodes&&_g.nodes.length)_bootProfile='basics'}if(_bootProfile==='free'){for(const _p of['basics','smart','office']){const _v=JSON.parse(localStorage.getItem('netforge.universal.mission.v2.'+_p)||'null');if(_v&&Array.isArray(_v.nodes)&&_v.nodes.length){_bootProfile=_p;break}}}}catch(_e){}}openMission(_bootProfile);/* v0.40.92: segarkan header budget setelah canvas mixed aktif — updateStats klasik sebelumnya hanya jalan sebelum kelas mixed ditambahkan, sehingga header tertahan di $1.000. */try{if(typeof window.updateStats==='function')window.updateStats()}catch{}
+ let _bootProfile=_savedProfile;if(_savedProfile==='free'){try{const _snap=localStorage.getItem('netforge.lab.mission-snapshot.v1');if(_snap){const _g=JSON.parse(_snap);const _own=_g&&(_g.profile||_g.mission);if(_own&&['basics','smart','office'].includes(_own)&&_g.nodes&&_g.nodes.length)_bootProfile=_own;else if(_g&&_g.nodes&&_g.nodes.length)_bootProfile='basics'}if(_bootProfile==='free'){for(const _p of['basics','smart','office']){const _v=JSON.parse(localStorage.getItem('netforge.universal.mission.v2.'+_p)||'null');if(_v&&Array.isArray(_v.nodes)&&_v.nodes.length){_bootProfile=_p;break}}}}catch(_e){}}try{localStorage.setItem('netforge.universal.active-profile.v1',_bootProfile)}catch(_e){}openMission(_bootProfile);/* v0.40.92: segarkan header budget setelah canvas mixed aktif — updateStats klasik sebelumnya hanya jalan sebelum kelas mixed ditambahkan, sehingga header tertahan di $1.000. */try{if(typeof window.updateStats==='function')window.updateStats()}catch{}
  const cfg=$('nf400Inspector'),cv=$('nf400Canvas');if(cfg&&cv){
  const oldDock=$('nf4015Workspace');if(oldDock){oldDock.parentNode.insertBefore(cv,oldDock);oldDock.remove();}
  const overlay=document.createElement('div');overlay.id='nf4016Modal';overlay.hidden=true;overlay.setAttribute('role','presentation');
