@@ -1,4 +1,4 @@
-window.NetForgeAliveBuild = "NF8085-BEHAVIOR-20261204";
+window.NetForgeAliveBuild = "NF8086-INTEGRITY-20261204";
 /* === script:nf4100-alive-engine === */
 /* NET FORGE v0.60.1 — Alive, Fun & Funny Gameplay Layer
    1. Dynamic Iga Expressions + Reactive Funny Quips
@@ -287,17 +287,14 @@ window.NetForgeAliveBuild = "NF8085-BEHAVIOR-20261204";
     let resolved=false;
     const rescue = ev => {
       if(resolved || !wrap.isConnected || window.NetForgeOfficeReward.scope()!==rewardScope)return;resolved=true;
-      const paid=window.NetForgeOfficeReward.claim(rewardId,rewardScope);saveCat(null);
+      const award=window.NetForgeCompleteOfficeReward(rewardId,rewardScope);saveCat(null);
       if (ev) { ev.stopPropagation(); ev.preventDefault(); }
       wrap.remove();
       target.classList.remove('nf41-cat-hot');
       catActiveNode = null;
       catCountResolved++;
       SFX.catPurrHappy(); try { const er = document.getElementById('nf775OfficeIncident'); if (er && er.textContent.includes('Si Oyen')) (er.replaceChildren(), er.hidden=true); } catch (_) {}
-      const award=paid?window.NetForgeRewardLedger.reward('office:'+rewardId,25):null;
-      if(award?.ok)window.NetForgeRewardLedger.publish();
-      if(paid)window.NetForgeOfficeReward.notify(rewardId);
-      const gain=award?.xp||0;
+      const gain=award?.ok?award.xp||0:0;
       spawnSpark(target, gain?'❤️ Meong! +'+gain+' XP':'❤️ Meong!', true);
       if(!window.NetForgeUniversalInventory?.chaosActive?.())igaReact('Haha berhasil! Si Oyen langsung turun demi ikan tuna. Suhu perangkat aman kembali'+(gain?' (+'+gain+' XP)!':'!'), 'celebrate', true);try{window.NetForgeChaosStatus?.refresh?.();}catch(_e){}
     };
@@ -637,7 +634,7 @@ window.NetForgeAliveBuild = "NF8085-BEHAVIOR-20261204";
       const slot = document.createElement('div');
       slot.id = 'nf50MenuBadgeSlot';
       slot.className = 'nf50-menu-badge-slot';
-      slot.innerHTML = '<img src="./icons/badge-qa-v0.80.8.5.svg" alt="NET FORGE v0.80.8.5 - QA candidate; browser acceptance pending">';
+      slot.innerHTML = '<img src="./icons/badge-qa-v0.80.8.6.svg" alt="NET FORGE v0.80.8.6 - QA candidate; browser acceptance pending">';
       secRow.appendChild(slot);
     }
 
@@ -653,7 +650,7 @@ window.NetForgeAliveBuild = "NF8085-BEHAVIOR-20261204";
       const wrap = document.createElement('div');
       wrap.id = bid;
       wrap.className = 'nf50-intro-badge';
-      wrap.innerHTML = '<img src="./icons/badge-qa-v0.80.8.5.svg" alt="NET FORGE v0.80.8.5 - QA candidate; browser acceptance pending">';
+      wrap.innerHTML = '<img src="./icons/badge-qa-v0.80.8.6.svg" alt="NET FORGE v0.80.8.6 - QA candidate; browser acceptance pending">';
       host.appendChild(wrap);
     });
 

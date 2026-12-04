@@ -1,7 +1,7 @@
-/* NET FORGE v0.80.8.5 — bounded diagnostic trace. No gameplay writes. */
+/* NET FORGE v0.80.8.6 — bounded diagnostic trace. No gameplay writes. */
 (function(root){
  'use strict';
- const BUILD='NF8085-BEHAVIOR-20261204', KEY='netforge.qa.persistence.trace.v1', MAX=48;
+ const BUILD='NF8086-INTEGRITY-20261204', KEY='netforge.qa.persistence.trace.v1', MAX=48;
  if(root.NetForgePersistenceTrace?.build===BUILD)return;
  const keys=['netforge.lab.topology.free.v1.pre-normalization','netforge.lab.topology.guided.v1.pre-normalization','netforge.lab.topology.challenge.v1.pre-normalization','netforge.lab.topology.free.v1','netforge.lab.topology.guided.v1','netforge.lab.topology.challenge.v1','netforge.lab.classic.free.v1','netforge.lab.classic.guided.v1','netforge.lab.classic.challenge.v1','netforge.lab.autosave.v031','netforge.lab.previous.v0365','netforge.lab.v026','netforge.guided.topology.v1','netforge.lab.cleared.v1','netforge.lab.mission-snapshot.v1'];
  let trace=[],storageAvailable=true;
@@ -25,7 +25,7 @@
  function report(){let probe=null;try{probe=root.NetForgeLabPersistenceQA?.()||null;}catch(e){probe={error:String(e)}}return{build:BUILD,coreBuild:root.NetForgeCoreBuild||null,aliveBuild:root.NetForgeAliveBuild||null,version:root.NETFORGE_RELEASE?.version||null,controller:root.navigator?.serviceWorker?.controller?.scriptURL||null,traceAcrossReload:storageAvailable,probe,storage:snapshots(),trace:JSON.parse(JSON.stringify(trace))};}
  root.NetForgePersistenceTrace=Object.freeze({build:BUILD,record,report});record('boot:before-engine');
  function init(){const d=root.document;if(!d||d.getElementById('nf8083PersistenceQA'))return;record('boot:dom-ready');
-   const b=d.createElement('button');b.id='nf8083PersistenceQA';b.type='button';b.textContent='🔎 QA Persistensi · 8.5';b.style.cssText='position:fixed;right:12px;bottom:52px;z-index:10001;background:#15364a;color:#fff;padding:8px;border:1px solid #8eb9cb;border-radius:6px;font:12px system-ui';
+   const b=d.createElement('button');b.id='nf8083PersistenceQA';b.type='button';b.textContent='🔎 QA Persistensi · 8.6';b.style.cssText='position:fixed;right:12px;bottom:52px;z-index:10001;background:#15364a;color:#fff;padding:8px;border:1px solid #8eb9cb;border-radius:6px;font:12px system-ui';
    const panel=d.createElement('section');panel.hidden=true;panel.setAttribute('aria-label','QA Persistensi');panel.style.cssText='position:fixed;right:12px;bottom:90px;width:min(680px,calc(100vw - 24px));max-height:75vh;overflow:auto;background:#0e2232;color:#eef6ff;border:1px solid #8eb9cb;padding:12px;border-radius:8px;z-index:10002;font:13px system-ui';
    const title=d.createElement('strong');title.textContent='QA Persistensi — '+BUILD;const status=d.createElement('p');status.setAttribute('role','status');
    const output=d.createElement('textarea');output.readOnly=true;output.rows=16;output.style.cssText='width:100%;box-sizing:border-box;font:11px monospace;background:#071521;color:#eef6ff';

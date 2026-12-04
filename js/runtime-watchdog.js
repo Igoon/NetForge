@@ -1,4 +1,4 @@
-/* NET FORGE v0.80.8.5 — read-only runtime diagnostics. */
+/* NET FORGE v0.80.8.6 — read-only runtime diagnostics. */
 (function(root){'use strict';
 const CAP=999999, LIMIT=100, PERIOD=5000, LEDGER='netforge.reward.ledger.v1';
 function createMonitor({now=Date.now,readLedger,readGraph}){

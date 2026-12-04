@@ -125,13 +125,13 @@
     const resolveInc = ev => {
       if(resolved||!wrap.isConnected||window.NetForgeOfficeReward.scope()!==rewardScope)return;
       resolved=true;
-      const paid=window.NetForgeOfficeReward.claim(rewardId,rewardScope);
+      const award=window.NetForgeCompleteOfficeReward(rewardId,rewardScope);
       if (ev) { ev.stopPropagation(); ev.preventDefault(); }
       wrap.remove();
       target.classList.remove('nf41-cat-hot');
       activeIncidentCount = 0;
       saveInc(null);
-      const award=paid?addReward(25,0,'office:'+rewardId):null;if(paid)window.NetForgeOfficeReward.notify(rewardId);try{window.NetForgeChaosStatus?.refresh?.();}catch(_e){}
+      refreshEconomy();saveStore();applyCosmetics();try{window.NetForgeChaosStatus?.refresh?.();}catch(_e){}
       ALIVE()?.SFX?.catPurrHappy?.();
       try { const er = $('nf775OfficeIncident'); if (er && (er.textContent.includes('Overheat') || er.textContent.includes('Streaming'))) (er.replaceChildren(), er.hidden = true); } catch (_) {}
       if(!window.NetForgeUniversalInventory?.chaosActive?.())ALIVE()?.igaReact?.(
@@ -337,7 +337,18 @@
       clone.textContent = '🎲 Insiden Kantor';
       clone.title = 'Picu insiden kocak acak: Si Oyen, Server Overheat, atau Streaming 4K (+25 XP)';
       clone.__nf44Upgraded = true;
-      clone.addEventListener('click', () => {if(spawnOfficeIncident()){const old=$('nf85IncidentFeedback');if(old)old.textContent='Insiden kantor dipicu.';return;}const canvas=$('nf400Canvas');const reason=!canvas||canvas.hidden?'Buka workspace jaringan terlebih dahulu.':canvas.querySelector('.nf41-cat-overlay')?'Insiden kantor masih aktif. Selesaikan pil insiden pada kanvas.':!canvas.querySelector('[data-node]')?'Tambahkan perangkat terlebih dahulu.':'Insiden belum dapat dipicu. Periksa insiden aktif dan kondisi workspace.';let status=$('nf85IncidentFeedback');if(!status){status=document.createElement('span');status.id='nf85IncidentFeedback';status.setAttribute('role','status');clone.insertAdjacentElement('afterend',status);}status.textContent=reason;});
+      clone.addEventListener('click', () => {
+        const canvas=$('nf400Canvas');
+        let reason;
+        if(!canvas||canvas.hidden)reason='Buka workspace jaringan terlebih dahulu.';
+        else if(canvas.querySelector('.nf41-cat-overlay'))reason='Insiden kantor masih aktif. Selesaikan pil insiden pada kanvas.';
+        else if(!canvas.querySelector('[data-node]'))reason='Tambahkan perangkat terlebih dahulu.';
+        else if(spawnOfficeIncident())reason='Insiden kantor dipicu.';
+        else reason='Insiden belum dapat dipicu. Periksa insiden aktif atau cooldown 30 detik.';
+        let status=$('nf85IncidentFeedback');
+        if(!status){status=document.createElement('div');status.id='nf85IncidentFeedback';status.setAttribute('role','status');status.style.cssText='position:fixed;top:90px;left:50%;transform:translateX(-50%);max-width:90vw;padding:12px 18px;background:#17384d;color:#fff;border:1px solid #8eb9cb;border-radius:8px;z-index:2147483647;pointer-events:none';document.body.appendChild(status);}
+        status.hidden=false;status.textContent=reason;clearTimeout(status._timer);status._timer=setTimeout(()=>{status.hidden=true},6500);
+      });
       catBtn.replaceWith(clone);
     }
 

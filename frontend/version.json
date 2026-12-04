@@ -1,13 +1,13 @@
 {
-  "version": "0.80.8.5",
+  "version": "0.80.8.6",
   "releaseDate": "2026-12-04",
-  "title": "Behavioral Regression Recovery QA",
-  "notes": "QA candidate: unify Lab check feedback, remove stale Chaos callbacks, improve Fit and incident feedback. Restore guard and Chaos reward rules retained. Browser acceptance pending.",
+  "title": "Behavioral Integrity & Navigation Recovery QA",
+  "notes": "QA candidate: common office reward completion, canonical XP HUD, visible incident feedback and workspace ownership corrections. Chaos and persistence safeguards retained; browser acceptance pending.",
   "changes": [
-    "Shared Lab progress for Periksa in mixed mode",
-    "Immediate Chaos feedback without stale delayed callbacks",
-    "Fit framing, default device slot and incident overlay improvements",
-    "Preserve restore guard and HF1 verification bypass"
+    "Common office incident reward and HUD synchronization",
+    "Visible incident feedback including refusals",
+    "Unified Free profile ownership and Lab tab indication",
+    "Preserve Restore Guard and Service Worker verification bypass"
   ],
-  "buildId": "NF8085-BEHAVIOR-20261204"
+  "buildId": "NF8086-INTEGRITY-20261204"
 }
