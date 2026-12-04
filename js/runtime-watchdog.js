@@ -1,4 +1,4 @@
-/* NET FORGE v0.80.8.6 — read-only runtime diagnostics. */
+/* NET FORGE v0.80.8.7 — read-only runtime diagnostics. */
 (function(root){'use strict';
 const CAP=999999, LIMIT=100, PERIOD=5000, LEDGER='netforge.reward.ledger.v1';
 function createMonitor({now=Date.now,readLedger,readGraph}){
@@ -42,18 +42,40 @@ function createMonitor({now=Date.now,readLedger,readGraph}){
  }
  return {event,sample,snapshot:()=>snapshot};
 }
-if(typeof module==='object'&&module.exports){module.exports={createMonitor};return;}
+function createLifecycle(now=Date.now){
+ const history=[],errors=[];let errorCount=0,samples=0;
+ function record(type,detail=null){history.push({at:now(),type,detail});if(history.length>64)history.shift();}
+ function error(type){errorCount=Math.min(Number.MAX_SAFE_INTEGER,errorCount+1);errors.push({at:now(),type});if(errors.length>32)errors.shift();}
+ return {record,error,sampled:()=>{samples++;},report:()=>({samples,errorCount,history:history.map(e=>({...e})),errors:errors.map(e=>({...e}))})};
+}
+async function inspectCache({keys,open,scope,version}){
+ const prefix='netforge-pwa-scope:'+encodeURIComponent(scope)+':v'+version+'-';
+ const names=(await keys()).filter(k=>k.startsWith(prefix));
+ if(names.length!==1)return {status:'unknown',reason:'Expected exactly one release cache',candidates:names.length};
+ const cache=await open(names[0]); // existing cache only; no put/delete/fetch
+ 
+ // Worker source is not guaranteed to be cached. Use cached asset inventory instead.
+ const requests=await cache.keys();const paths=requests.map(r=>new URL(r.url).href).filter(u=>u.startsWith(scope));
+ return {status:'inventory-only',cache:names[0],entries:paths.length,hasIndex:paths.includes(new URL('index.html',scope).href),hasCore:paths.includes(new URL('js/core-engine.js',scope).href),offlineProven:false};
+}
+if(typeof module==='object'&&module.exports){module.exports={createMonitor,createLifecycle,inspectCache};return;}
 if(root.NetForgeRuntimeWatchdog)return;
 const monitor=createMonitor({readLedger:()=>{const raw=root.localStorage.getItem(LEDGER);return raw===null?null:JSON.parse(raw)},readGraph:()=>root.NetForgeUniversalInventory?.diagnosticSnapshot?.()||null});
-const doc=root.document;let timer=null,panel=null,output=null;
+const doc=root.document;const lifecycle=createLifecycle();let offline=null;let timer=null,panel=null,output=null;
 function render(s){if(!output||panel.hidden)return;output.textContent=JSON.stringify(s,null,2);}
-function sample(){const s=monitor.sample();render(s);return s;}
-function sync(){if(timer!==null){root.clearInterval(timer);timer=null;}if(!doc.hidden){sample();timer=root.setInterval(sample,PERIOD);}}
+function sample(){const s=monitor.sample();lifecycle.sampled();const result={...s,build:root.NetForgeCoreBuild||null,lifecycle:lifecycle.report(),resources:{watchdogTimers:timer===null?0:1,trackedEventTypes:eventTypes.length,coverage:"watchdog only; global timers/listeners not measured"},visibility:doc.visibilityState,onlineHint:root.navigator.onLine,workspace:root.NetForgeLab?.active?.()?root.NetForgeLab.mode():"mission",offline};render(result);return result;}
+function sync(){lifecycle.record("visibility",doc.visibilityState);if(timer!==null){root.clearInterval(timer);timer=null;}if(!doc.hidden){timer=root.setInterval(sample,PERIOD);sample();}}
 const eventTypes=['netforge:unified-graph-changed','netforge:xp-changed','netforge:guided-progress','netforge:network-test','netforge:office-resolved','netforge:unified-mission-opened'];
 for(const type of eventTypes)root.addEventListener(type,()=>monitor.event(type));
+root.addEventListener('error',e=>{if(e instanceof root.ErrorEvent)lifecycle.error('script-error');},true);
+root.addEventListener('unhandledrejection',()=>lifecycle.error('unhandled-rejection'));
+for(const type of ['online','offline','pageshow','pagehide'])root.addEventListener(type,()=>lifecycle.record(type));
+root.addEventListener('netforge:unified-mission-opened',()=>lifecycle.record('mission-opened'));
 root.NetForgeRuntimeWatchdog=Object.freeze({record:monitor.event,sample,snapshot:monitor.snapshot});
 function init(){const button=doc.createElement('button');button.type='button';button.textContent='Runtime QA';button.title='Diagnostik runtime (read-only)';button.style.cssText='position:fixed;right:12px;bottom:12px;z-index:10000;padding:8px;background:#142c40;color:white;border:1px solid #7193aa;border-radius:6px';
  panel=doc.createElement('section');panel.hidden=true;panel.setAttribute('aria-label','Runtime Watchdog');panel.style.cssText='position:fixed;right:12px;bottom:52px;z-index:10000;width:min(480px,90vw);max-height:75vh;overflow:auto;background:#10263b;color:white;padding:12px;border:1px solid #7193aa;border-radius:8px';
- const title=doc.createElement('h3');title.textContent='Runtime Watchdog · QA';const note=doc.createElement('p');note.textContent='Diagnostik lokal, bukan sertifikasi. null = belum terukur. Ambang event sementara: 100/detik.';output=doc.createElement('pre');output.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px';const close=doc.createElement('button');close.textContent='Tutup';close.type='button';close.onclick=()=>{panel.hidden=true;button.focus()};panel.append(title,note,close,output);button.onclick=()=>{panel.hidden=!panel.hidden;if(!panel.hidden)sample()};doc.body.append(button,panel);doc.addEventListener('visibilitychange',sync);root.addEventListener('pagehide',()=>{if(timer!==null)root.clearInterval(timer);timer=null});root.addEventListener('pageshow',sync);sync();}
+ const title=doc.createElement('h3');title.textContent='Runtime Watchdog · QA 8.7';const note=doc.createElement('p');note.textContent='Diagnostik lokal, bukan sertifikasi. null = belum terukur. Ambang event sementara: 100/detik.';output=doc.createElement('pre');output.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px';const close=doc.createElement('button');close.textContent='Tutup';close.type='button';close.onclick=()=>{panel.hidden=true;button.focus()};const check=doc.createElement('button');check.textContent='Periksa cache lokal';check.onclick=async()=>{check.disabled=true;try{const reg=await root.navigator.serviceWorker?.getRegistration();offline=reg&&root.caches?await inspectCache({keys:()=>root.caches.keys(),open:k=>root.caches.open(k),scope:reg.scope,version:root.NETFORGE_RELEASE.version}):{status:'unavailable'};}catch{offline={status:'unavailable'};}finally{check.disabled=false;sample();}};
+ const copy=doc.createElement('button');copy.textContent='Salin JSON';copy.onclick=async()=>{const value=JSON.stringify(sample(),null,2);try{await root.navigator.clipboard.writeText(value);copy.textContent='Disalin';}catch{copy.textContent='Salin dari panel secara manual';}};
+ panel.append(title,note,close,check,copy,output);button.onclick=()=>{panel.hidden=!panel.hidden;if(!panel.hidden)sample()};doc.body.append(button,panel);doc.addEventListener('visibilitychange',sync);root.addEventListener('pagehide',()=>{if(timer!==null)root.clearInterval(timer);timer=null});root.addEventListener('pageshow',sync);sync();}
 if(doc.readyState==='loading')doc.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })(typeof window==='undefined'?globalThis:window);

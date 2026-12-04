@@ -1,13 +1,12 @@
 {
-  "version": "0.80.8.6",
+  "version": "0.80.8.7",
   "releaseDate": "2026-12-04",
-  "title": "Behavioral Integrity & Navigation Recovery QA",
-  "notes": "QA candidate: common office reward completion, canonical XP HUD, visible incident feedback and workspace ownership corrections. Chaos and persistence safeguards retained; browser acceptance pending.",
+  "title": "Runtime Diagnostics & Lifecycle Integrity QA",
+  "notes": "Read-only runtime telemetry, bounded lifecycle history and exact cached asset inspection; browser acceptance pending. Existing Chaos, XP and persistence behavior retained.",
   "changes": [
-    "Common office incident reward and HUD synchronization",
-    "Visible incident feedback including refusals",
-    "Unified Free profile ownership and Lab tab indication",
-    "Preserve Restore Guard and Service Worker verification bypass"
+    "Bounded runtime error and lifecycle telemetry",
+    "Read-only cache integrity inspection",
+    "Export runtime JSON; no gameplay mutation"
   ],
-  "buildId": "NF8086-INTEGRITY-20261204"
+  "buildId": "NF8087-RUNTIME-20261204"
 }
