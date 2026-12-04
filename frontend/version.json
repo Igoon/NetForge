@@ -1,12 +1,12 @@
 {
   "version": "0.80.8.8",
   "releaseDate": "2026-12-04",
-  "title": "Multi-Tab & Transaction Integrity QA",
-  "notes": "Single-writer boot gate using Web Locks; non-writer tabs do not start gameplay. Browser acceptance pending. Close older releases before upgrade. Existing Chaos, XP and persistence rules retained.",
+  "title": "Chaos Anti-Bypass Integrity HF1 QA",
+  "notes": "HF1: protected Chaos edge and endpoints cannot be removed before repair. Single writer and existing Chaos, XP and persistence rules retained. Browser acceptance pending. Same numeric version; verify build and asset hashes.",
   "changes": [
-    "Exclusive origin-wide writer lock before game scripts execute",
-    "Blocked second tab with explicit retry after writer closes; fail closed when Web Locks unavailable",
-    "Runtime QA exposes tab guard; downloadable deployment proof"
+    "Reject deletion and disconnection of active Chaos edges and affected nodes",
+    "Reject destructive canvas reset while active Chaos is present",
+    "Preserve ordinary refunds, alternative routes, repair cost and single writer"
   ],
-  "buildId": "NF8088-MULTITAB-20261204"
+  "buildId": "NF8088-HF1-CHAOS-20261204"
 }

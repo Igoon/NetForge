@@ -1,4 +1,4 @@
-window.NetForgeAliveBuild = "NF8088-MULTITAB-20261204";
+window.NetForgeAliveBuild = "NF8088-HF1-CHAOS-20261204";
 /* === script:nf4100-alive-engine === */
 /* NET FORGE v0.60.1 — Alive, Fun & Funny Gameplay Layer
    1. Dynamic Iga Expressions + Reactive Funny Quips
