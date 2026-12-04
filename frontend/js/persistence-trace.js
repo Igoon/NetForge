@@ -1,7 +1,7 @@
-/* NET FORGE v0.80.8.7 — bounded diagnostic trace. No gameplay writes. */
+/* NET FORGE v0.80.8.8 — bounded diagnostic trace. No gameplay writes. */
 (function(root){
  'use strict';
- const BUILD='NF8087-RUNTIME-20261204', KEY='netforge.qa.persistence.trace.v1', MAX=48;
+ const BUILD='NF8088-MULTITAB-20261204', KEY='netforge.qa.persistence.trace.v1', MAX=48;
  if(root.NetForgePersistenceTrace?.build===BUILD)return;
  const keys=['netforge.lab.topology.free.v1.pre-normalization','netforge.lab.topology.guided.v1.pre-normalization','netforge.lab.topology.challenge.v1.pre-normalization','netforge.lab.topology.free.v1','netforge.lab.topology.guided.v1','netforge.lab.topology.challenge.v1','netforge.lab.classic.free.v1','netforge.lab.classic.guided.v1','netforge.lab.classic.challenge.v1','netforge.lab.autosave.v031','netforge.lab.previous.v0365','netforge.lab.v026','netforge.guided.topology.v1','netforge.lab.cleared.v1','netforge.lab.mission-snapshot.v1'];
  let trace=[],storageAvailable=true;

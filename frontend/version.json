@@ -1,12 +1,12 @@
 {
-  "version": "0.80.8.7",
+  "version": "0.80.8.8",
   "releaseDate": "2026-12-04",
-  "title": "Runtime Diagnostics & Lifecycle Integrity QA",
-  "notes": "Read-only runtime telemetry, bounded lifecycle history and exact cached asset inspection; browser acceptance pending. Existing Chaos, XP and persistence behavior retained.",
+  "title": "Multi-Tab & Transaction Integrity QA",
+  "notes": "Single-writer boot gate using Web Locks; non-writer tabs do not start gameplay. Browser acceptance pending. Close older releases before upgrade. Existing Chaos, XP and persistence rules retained.",
   "changes": [
-    "Bounded runtime error and lifecycle telemetry",
-    "Read-only cache integrity inspection",
-    "Export runtime JSON; no gameplay mutation"
+    "Exclusive origin-wide writer lock before game scripts execute",
+    "Blocked second tab with explicit retry after writer closes; fail closed when Web Locks unavailable",
+    "Runtime QA exposes tab guard; downloadable deployment proof"
   ],
-  "buildId": "NF8087-RUNTIME-20261204"
+  "buildId": "NF8088-MULTITAB-20261204"
 }
