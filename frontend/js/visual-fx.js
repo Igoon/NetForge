@@ -168,7 +168,7 @@
     canvas.querySelectorAll('.nf400-node').forEach(node => {
       const txt = node.textContent || '';
       const isOnline = /LINK UP|ONLINE|ACTIVE/i.test(txt) && !/OFFLINE/i.test(txt);
-      const isHot = node.classList.contains('nf41-cat-hot');
+      const isHot = !!node.querySelector('.nf44-inc-overheat');
 
       let steam = node.querySelector(':scope > .nf49-steam');
       if (isHot && !steam) {

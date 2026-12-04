@@ -1,13 +1,13 @@
 {
-  "version": "0.80.8.4",
+  "version": "0.80.8.5",
   "releaseDate": "2026-12-04",
-  "title": "Restore Transaction Guard & Legacy Autosave Integrity QA",
-  "notes": "QA candidate based on browser-tested HF1. Guard semantic restore and stop false legacy autosave in mixed mode. Chaos rules unchanged. Browser acceptance pending.",
+  "title": "Behavioral Regression Recovery QA",
+  "notes": "QA candidate: unify Lab check feedback, remove stale Chaos callbacks, improve Fit and incident feedback. Restore guard and Chaos reward rules retained. Browser acceptance pending.",
   "changes": [
-    "Validate unified restore before allowing canonical overwrite; preserve original on normalization",
-    "Report bounded graph diff and block autosave after rejected restore",
-    "Skip classic legacy autosave in mixed mode; retain canonical per-mode writer",
-    "Preserve HF1 verification bypass and expose budget breakdown"
+    "Shared Lab progress for Periksa in mixed mode",
+    "Immediate Chaos feedback without stale delayed callbacks",
+    "Fit framing, default device slot and incident overlay improvements",
+    "Preserve restore guard and HF1 verification bypass"
   ],
-  "buildId": "NF8084-RESTORE-20261204"
+  "buildId": "NF8085-BEHAVIOR-20261204"
 }

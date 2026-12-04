@@ -1,4 +1,4 @@
-window.NetForgeAliveBuild = "NF8084-RESTORE-20261204";
+window.NetForgeAliveBuild = "NF8085-BEHAVIOR-20261204";
 /* === script:nf4100-alive-engine === */
 /* NET FORGE v0.60.1 — Alive, Fun & Funny Gameplay Layer
    1. Dynamic Iga Expressions + Reactive Funny Quips
@@ -637,7 +637,7 @@ window.NetForgeAliveBuild = "NF8084-RESTORE-20261204";
       const slot = document.createElement('div');
       slot.id = 'nf50MenuBadgeSlot';
       slot.className = 'nf50-menu-badge-slot';
-      slot.innerHTML = '<img src="./icons/badge-qa-v0.80.8.4.svg" alt="NET FORGE v0.80.8.4 - QA candidate; browser acceptance pending">';
+      slot.innerHTML = '<img src="./icons/badge-qa-v0.80.8.5.svg" alt="NET FORGE v0.80.8.5 - QA candidate; browser acceptance pending">';
       secRow.appendChild(slot);
     }
 
@@ -653,7 +653,7 @@ window.NetForgeAliveBuild = "NF8084-RESTORE-20261204";
       const wrap = document.createElement('div');
       wrap.id = bid;
       wrap.className = 'nf50-intro-badge';
-      wrap.innerHTML = '<img src="./icons/badge-qa-v0.80.8.4.svg" alt="NET FORGE v0.80.8.4 - QA candidate; browser acceptance pending">';
+      wrap.innerHTML = '<img src="./icons/badge-qa-v0.80.8.5.svg" alt="NET FORGE v0.80.8.5 - QA candidate; browser acceptance pending">';
       host.appendChild(wrap);
     });
 

@@ -1952,3 +1952,8 @@ footer.footer {
 }
 
 .nf773-iga-tabs{display:flex;gap:6px;padding:6px 10px}.nf773-iga-tabs button{flex:1;padding:7px;border:1px solid #356789;border-radius:8px;background:#102a47;color:#cce6f3;cursor:pointer}.nf773-iga-tabs button[aria-pressed="true"]{background:#106a97;border-color:#31bde7;color:white}
+
+/* Incident controls must remain above adjacent device cards. */
+#nf400Canvas .nf400-node.nf41-cat-hot { z-index: 50 !important; overflow: visible !important; }
+#nf772ChaosBanner { pointer-events: none; }
+#nf85IncidentFeedback { display:block; font-size: .8rem; max-width: 24rem; }

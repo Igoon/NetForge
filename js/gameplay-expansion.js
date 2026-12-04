@@ -336,7 +336,8 @@
       const clone = catBtn.cloneNode(true);
       clone.textContent = '🎲 Insiden Kantor';
       clone.title = 'Picu insiden kocak acak: Si Oyen, Server Overheat, atau Streaming 4K (+25 XP)';
-      clone.addEventListener('click', () => spawnOfficeIncident());
+      clone.__nf44Upgraded = true;
+      clone.addEventListener('click', () => {if(spawnOfficeIncident()){const old=$('nf85IncidentFeedback');if(old)old.textContent='Insiden kantor dipicu.';return;}const canvas=$('nf400Canvas');const reason=!canvas||canvas.hidden?'Buka workspace jaringan terlebih dahulu.':canvas.querySelector('.nf41-cat-overlay')?'Insiden kantor masih aktif. Selesaikan pil insiden pada kanvas.':!canvas.querySelector('[data-node]')?'Tambahkan perangkat terlebih dahulu.':'Insiden belum dapat dipicu. Periksa insiden aktif dan kondisi workspace.';let status=$('nf85IncidentFeedback');if(!status){status=document.createElement('span');status.id='nf85IncidentFeedback';status.setAttribute('role','status');clone.insertAdjacentElement('afterend',status);}status.textContent=reason;});
       catBtn.replaceWith(clone);
     }
 
